@@ -31,6 +31,7 @@ summary.r{background:var(--red);color:#fff}
 label.f{display:block;font-size:12px;color:var(--mut);margin:9px 0 3px;font-weight:600}
 input[type=text],input[type=tel],input[type=date],input[type=time],input[type=number],textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:16px inherit;font-family:inherit}
 textarea{min-height:76px;resize:vertical}
+input[aria-invalid=true],input[aria-invalid=true]:focus{border-color:var(--red);outline:2px solid var(--red);background:var(--tint)}
 .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
 .tm{display:flex;gap:6px}.tm button{flex:0 0 auto;padding:0 12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:9px;font:600 13px inherit;font-family:inherit}
 .ch{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
@@ -67,6 +68,29 @@ const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":
 const today=()=>new Date().toISOString().slice(0,10);
 const LAB={};
 function T(key,label,type="text",ph=""){LAB[key]=label;const i=el("input",{type,placeholder:ph});i.value=D[key]||"";i.oninput=()=>{D[key]=i.value;save()};return el("div",{},el("label",{class:"f"},label),i)}
+/* Date de naissance : saisie directe jjmmaaaa (clavier numérique), « / » ajoutés automatiquement, stockée en AAAA-MM-JJ ; l'âge se calcule tout seul */
+function NE(){LAB.ne="Né(e) le";
+ const a=T("age","Âge","number"),ai=a.querySelector("input");
+ const i=el("input",{type:"text",inputmode:"numeric",placeholder:"jj/mm/aaaa",maxlength:"10",autocomplete:"off","aria-label":"Né(e) le"});
+ const m0=/^(\d{4})-(\d{2})-(\d{2})$/.exec(D.ne||"");i.value=m0?m0[3]+"/"+m0[2]+"/"+m0[1]:"";
+ i.oninput=e=>{
+  const del=/^delete/.test(e&&e.inputType||"");
+  let g=i.value.replace(/\D/g,"").slice(0,8);
+  if(!del){if(g.length===1&&+g>3)g="0"+g;if(g.length===3&&+g[2]>1)g=g.slice(0,2)+"0"+g[2]}
+  let o=g.slice(0,2);
+  if(g.length>2||(g.length===2&&!del))o+="/"+g.slice(2,4);
+  if(g.length>4||(g.length===4&&!del))o+="/"+g.slice(4);
+  if(i.value!==o)i.value=o;
+  let iso="";
+  if(g.length===8){const d=+g.slice(0,2),m=+g.slice(2,4),y=+g.slice(4),t=new Date(y,m-1,d);
+   if(y>=1890&&t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===d&&t<=new Date()){
+    iso=g.slice(4)+"-"+g.slice(2,4)+"-"+g.slice(0,2);
+    const r=/^(\d{4})-(\d{2})-(\d{2})$/.exec(D.date||"")||/^(\d{4})-(\d{2})-(\d{2})$/.exec(today());
+    const ag=+r[1]-y-((+r[2]<m||(+r[2]===m&&+r[3]<d))?1:0);
+    if(ag>=0&&ag<=120){ai.value=D.age=String(ag)}}}
+  i.setAttribute("aria-invalid",g.length===8&&!iso?"true":"false");
+  D.ne=iso;save()};
+ return el("div",{class:"row"},el("div",{},el("label",{class:"f"},"Né(e) le"),i),a)}
 function A(key,label,ph=""){LAB[key]=label;const i=el("textarea",{placeholder:ph});i.value=D[key]||"";i.oninput=()=>{D[key]=i.value;save()};return el("div",{},el("label",{class:"f"},label),i)}
 function N(key,label){LAB[key]=label;const i=el("input",{type:"time"});i.value=D[key]||"";i.oninput=()=>{D[key]=i.value;save()};const b=el("button",{type:"button"},"Maintenant");b.onclick=()=>{i.value=D[key]=now();save()};return el("div",{},el("label",{class:"f"},label),el("div",{class:"tm"},i,b))}
 function C(key,label,opts,o={}){LAB[key]=label;const sel=o.one?(D[key]||""):(D[key]||[]);const w=el("div",{class:"ch"+(o.cls?" "+o.cls:"")});
@@ -80,7 +104,7 @@ const app=document.getElementById("app");
 if(!D.date)D.date=today();
 app.append(
  sec("INTERVENTION",[T("date","Date","date"),N("h_acc","Heure de l’accident"),N("h_al","Heure de l’alerte (15 / 18 / 112)"),N("h_pec","Début de prise en charge"),N("h_arr","Arrivée des secours"),T("ent","Entreprise / établissement"),T("sec","Secouriste (nom, prénom)"),el("div",{class:"row"},T("nv","N° de victime"),T("nbv","Nombre de victimes","number"))]),
- sec("VICTIME",[el("div",{class:"row"},T("nom","Nom"),T("pre","Prénom")),el("div",{class:"row"},T("ne","Né(e) le","date"),T("age","Âge","number")),C("sexe","Sexe",["F","M"],{one:1}),C("statut","Statut",["Salarié","Intérimaire","Stagiaire","Visiteur","Ent. extérieure","Autre"]),T("empl","Employeur (si différent)"),T("serv","Service"),T("tem","Témoin(s)"),T("temtel","Tél. témoin","tel"),T("apr","Personne à prévenir"),T("aprtel","Tél. personne à prévenir","tel")]),
+ sec("VICTIME",[el("div",{class:"row"},T("nom","Nom"),T("pre","Prénom")),NE(),C("sexe","Sexe",["F","M"],{one:1}),C("statut","Statut",["Salarié","Intérimaire","Stagiaire","Visiteur","Ent. extérieure","Autre"]),T("empl","Employeur (si différent)"),T("serv","Service"),T("tem","Témoin(s)"),T("temtel","Tél. témoin","tel"),T("apr","Personne à prévenir"),T("aprtel","Tél. personne à prévenir","tel")]),
  sec("CIRCONSTANCES DE L’ACCIDENT",[C("lieu","Lieu",["Atelier","Bureau","Chantier","Stockage","Extérieur / circulation","Déplacement pro.","Autre"]),C("nat","Nature de l’accident",["Chute de hauteur","Chute de plain-pied","Manutention / charge","Machine / outil","Heurt / écrasement","Coupure / projection","Produit chimique","Électricité","Incendie / explosion","Engin / véhicule","Malaise / maladie","Agression / violence","Autre"]),A("desc","Description / activité au moment des faits")]),
  sec("INFORMATIONS POUR LES SECOURS",[A("ant","Antécédents médicaux / hospitalisations"),C("trt","Traitement en cours",OuiNon,{one:1}),C("all","Allergie",OuiNon,{one:1}),T("allp","Allergie : précisions"),C("vac","Vaccin antitétanique",["Oui","Non","Ne sait pas"],{one:1}),T("prod","Produit en cause (étiquette / FDS)"),T("exp","Durée d’exposition")],0,false),
  sec("PROTECTION : DANGER ÉCARTÉ ?",[C("dang","Danger persistant ?",OuiNon,{one:1}),C("ecar","Danger écarté / supprimé par le secouriste",["Arrêt machine / équipement","Coupure électrique","Balisage / signalisation","Ventilation / aération","Extinction / évacuation","Dégagement d’urgence","Impossible à supprimer : ne pas intervenir"],{red:["Impossible à supprimer : ne pas intervenir"]}),C("epi","EPI utilisés par le secouriste",["Gants","Lunettes","Autre"])],0,false)
