@@ -8,6 +8,7 @@ main{max-width:560px;margin:0 auto;padding:16px}
 a.card{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px;color:inherit;text-decoration:none;min-height:84px}
 a.card:active{background:#e9eef7}a.card .ic{font-size:34px;line-height:1;flex:none;width:44px;text-align:center}
 a.card b{display:block;font-size:18px;color:var(--navy)}a.card span.d{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+a.card .ic{position:relative}a.card .ic i{position:absolute;right:-7px;bottom:-7px;font-style:normal;font-size:20px;line-height:1;background:var(--card);border-radius:50%;padding:3px;box-shadow:0 0 0 1px var(--line)}
 a.card .go{margin-left:auto;font-size:26px;color:var(--navy);flex:none}
 .note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:18px 0 0;font-size:14px;color:var(--mut)}.note b{color:var(--ink)}
 .note p{margin:6px 0}.ok{color:#1e7b34;font-weight:600}.warn{color:#b45309;font-weight:600}
@@ -17,7 +18,8 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;background:var(-
 <main>
 <a class="card" href="bilan.html"><span class="ic">🩺</span><span><b>Fiche bilan secouriste</b><span class="d">Remplir la fiche et l'exporter en PDF</span></span><span class="go">›</span></a>
 <a class="card" href="refus.html"><span class="ic">📝</span><span><b>Fiche refus de prise en charge</b><span class="d">Remplir la fiche et l'exporter en PDF</span></span><span class="go">›</span></a>
-<a class="card" href="inventaire.html"><span class="ic">🧰</span><span><b>Inventaire des trousses</b><span class="d">Contrôle des trousses, sacoches et appareils</span></span><span class="go">›</span></a>
+<a class="card" href="inventaire.html"><span class="ic">🧰<i aria-hidden="true">🔒</i></span><span><b>Inventaire - admin</b><span class="d">Accès protégé par mot de passe</span></span><span class="go">›</span></a>
+<a class="card" href="trousses.html"><span class="ic">🧰</span><span><b>Inventaire des trousses</b><span class="d">Créer ses trousses et contrôler leur contenu</span></span><span class="go">›</span></a>
 <div class="note">
 <p id="off">Mode hors connexion : vérification…</p>
 <p id="sto"></p>
@@ -28,10 +30,10 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;background:var(-
 </main>
 <script>
 (function(){var $=function(i){return document.getElementById(i)};
- var FILES=["index.html","bilan.html","refus.html","inventaire.html","app.js","manifest.json"];
+ var FILES=["index.html","bilan.html","refus.html","trousses.html","inventaire.html","app.js","manifest.json"];
  function off(){if(!("caches" in window)||!navigator.serviceWorker){$("off").textContent="Mode hors connexion : non disponible sur ce navigateur.";return}
   caches.open("fiches-v1").then(function(c){return Promise.all(FILES.map(function(f){return c.match(f)}))}).then(function(r){
-   if(r.every(Boolean)){$("off").innerHTML='<span class="ok">✓ Disponible sans réseau.</span> Les trois fiches fonctionnent même sans connexion.'}
+   if(r.every(Boolean)){$("off").innerHTML='<span class="ok">✓ Disponible sans réseau.</span> Les fiches fonctionnent même sans connexion.'}
    else{$("off").textContent="Préparation du mode hors connexion… (laissez la page ouverte quelques secondes)";setTimeout(off,1500)}}).catch(function(){})}
  if(navigator.serviceWorker)navigator.serviceWorker.ready.then(off);else off();
  if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(function(p){$("sto").innerHTML=p?'<span class="ok">✓ Données protégées</span> contre l\'effacement automatique du navigateur.':'<span class="warn">Données non protégées</span> : le navigateur peut les effacer s\'il manque de place. Installez l\'application sur l\'écran d\'accueil et exportez vos fiches de temps en temps.'});
