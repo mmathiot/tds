@@ -114,6 +114,8 @@ button.mq{display:block;width:100%;text-align:left;font:inherit;color:var(--ink)
 .it{flex-wrap:wrap}.it .exr{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--mut);font-weight:600;border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
 .exr input[type=month]{flex:0 1 170px;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:15px inherit;font-family:inherit}
 .exs{font-weight:700;font-size:12.5px}.exs[data-k=exp]{color:var(--red)}.exs[data-k=soon]{color:#b7791f}
+.exr .sl{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;min-width:0}.exr .sl small{font-weight:600}.exr .sx{display:flex;align-items:center;gap:4px;flex:0 1 calc(50% - 4px);min-width:140px}.exr .sx input[type=month]{flex:1 1 auto;width:100%;min-width:0;font-size:14px;padding:6px}.exr .sx small{min-width:14px;text-align:right;color:var(--mut)}
+.exr .cp{padding:6px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;font:600 12px inherit;font-family:inherit}.exr .cp[hidden]{display:none}
 .rem{margin:6px 2px 0;font-size:13px;color:var(--mut)}.rem.late{color:var(--red);font-weight:700}
 select+input[type=text]{margin-top:8px}
 .vdel{display:block;margin:6px 0 0 auto;flex:none;padding:6px 2px;border:0;background:none;color:var(--mut);font:13px inherit;font-family:inherit;text-decoration:underline;cursor:pointer}
@@ -182,8 +184,8 @@ const CATS=[["SOIN","Soin","#1e7b34",[0,.69,.31]],["URGENCE","Urgence","#c00000"
 const DCATS=[["ÉTAT","État","#156082",[.082,.376,.51]],["CONSOMMABLES","Consommables","#ff0000",[1,0,0]],["ACCESSOIRES","Accessoires","#00b050",[0,.69,.31]],["SIGNALÉTIQUE","Signalétique","#f6a32a",[.965,.639,.165]]],DCF=["ÉTAT","SIGNALÉTIQUE"];
 const catsOf=ty=>ty==="dae"?DCATS:CATS;
 const catOf=(k,ty)=>catsOf(ty).some(c=>c[0]===k)?k:(ty==="dae"?"ACCESSOIRES":"DIVERS");
-/* date de péremption d'une ligne libre : applicable à tout objet d'une trousse, aux consommables d'un appareil ; 4e élément de la ligne : 1 = avec date, 0 = « sans péremption », absent = comportement d'avant (appareil : consommables à date ; trousse : sans date) */
-const peApp=(k,ty)=>ty!=="dae"||k==="CONSOMMABLES",lineDated=(p,k,ty)=>peApp(k,ty)&&(p===1||(p!==0&&ty==="dae"));
+/* date de péremption d'une ligne libre : applicable à tout objet d'une trousse, aux consommables et accessoires d'un appareil (pas à l'état ni à la signalétique) ; 4e élément de la ligne : 1 = avec date, 0 = « sans péremption », absent = comportement d'avant (appareil : consommables à date ; trousse : sans date) */
+const peApp=(k,ty)=>ty!=="dae"||k==="CONSOMMABLES"||k==="ACCESSOIRES",lineDated=(p,k,ty)=>peApp(k,ty)&&(p===1||(p!==0&&ty==="dae"&&k==="CONSOMMABLES"));
 /* lignes d'un inventaire libre : [[objet, quantité prévue 1–999, catégorie], …] (donnée non fiable : nettoyée ; catégorie inconnue ou absente = DIVERS) */
 const cleanLines=(a,ty)=>(Array.isArray(a)?a.slice(0,LIGNES_MAX):[]).map(x=>{if(!Array.isArray(x))return null;const o=nm0(String(x[0]==null?"":x[0]).replace(WIN_OK,"")).slice(0,OBJ_MAX),q=Number(x[1]);const k=catOf(x[2],ty),p=(x[3]===0||x[3]===1)&&peApp(k,ty)?x[3]:null,n=ty==="dae"&&DCF.includes(k)?1:(isFinite(q)?Math.max(1,Math.min(999,Math.round(q))):1);return o?(p===null?[o,n,k]:[o,n,k,p]):null}).filter(Boolean);
 function cleanCustom(a){const out=[],seen=new Set(BASE_TR.map(x=>x.toLowerCase()));
@@ -231,7 +233,7 @@ function customInv(lines,ty){
  const MN=24;band(561.2,260.7,dae?"MANQUES ET NON-CONFORMITÉS":"QUANTITÉS MANQUANTES",TEAL,[["Présent /","prévu",(MA[0]+MA[1])/2],dae?["Manque /","constat",(MM[0]+MM[1])/2]:["Quantité","manquante",(MM[0]+MM[1])/2]],70);
  for(let k=1;k<=MN;k++)ops.push({k:"l",x1:561.2,y1:H-(90.6+13.8*k),x2:821.9,y2:H-(90.6+13.8*k),w:.5,c:HAIR});
  const geo={W:B.geo.W,H,sec:G.map((g,gi)=>({cx:0,cxr:cxr[gi],pxr:pxr[gi],rows:rows[gi]})),date:B.geo.date,tr:B.geo.tr,ver:B.geo.ver,miss:{x0:561.2,x1:821.9,a:MA,m:MM,top:90.6,pitch:13.8,n:MN,base:2.7}};
- if(dae){geo.dae=1;geo.cf=DCF}
+ geo.ds=1;if(dae){geo.dae=1;geo.cf=DCF}   /* comme les modèles : section « Dates de péremption » au-dessus des manques */
  return{tpl:B.tpl,svg:B.svg,title:dae?B.title:INVS.trousse.title,note:"",items:persoItems(lines,ty),geo,ops}}
 function rebuildList(){const r=buildList(D.custom,D.hidden);TROUSSES=r.L;Object.keys(ASSIGN).forEach(k=>{if(!(k in ASSIGN_BASE))delete ASSIGN[k]});
  Object.keys(INVS).forEach(k=>{if(k[0]==="~")delete INVS[k]});Object.keys(PVC).forEach(k=>{if(k[0]==="~")delete PVC[k]});
@@ -273,7 +275,17 @@ const normExp=s=>{s=String(s==null?"":s).trim();let m=/^(\d{4})-(\d{2})(-\d{2})?
 const expEnd=s=>{s=normExp(s);return s.length===7?s+"-"+String(new Date(+s.slice(0,4),+s.slice(5),0).getDate()).padStart(2,"0"):s};
 const expSt=s=>{const e=expEnd(s);if(!e)return"";const t=today();return t>e?"exp":t>=addM(e,-2)?"soon":""};
 const fexp=s=>{s=normExp(s);return s.length===7?s.slice(5)+"/"+s.slice(0,4):fdate(s)};
-const lowQ=(q,p,e)=>(p!==null?q<p:q===0)||expSt(e)==="exp";   /* en manque : quantité insuffisante ou périmé */
+/* une date de péremption PAR EXEMPLAIRE : D.e[clé] = « sans » (pas de péremption), une liste de dates (une par exemplaire présent, '' = pas encore saisie)
+   ou, dans les anciennes fiches, une date unique valable pour tous les exemplaires. n = quantité présente (undefined si pas encore saisie) */
+const SL_MAX=20;
+const eUnits=(ev,n)=>{if(!ev||ev==="sans")return[];let a=Array.isArray(ev)?ev.map(normExp):[normExp(ev)];
+ if(!Array.isArray(ev)&&n>1)a=Array(n).fill(a[0]);
+ if(n!==undefined)a=a.slice(0,n);return a.filter(Boolean)};
+const eGroups=(ev,n)=>{const m={};eUnits(ev,n).forEach(d=>{m[d]=(m[d]||0)+1});return Object.keys(m).map(d=>({date:d,n:m[d],st:expSt(d),k:expEnd(d)})).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0)};
+const eSum=(ev,n)=>{const g=eGroups(ev,n);return{x:g.filter(o=>o.st==="exp").reduce((a,o)=>a+o.n,0),s:g.filter(o=>o.st==="soon").reduce((a,o)=>a+o.n,0),g,first:g.length?g[0].date:""}};
+const eTxt=g=>g.length===1?fexp(g[0].date):"("+g.map(o=>o.n+" × "+fexp(o.date)).join(" + ")+")";
+const expTxt=(ev,n)=>{const s=eSum(ev,n);return s.x?s.x+" périmé"+(s.x>1?"s":"")+" "+eTxt(s.g.filter(o=>o.st==="exp")):""};   /* « 2 périmés 05/2024 » */
+const lowQ=(q,p,e)=>(p!==null?q<p:q===0)||eSum(e,q).x>0;   /* en manque : quantité insuffisante ou périmé */
 /* DAE (appareils) : vocabulaire « appareil » (drapeau « dae » de la géométrie de l'inventaire) ; rubriques « cf » (état, signalétique, divers) : « conforme / non conforme » ;
    conforme = quantité prévue présente (D.q = prévu), non conforme = 0 : les statistiques, la signature et les sauvegardes restent celles des quantités */
 const isApp=n=>!!(n&&INVS[ASSIGN[n]||"trousse"].geo.dae),BIN=()=>!!GEO.dae,W=(t,a)=>isApp(D.trousse)?a:t;
@@ -335,13 +347,24 @@ function row(i,j){const r=ROWS[i][j];
  const nm=el("div",{class:"nm"},el("b",{},r.cat),el("span",{},r.des),sm);
  const div=el("div",{class:"it"},nm,qt);
  let ex=null,exs=null;
- if(r.exp){const k=i+"-"+j;ex=el("input",{type:"month",placeholder:"MM/AAAA","aria-label":r.cat+" "+r.des+" : date de péremption"});exs=el("span",{class:"exs"},"");
-  const pe=el("input",{type:"checkbox","aria-label":r.cat+" "+r.des+" : sans péremption"}),
-   sync=()=>{const na=D.e[k]==="sans";pe.checked=na;ex.disabled=na;ex.value=na?"":normExp(D.e[k]).slice(0,7)};   /* « sans » = pas de date de péremption sur ce produit */
-  sync();
-  ex.oninput=()=>{const v=normExp(ex.value);if(v)D.e[k]=v;else delete D.e[k];save();refresh()};
+ if(r.exp){const k=i+"-"+j;exs=el("span",{class:"exs"},"");
+  const pe=el("input",{type:"checkbox","aria-label":r.cat+" "+r.des+" : sans péremption"}),sl=el("span",{class:"sl"}),cp=el("button",{type:"button",class:"cp"},"Même date pour tous");
+  let ins=[],bn=-1,bna=null;
+  const nU=()=>{const q=qv(i,j);return q===undefined?1:Math.min(q,SL_MAX)},   /* un champ par exemplaire présent (1 tant que la quantité n'est pas saisie) */
+   arr=n=>{const ev=D.e[k],a=Array.isArray(ev)?ev.map(normExp):(typeof ev==="string"&&ev&&ev!=="sans"?Array(Math.max(n,1)).fill(normExp(ev)):[]);while(a.length<n)a.push("");return a},
+   setD=(sx,v)=>{const a=arr(Math.max(nU(),sx+1));a[sx]=v;while(a.length&&!a[a.length-1])a.pop();if(a.length)D.e[k]=a;else delete D.e[k]},
+   sync=()=>{const na=D.e[k]==="sans",n=nU();pe.checked=na;   /* « sans » = pas de date de péremption sur ce produit */
+    if(bn!==n||bna!==na){sl.textContent="";ins=[];
+     if(!na&&n===0)sl.append(el("small",{},"Aucun exemplaire présent : pas de date."));
+     else if(!na)for(let sx=0;sx<n;sx++){const inp=el("input",{type:"month",placeholder:"MM/AAAA","aria-label":r.cat+" "+r.des+" : date de péremption"+(n>1?" de l'exemplaire "+(sx+1):"")});
+      inp.oninput=()=>{setD(sx,normExp(inp.value).slice(0,7));save();refresh()};ins.push(inp);sl.append(n>1?el("label",{class:"sx"},el("small",{},String(sx+1)),inp):inp)}
+     bn=n;bna=na}
+    const a=arr(n);ins.forEach((inp,sx)=>{const v=(a[sx]||"").slice(0,7);if(document.activeElement!==inp&&inp.value!==v)inp.value=v});
+    cp.hidden=na||n<2};
+  cp.onclick=()=>{const n=nU(),f=arr(n).find(Boolean);if(!f)return;D.e[k]=Array(n).fill(f);save();refresh()};
+  sync();ex=sync;
   pe.onchange=()=>{if(pe.checked)D.e[k]="sans";else delete D.e[k];sync();save();refresh()};
-  div.append(el("div",{class:"exr"},el("span",{},"Péremption"),ex,exs,el("label",{class:"nx"},pe,el("span",{},"Sans péremption"))))}
+  div.append(el("div",{class:"exr"},el("span",{},"Péremption"),sl,exs,cp,el("label",{class:"nx"},pe,el("span",{},"Sans péremption"))))}
  REF[i][j]={div,inp,ok,ex,exs,cf,nc};
  const q=qv(i,j);if(q!==undefined)inp.value=q;
  return div}
@@ -355,8 +378,8 @@ function section(i){REF[i]=[];const s=ITEMS[i];
  return el("details",{},el("summary",{style:"background:"+s.c+";color:#fff"},el("span",{},s.t),bd),body)}
 
 function missing(){const out=[];ROWS.forEach((rs,i)=>rs.forEach((r,j)=>{const q=qv(i,j);if(q===undefined)return;
- const e=D.e[i+"-"+j],sh=r.pv!==null?q<r.pv:q===0,ex=expSt(e)==="exp";
- if(sh||ex)out.push({i,j,sec:ITEMS[i].t,name:nameOf(r.cat,r.des),q,pv:r.pv,sh,e:ex?e:""})}));return out}
+ const e=D.e[i+"-"+j],sh=r.pv!==null?q<r.pv:q===0,ex=eSum(e,q).x;
+ if(sh||ex)out.push({i,j,sec:ITEMS[i].t,name:nameOf(r.cat,r.des),q,pv:r.pv,sh,x:ex,ev:ex?e:""})}));return out}
 const cntBy=f=>{let n=0;ROWS.forEach((rs,i)=>rs.forEach((_,j)=>{if(f(i,j))n++}));return n};
 const done=()=>cntBy((i,j)=>vd(i,j)),pend=()=>cntBy((i,j)=>qv(i,j)!==undefined&&!vd(i,j));
 const pendList=()=>{const out=[];ROWS.forEach((rs,i)=>rs.forEach((r,j)=>{const q=qv(i,j);if(q!==undefined&&!vd(i,j))out.push({i,j,sec:ITEMS[i].t,name:nameOf(r.cat,r.des),q,pv:r.pv})}));return out};
@@ -366,12 +389,12 @@ const ptxt=m=>CF(m.i)?"à confirmer":"saisi : "+m.q+(m.pv!==null?" / prévu : "+
 /* ouvre la rubrique, amène la ligne à l'écran et la surligne un instant */
 function goLine(i,j){const x=REF[i]&&REF[i][j];if(!x)return;const d=x.div.closest("details");if(d)d.open=true;
  setTimeout(()=>{try{x.div.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){x.div.scrollIntoView()}x.div.classList.add("hl");setTimeout(()=>x.div.classList.remove("hl"),2500)},50)}
-const mtxt=m=>[m.sh?(CF(m.i)?"non conforme":m.pv!==null?m.q+" présent(s) sur "+m.pv+" prévu(s) — manque "+(m.pv-m.q):"absent"):"",m.e?"périmé ("+fexp(m.e)+")":""].filter(Boolean).join(" · ");
+const mtxt=m=>[m.sh?(CF(m.i)?"non conforme":m.pv!==null?m.q+" présent(s) sur "+m.pv+" prévu(s) — manque "+(m.pv-m.q):"absent"):"",m.x?expTxt(m.ev,m.q):""].filter(Boolean).join(" · ");
 
 function refresh(){
  prog();remind();if(!D.trousse)return;
  if(D.gone){if(sumBox){sumBox.textContent="";sumBox.append(el("p",{class:"cnt gonep"},W("Trousse manquante","Appareil manquant")+" : aucune ligne à contrôler."),el("p",{class:"cnt",style:"color:var(--mut);font-size:13px"},"Décoche « "+W("Trousse manquante","Appareil manquant")+" » (section INFORMATION) pour reprendre l'inventaire : les lignes déjà saisies sont conservées."))}return}
- ROWS.forEach((rs,i)=>{let n=0,ok=0;rs.forEach((r,j)=>{const s=stat(i,j),x=REF[i][j];x.div.dataset.st=s;if(x.ex){const st=expSt(D.e[i+"-"+j]);x.exs.dataset.k=st;x.exs.textContent=st==="exp"?"⚠ Périmé : à remplacer":st==="soon"?"Expire bientôt":""}if(s)n++;if(s==="ok")ok++;
+ ROWS.forEach((rs,i)=>{let n=0,ok=0;rs.forEach((r,j)=>{const s=stat(i,j),x=REF[i][j];x.div.dataset.st=s;if(x.ex){x.ex();const sm=eSum(D.e[i+"-"+j],qv(i,j)),st=sm.x?"exp":sm.s?"soon":"";x.exs.dataset.k=st;x.exs.textContent=st==="exp"?(sm.x===1?"⚠ Périmé : à remplacer":"⚠ "+sm.x+" périmés : à remplacer"):st==="soon"?"Expire bientôt"+(sm.s>1?" ("+sm.s+")":""):""}if(s)n++;if(s==="ok")ok++;
    x.ok.setAttribute("aria-pressed",vd(i,j));if(x.cf){const v=vd(i,j),bad=isBad(i,j);x.cf.setAttribute("aria-pressed",String(v&&!bad));x.nc.setAttribute("aria-pressed",String(v&&bad))}});
   BD[i].textContent=n+"/"+rs.length;BD[i].classList.toggle("full",n===rs.length&&ok===n)});
  if(!sumBox)return;sumBox.textContent="";
@@ -631,7 +654,7 @@ function cleanImport(o){
   const q={},v={};
   if(b.q&&typeof b.q==="object")Object.keys(b.q).forEach(x=>{const n=b.q[x];if(/^\d{1,3}-\d{1,3}$/.test(x)&&typeof n==="number"&&isFinite(n))q[x]=Math.max(0,Math.min(999,Math.round(n)))});
   if(b.v&&typeof b.v==="object")Object.keys(b.v).forEach(x=>{if(q[x]!==undefined&&b.v[x]===true)v[x]=true});
-  const e={};if(b.e&&typeof b.e==="object")Object.keys(b.e).forEach(x=>{const n=typeof b.e[x]==="string"?(b.e[x]==="sans"?"sans":normExp(b.e[x])):"";if(/^\d{1,3}-\d{1,3}$/.test(x)&&n)e[x]=n});
+  const e={};if(b.e&&typeof b.e==="object")Object.keys(b.e).forEach(x=>{const w=b.e[x];let n="";if(typeof w==="string")n=w==="sans"?"sans":normExp(w);else if(Array.isArray(w)){const a=w.slice(0,SL_MAX).map(y=>typeof y==="string"?normExp(y):"");while(a.length&&!a[a.length-1])a.pop();n=a.length?a:""}if(/^\d{1,3}-\d{1,3}$/.test(x)&&n)e[x]=n});
   const nb={q,v,e,sig:typeof b.sig==="string"?b.sig.slice(0,20000):""};
   if(typeof b.date==="string"&&ISO.test(b.date))nb.date=b.date;
   if(typeof b.ver==="string")nb.ver=nm0(b.ver).slice(0,80);
@@ -711,7 +734,8 @@ function generalText(){const R=window.reportRows?window.reportRows():[],C={ok:0,
  const LAB={gone:"TROUSSE MANQUANTE",none:"Non commencée",ok:"OK",pend:"À valider",low:"Manque"},lab=r=>r.app&&r.state==="gone"?"APPAREIL MANQUANT":r.app&&r.state==="low"?"Non conforme":LAB[r.state],nA=R.filter(r=>r.app).length;
  const out=["COMPTE RENDU GÉNÉRAL – TROUSSES DE 1ER SECOURS ET DÉFIBRILLATEURS","Édité le "+fdate(today()),(R.length-nA)+" trousses"+(nA?" · "+nA+" appareil"+(nA>1?"s":""):"")+" : "+C.ok+" OK · "+C.pend+" à valider · "+C.low+" avec manque · "+C.gone+" manquante(s) · "+C.none+" non commencée(s) · "+LATE.length+" à revérifier",""];
  R.forEach(r=>{const st=r.state!=="none"&&r.state!=="gone";out.push("- "+r.n+" : "+lab(r)+(r.state==="low"?" ("+r.low+")":"")+(st?" ("+r.ok+" / "+r.tot+" validées)":"")+(r.date?" – "+fdate(r.date):"")+(r.ver&&r.ver.trim()?" – "+r.ver.trim():""));
-  if(r.miss.length)out.push("    À réapprovisionner : "+r.miss.join(" ; "))});
+  if(r.miss.length)out.push("    À réapprovisionner : "+r.miss.join(" ; "));
+  if(r.exp&&r.exp.length)out.push("    Péremptions à surveiller : "+r.exp.map(o=>o.name+" ("+(o.n>1?o.n+" × ":"")+o.f+", "+o.tag+")").join(" ; "))});
  out.push("");
  if(LATE.length){out.push("À REVÉRIFIER (dernière vérification il y a plus de "+PERIODE_MOIS+" mois) :");LATE.forEach(r=>out.push("- "+r.n+" : dernière vérification le "+fdate(r.last)+" – échéance dépassée depuis le "+fdate(r.due)))}
  else{const d=R.filter(r=>r.state!=="gone"&&r.due).map(r=>r.due).sort()[0];out.push("Rien à revérifier"+(d?" – prochaine échéance : "+fdate(d):"")+" (contrôle tous les "+PERIODE_MOIS+" mois).")}
@@ -897,17 +921,53 @@ async function compose(d){
   put(t,g.x0+2,g.y,z,INK,1)};
  fld(d&&d.trousse,GE.tr);fld(d&&d.ver,GE.ver);
  if(bl)return ops;
- if(gone){const G=GEO.miss,t=GEO.dae?"APPAREIL MANQUANT : contrôle impossible":"TROUSSE MANQUANTE : inventaire impossible",y=PH-(G.top+G.pitch/2+G.base);put(t,G.x0+3.1,y,11,RED,1);return ops}
+ /* le tableau des manques compte autant de lignes que d'objets listés : les lignes vides en dessous sont masquées (fiche saisie seulement ; une fiche vierge garde toutes ses lignes) */
+ const dsec=!!(GEO.pe||GEO.ds);   /* modèles et listes libres (trousse ou défibrillateur) : section « Dates de péremption » au-dessus des manques ; la date reste aussi en petit sur la ligne */
+ const trim=(Gm,used)=>{if(used<Gm.n)ops.push({k:"r",x:Gm.x0-1.5,y:PH-(Gm.top+Gm.n*Gm.pitch+1.5),w:Gm.x1-Gm.x0+3,h:(Gm.n-used)*Gm.pitch+.9,c:[1,1,1]})};
+ if(gone){const G=GEO.miss,t=GEO.dae?"APPAREIL MANQUANT : contrôle impossible":"TROUSSE MANQUANTE : inventaire impossible",y=PH-(G.top+G.pitch/2+G.base);put(t,G.x0+3.1,y,11,RED,1);trim(G,1);return ops}
  const miss=[];let entered=0;
- ITEMS.forEach((sec,i)=>{let cat="";sec.r.forEach((r,j)=>{if(r[0])cat=r[0];const key=i+"-"+j,ev=(d&&d.e&&d.e[key])||"",ex=!!ev&&expSt(ev)==="exp";
+ ITEMS.forEach((sec,i)=>{let cat="";sec.r.forEach((r,j)=>{if(r[0])cat=r[0];const key=i+"-"+j,ev=(d&&d.e&&d.e[key])||"",es=eSum(ev,typeof q[key]==="number"?q[key]:undefined),ex=es.x>0;
   /* date de péremption : en petit à droite de la désignation (rouge et gras si périmé) */
-  const pxv=GEO.sec[i].pxr?GEO.sec[i].pxr[j]:GEO.sec[i].px;if(ev&&pxv&&r[3]){const t=ev==="sans"?"sans exp.":"exp. "+fexp(ev),z=6.2;put(t,pxv-3-mt(t,z,ex),GEO.sec[i].rows[j],z,ex?RED:[.35,.35,.4],ex)}
+  const pxv=GEO.sec[i].pxr?GEO.sec[i].pxr[j]:GEO.sec[i].px;if(ev&&pxv&&r[3]&&(ev==="sans"||es.first)){const t=ev==="sans"?"sans exp.":"exp. "+fexp(es.first),z=6.2;put(t,pxv-3-mt(t,z,ex),GEO.sec[i].rows[j],z,ex?RED:[.35,.35,.4],ex)}
   const v=q[key];if(typeof v!=="number")return;entered++;
   const p=pv(r[2]),sh=p!==null?v<p:v===0,low=sh||ex,s=CF(i)?(low?"NON":"OUI"):String(v);
   put(s,(GEO.sec[i].cxr?GEO.sec[i].cxr[j]:GEO.sec[i].cx)-mt(s,SZ,1)/2,GEO.sec[i].rows[j],SZ,low?RED:INK,1);
-  if(low)miss.push({i,name:nameOf(cat,r[1]),q:v,p,sh,cf:CF(i)})})});
+  /* un produit seulement périmé n'est pas un manque de quantité : il figure dans la section « Dates de péremption » (trousses et défibrillateurs, modèles et listes libres) */
+  if(sh||(ex&&!(dsec&&r[3])))miss.push({i,name:nameOf(cat,r[1]),q:v,p,sh,cf:CF(i)})})});
+ /* section « Dates de péremption » : juste au-dessus des quantités manquantes (colonne de droite). Seulement les lignes à surveiller : date atteinte ou dépassée, ou dans les 2 mois ;
+    rien à signaler = pas de section. Quand elle est là, le tableau d'origine des manques est masqué puis redessiné dessous (moins de lignes ; « + N autres » si la place manque). */
+ let G2=null;
+ if(dsec&&GEO.miss){
+  const M=GEO.miss,HB=20.3,PT=13.8,GAP=7,YMAX=558,TEAL=[0,.475,.42],HAIR=[.8,.8,.8],AMB=[.74,.47,0],mo=today().slice(0,7),L=[],B=v=>PH-v;   /* B : ordonnée comptée depuis le haut → repère du PDF */
+  ITEMS.forEach((sec,i)=>{let cat="";sec.r.forEach((r,j)=>{if(r[0])cat=r[0];if(!r[3])return;
+   const ev=(d&&d.e&&d.e[i+"-"+j])||"";if(!ev||ev==="sans")return;
+   eGroups(ev,typeof q[i+"-"+j]==="number"?q[i+"-"+j]:undefined).forEach(g=>{if(g.st)L.push({nm:clean(nameOf(cat,r[1])),ev:g.date,st:g.st,n:g.n,k:g.k})})})});
+  if(L.length){
+   L.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);
+   const y0=M.top-HB,minR=Math.min(M.n,8),rmax=Math.max(2,Math.floor((YMAX-y0-HB-GAP-HB-minR*PT)/PT)),cap=Math.min(12,rmax),
+    nsh=L.length<=cap?L.length:cap-1,more=L.length-nsh,shown=L.slice(0,nsh),nr=nsh+(more>0?1:0),bh=HB+nr*PT;
+   ops.push({k:"r",x:M.x0-1.5,y:B(M.top+M.n*PT+2),w:M.x1-M.x0+3,h:M.n*PT+HB+3.5,c:[1,1,1]});   /* masque du tableau d'origine */
+   ops.push({k:"r",x:M.x0,y:B(y0+HB),w:M.x1-M.x0,h:HB,c:TEAL});
+   put("DATES DE PÉREMPTION",M.x0+3.1,B(y0+13),9.5,[1,1,1],1);put("Échéance",M.x1-4-mt("Échéance",7),B(y0+11.5),7,[1,1,1]);
+   shown.forEach((o,k)=>{const yt=y0+HB+PT*k,yb=B(yt+PT/2+2.7),f=(o.n>1?o.n+" × ":"")+fexp(o.ev),
+     txt=o.st==="exp"?f+" · périmé":normExp(o.ev).slice(0,7)===mo?f+" · ce mois-ci":f+" · bientôt";
+    let nm=o.nm,z=8;const w=M.x1-M.x0-5-4-mt(txt,8,1)-8;
+    while(z>5&&mt(nm,z)>w)z-=.2;
+    if(mt(nm,z)>w){while(nm.length>1&&mt(nm+"…",z)>w)nm=nm.slice(0,-1);nm+="…"}
+    put(nm,M.x0+5,yb,z,[0,0,0]);put(txt,M.x1-4-mt(txt,8,1),yb,8,o.st==="exp"?RED:AMB,1);
+    ops.push({k:"l",x1:M.x0,y1:B(yt+PT),x2:M.x1,y2:B(yt+PT),w:.5,c:HAIR})});
+   if(more>0){const yt=y0+HB+PT*nsh;put("+ "+more+" autre"+(more>1?"s":"")+" à surveiller : voir l'écran de contrôle",M.x0+5,B(yt+PT/2+2.7),7,[.35,.35,.4]);
+    ops.push({k:"l",x1:M.x0,y1:B(yt+PT),x2:M.x1,y2:B(yt+PT),w:.5,c:HAIR})}
+   const Yh=y0+bh+GAP,n2=Math.min(M.n,Math.floor((YMAX-(Yh+HB))/PT));
+   G2={...M,top:Yh+HB,n:n2};
+   ops.push({k:"r",x:M.x0,y:B(Yh+HB),w:M.x1-M.x0,h:HB,c:TEAL});
+   const DT=GEO.dae?"MANQUES ET NON-CONFORMITÉS":"QUANTITÉS MANQUANTES";let tz=9.5;while(tz>7&&mt(DT,tz,1)>M.a[0]-6-(M.x0+3.1))tz-=.25;
+   put(DT,M.x0+3.1,B(Yh+13),tz,[1,1,1],1);
+   [["Présent /","prévu",(M.a[0]+M.a[1])/2],GEO.dae?["Manque /","constat",(M.m[0]+M.m[1])/2]:["Quantité","manquante",(M.m[0]+M.m[1])/2]].forEach(([p,q,cx])=>{put(p,cx-mt(p,5.6)/2,B(Yh+7),5.6,[1,1,1]);put(q,cx-mt(q,5.6)/2,B(Yh+14),5.6,[1,1,1])});
+   for(let k=1;k<=n2;k++)ops.push({k:"l",x1:M.x0,y1:B(G2.top+PT*k),x2:M.x1,y2:B(G2.top+PT*k),w:.5,c:HAIR})}}
  /* section « Quantités manquantes » : une ligne par ligne en manque */
- const G=GEO.miss,yb=k=>PH-(G.top+G.pitch*k+G.pitch/2+G.base);
+ /* section « Quantités manquantes » : une ligne par ligne en manque */
+ const G=G2||GEO.miss,yb=k=>PH-(G.top+G.pitch*k+G.pitch/2+G.base);
  const cx=([a,b])=>(a+b)/2;
  const rows=miss.length>G.n?miss.slice(0,G.n-1):miss;
  rows.forEach((o,k)=>{const y=yb(k),x0=G.x0+3.1;
@@ -920,19 +980,25 @@ async function compose(d){
   const mq=o.cf?(o.sh?"Non conforme":"Périmé"):o.sh?(o.p!==null?String(o.p-o.q):"absent"):"périmé";put(mq,cx(G.m)-mt(mq,8,1)/2,y,8,RED,1)});
  if(miss.length>G.n){const t="+ "+(miss.length-G.n+1)+(GEO.dae?" autre(s) ligne(s) à traiter : voir le résumé":" autre(s) ligne(s) en manque : voir le résumé");put(t,G.x0+3.1,yb(G.n-1),7,[.35,.35,.4])}
  else if(entered&&!miss.length)put(GEO.dae?"Aucun manque ni non-conformité":"Aucun manque signalé",G.x0+3.1,yb(0),8,[.35,.35,.4]);
+ if(entered)trim(G,miss.length>G.n?G.n:Math.max(1,miss.length));
  return ops}
 
 /* ===== Compte rendu général : aucune trousse choisie → une ligne par trousse (toutes les trousses), A4 paysage, plusieurs pages si besoin ===== */
 const GREY=[.42,.45,.5],GREEN=[.1,.52,.24],AMBER=[.74,.47,0],NAVY=[.1,.2,.4],HAIR=[.78,.8,.85],BLACK=[0,0,0];
 function reportRows(){
- return stats().map(x=>{const b=D.t[x.n]||{},miss=[],app=!!x.app;
+ return stats().map(x=>{const b=D.t[x.n]||{},miss=[],exp=[],app=!!x.app;
   if(!x.gone&&b.q){const inv=INVS[ASSIGN[x.n]||"trousse"];
    inv.items.forEach((sec,i)=>{let cat="";sec.r.forEach((r,j)=>{if(r[0])cat=r[0];const q=b.q[i+"-"+j];if(typeof q!=="number")return;const p=pv(r[2]);
-    const ev=(b.e||{})[i+"-"+j],sh=p!==null?q<p:q===0,ex=expSt(ev)==="exp";
-    if(sh||ex)miss.push(nameOf(cat,r[1])+" ("+[sh?(inv.geo.cf&&inv.geo.cf.includes(sec.t)?"non conforme":p!==null?q+"/"+p:"absent"):"",ex?"périmé "+fexp(ev):""].filter(Boolean).join(", ")+")")})})}
+    const ev=(b.e||{})[i+"-"+j],sh=p!==null?q<p:q===0,ex=eSum(ev,q).x;
+    if(sh||ex)miss.push(nameOf(cat,r[1])+" ("+[sh?(inv.geo.cf&&inv.geo.cf.includes(sec.t)?"non conforme":p!==null?q+"/"+p:"absent"):"",ex?expTxt(ev,q):""].filter(Boolean).join(" · ")+")")})})}
+  /* dates de péremption à surveiller : périmées, atteintes (ce mois-ci) ou dans les 2 mois ; « sans péremption » et dates lointaines ne sont pas listées */
+  if(!x.gone&&b.e){const inv=INVS[ASSIGN[x.n]||"trousse"];
+   if(inv)inv.items.forEach((sec,i)=>{let cat="";sec.r.forEach((r,j)=>{if(r[0])cat=r[0];if(!r[3])return;const ev=b.e[i+"-"+j];if(!ev||ev==="sans")return;
+    eGroups(ev,b.q&&typeof b.q[i+"-"+j]==="number"?b.q[i+"-"+j]:undefined).forEach(g=>{if(g.st)exp.push({name:nameOf(cat,r[1]),f:fexp(g.date),n:g.n,st:g.st,k:g.k,tag:g.st==="exp"?"périmé":normExp(g.date).slice(0,7)===today().slice(0,7)?"ce mois-ci":"bientôt"})})})});
+   exp.sort((p,q)=>p.k<q.k?-1:p.k>q.k?1:0)}
   /* une trousse non commencée n'a ni date ni vérificateur à afficher (ceux d'une fiche simplement ouverte sont des valeurs proposées par défaut) */
   const none=x.state==="none";
-  return{n:x.n,state:x.state,ok:x.ok,tot:x.tot,low:x.low,date:none?"":b.date||"",ver:none?"":b.ver||"",miss,gone:x.gone,app,last:x.last,due:x.due,late:x.late}})}
+  return{n:x.n,state:x.state,ok:x.ok,tot:x.tot,low:x.low,date:none?"":b.date||"",ver:none?"":b.ver||"",miss,exp,gone:x.gone,app,last:x.last,due:x.due,late:x.late}})}
 window.reportRows=reportRows;
 const RLAB=r=>r.state==="gone"?[r.app?"APPAREIL MANQUANT":"TROUSSE MANQUANTE",BLACK]:r.state==="none"?["Non commencée",GREY]:r.state==="ok"?["OK",GREEN]:r.state==="pend"?["À valider",AMBER]:[(r.app?"Non conforme (":"Manque (")+r.low+")",RED];
 async function composeReport(){
@@ -970,7 +1036,18 @@ async function composeReport(){
   else{mc=[.08,.08,.12];const W=CW[6]-10;let cur="";
    r.miss.forEach(it=>{it=fit(it,W,Z);const t=cur?cur+"   ·   "+it:it;if(cur&&mt(t,Z)>W){lines.push(cur);cur=it}else cur=t});if(cur)lines.push(cur);
    if(lines.length>MAXL)lines=lines.slice(0,MAXL-1).concat(["+ autre(s) manque(s) : voir la fiche"])}
-  const h=Math.max(17,lines.length*LH+7);
+  /* dates de péremption à surveiller : rouge = périmé, orangé = atteinte ou bientôt (au plus 4 lignes) */
+  const dl=[];if(r.exp&&r.exp.length&&r.state!=="gone"){const W=CW[6]-10,lab="Péremptions à surveiller : ",SP=mt("   ·   ",Z);
+   let ln=[{t:lab,c:BLACK,b:1,x:0}],x=mt(lab,Z,1),empty=true;
+   r.exp.forEach(o=>{const bd=o.st==="exp";let t=clean(o.name+" ("+(o.n>1?o.n+" × ":"")+o.f+" · "+o.tag+")"),w=mt(t,Z,bd);
+    if(x+(empty?0:SP)+w>W&&x>0){dl.push(ln);ln=[];x=0;empty=true}   /* ne tient pas à la suite : nouvelle ligne (même juste après l'étiquette) */
+    if(empty&&w>W){t=fit(t,W,Z,bd);w=mt(t,Z,bd)}
+    if(!empty){ln.push({t:"·",c:GREY,b:1,x:x+(SP-mt("·",Z,1))/2});x+=SP}
+    ln.push({t,c:bd?RED:AMBER,b:bd?1:0,x});x+=w;empty=false});
+   dl.push(ln);
+   if(dl.length>4){dl.length=3;const kept=dl.reduce((a,l)=>a+l.filter(sg=>sg.c!==GREY).length,0)-1,rest=r.exp.length-kept;   /* -1 : l'étiquette */
+    dl.push([{t:"+ "+rest+" autre"+(rest>1?"s":"")+" date"+(rest>1?"s":"")+" à surveiller : voir la fiche",c:GREY,b:0,x:0}])}}
+  const h=Math.max(17,(lines.length+dl.length)*LH+7);
   if(y+h>PH-BOT)newPage(false);
   const [lab,lc]=RLAB(r),started=r.state!=="none"&&r.state!=="gone";
   rect(MX,y+1.5,2.4,h-3,lc);
@@ -981,6 +1058,7 @@ async function composeReport(){
   put(started?r.ok+" / "+r.tot:"–",CX[4]+5,y+11.2,7.8,started?BLACK:GREY);
   put(r.gone||!r.due?"–":fdate(r.due),CX[5]+5,y+11.2,7.8,r.late?RED:r.gone?GREY:BLACK,r.late);   /* rouge et gras : échéance dépassée */
   lines.forEach((l,k)=>put(l,CX[6]+5,y+11.2+k*LH,Z,mc));
+  dl.forEach((ln,k)=>ln.forEach(sg=>put(sg.t,CX[6]+5+sg.x,y+11.2+(lines.length+k)*LH,Z,sg.c,sg.b)));
   y+=h;hline(y,.5,HAIR)});
  pages.forEach((o,i)=>{ops=o;const t="Page "+(i+1)+" / "+pages.length;put(t,PW-MX-mt(t,7),PH-16,7,GREY);
   put("Validées : lignes contrôlées et validées sur le total   ·   Manque : quantité présente inférieure à la quantité prévue   ·   Prochaine vérif. : contrôle tous les "+PERIODE_MOIS+" mois, en rouge si dépassée",MX,PH-16,6.5,GREY)});
@@ -1002,7 +1080,7 @@ async function buildPdf(d){
  const F=await doc.embedFont(StandardFonts.Helvetica),FB=await doc.embedFont(StandardFonts.HelveticaBold);
  const pg=doc.getPages()[0];
  for(const o of (INVS[INVK]&&INVS[INVK].ops)||[])drawOp(pg,o,F,FB,rgb);   /* inventaire libre : tableau tracé par la page */
- for(const o of await compose(d))pg.drawText(o.s,{x:o.x,y:o.y,size:o.z,font:o.b?FB:F,color:rgb(o.c[0],o.c[1],o.c[2])});
+ for(const o of await compose(d))drawOp(pg,o,F,FB,rgb);
  return await doc.save()}
 window.buildPdf=buildPdf;
 
