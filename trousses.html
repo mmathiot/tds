@@ -109,10 +109,10 @@ button.mq{display:block;width:100%;text-align:left;font:inherit;color:var(--ink)
 .gonep{color:var(--red);font-weight:700}
 .bk{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.bk button,.bkundo{flex:1 1 auto;padding:10px 8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 13px inherit;font-family:inherit;cursor:pointer}.bkundo[hidden]{display:none}
 .bk .pri{background:var(--on);color:var(--onink);border-color:var(--on)}.bkundo{display:block;width:100%;margin-top:6px}
-.ls{margin:8px 0;padding:2px 10px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.ls input[type=text],.ls select{width:100%}.ls .f{margin-top:8px}.bk button:disabled{opacity:.45;cursor:default}.lrow{display:grid;grid-template-columns:1fr 54px;gap:6px;align-items:center;margin-top:8px;padding:8px;border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px}.ls .lrow input[type=text]{grid-column:1;grid-row:1;min-width:0;width:100%;margin:0}.ls .lrow input[type=number]{grid-column:2;grid-row:2;width:100%;margin:0;padding-left:2px;padding-right:2px;text-align:center}.ls .lrow select{grid-column:1;grid-row:2;min-width:0;width:100%;margin:0}.lrow .lx{grid-column:2;grid-row:1;height:40px;padding:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 14px inherit;font-family:inherit;cursor:pointer}.bkm{margin:6px 2px;font-size:13px;color:var(--mut)}.bkm.err{color:var(--red);font-weight:700}.bkm.ok{color:#1e7b34;font-weight:700}
+.ls{margin:8px 0;padding:2px 10px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.ls input[type=text],.ls select{width:100%}.ls .f{margin-top:8px}.bk button:disabled{opacity:.45;cursor:default}.lrow{display:grid;grid-template-columns:1fr 54px;gap:6px;align-items:center;margin-top:8px;padding:8px;border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px}.ls .lrow input[type=text]{grid-column:1;grid-row:1;min-width:0;width:100%;margin:0}.ls .lrow input[type=number]{grid-column:2;grid-row:2;width:100%;margin:0;padding-left:2px;padding-right:2px;text-align:center}.ls .lrow select{grid-column:1;grid-row:2;min-width:0;width:100%;margin:0}.lrow .lx{grid-column:2;grid-row:1;height:40px;padding:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 14px inherit;font-family:inherit;cursor:pointer}.bkm{margin:6px 2px;font-size:13px;color:var(--mut)}.bkm.err{color:var(--red);font-weight:700}.bkm.ok{color:#1e7b34;font-weight:700}.exr .nx{display:flex;align-items:center;gap:6px;margin-left:auto;white-space:nowrap;cursor:pointer}.exr .nx input{flex:0 0 auto;width:20px;height:20px;margin:0;padding:0}.ls .lrow .lnx{grid-column:1/-1;grid-row:3;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}.ls .lrow .lnx[hidden]{display:none}.ls .lrow .lnx input{flex:0 0 auto;width:20px;height:20px;margin:0;padding:0}.bk button.dng{color:var(--red);border-color:var(--red)}
 .bkp{border:1px solid var(--line);border-left:5px solid var(--on);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--chip)}.bkp:empty{display:none}.bkp b{display:block;font-size:14px}.bkp small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
-.it{flex-wrap:wrap}.it .exr{flex:0 0 100%;display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut);font-weight:600;border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
-.exr input{flex:0 1 170px;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:15px inherit;font-family:inherit}
+.it{flex-wrap:wrap}.it .exr{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--mut);font-weight:600;border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
+.exr input[type=month]{flex:0 1 170px;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:15px inherit;font-family:inherit}
 .exs{font-weight:700;font-size:12.5px}.exs[data-k=exp]{color:var(--red)}.exs[data-k=soon]{color:#b7791f}
 .rem{margin:6px 2px 0;font-size:13px;color:var(--mut)}.rem.late{color:var(--red);font-weight:700}
 select+input[type=text]{margin-top:8px}
@@ -155,7 +155,7 @@ function useInv(k){const o=INVS[k];INVK=k;ITEMS=o.items;GEO=o.geo;TPL_B64=o.tpl;
 /* enregistrement sur l'appareil : réussite / échec connus (un échec est signalé, jamais silencieux) ; copie de sécurité = une seconde copie de toutes les fiches (« Sauvegarder », avant remise à zéro, avant import) */
 const SKEY=KEY+"_sauv";
 let tmr,storeErr=false,lastSaved=0,stUp=()=>{},lsUp=()=>{},olSched=()=>{},olTxt=()=>"",olUp=()=>{};
-const stateObj=()=>({date:D.date,ver:D.ver,me:D.me,names:D.names,last:D.last,exp:D.exp,trousse:D.trousse,custom:D.custom,hidden:D.hidden,t:D.t});
+const stateObj=()=>({date:D.date,ver:D.ver,me:D.me,names:D.names,last:D.last,exp:D.exp,trousse:D.trousse,custom:D.custom,bin:D.bin,hidden:D.hidden,purged:D.purged,t:D.t});
 const nStarted=o=>Object.values((o&&o.t&&typeof o.t==="object")?o.t:{}).filter(b=>b&&typeof b==="object"&&(b.gone===true||(!!b.q&&typeof b.q==="object"&&Object.keys(b.q).length>0))).length;
 const persist=()=>{clearTimeout(tmr);try{localStorage.setItem(KEY,JSON.stringify(stateObj()));lastSaved=Date.now();storeErr=false}catch(e){storeErr=true}stUp();olSched()};
 const readCopy=()=>{try{const c=JSON.parse(localStorage.getItem(SKEY)||"null");return c&&typeof c==="object"&&c.d&&typeof c.d==="object"&&!isNaN(new Date(c.at))?c:null}catch(e){return null}};
@@ -182,14 +182,18 @@ const CATS=[["SOIN","Soin","#1e7b34",[0,.69,.31]],["URGENCE","Urgence","#c00000"
 const DCATS=[["ÉTAT","État","#156082",[.082,.376,.51]],["CONSOMMABLES","Consommables","#ff0000",[1,0,0]],["ACCESSOIRES","Accessoires","#00b050",[0,.69,.31]],["SIGNALÉTIQUE","Signalétique","#f6a32a",[.965,.639,.165]]],DCF=["ÉTAT","SIGNALÉTIQUE"];
 const catsOf=ty=>ty==="dae"?DCATS:CATS;
 const catOf=(k,ty)=>catsOf(ty).some(c=>c[0]===k)?k:(ty==="dae"?"ACCESSOIRES":"DIVERS");
+/* date de péremption d'une ligne libre : applicable à tout objet d'une trousse, aux consommables d'un appareil ; 4e élément de la ligne : 1 = avec date, 0 = « sans péremption », absent = comportement d'avant (appareil : consommables à date ; trousse : sans date) */
+const peApp=(k,ty)=>ty!=="dae"||k==="CONSOMMABLES",lineDated=(p,k,ty)=>peApp(k,ty)&&(p===1||(p!==0&&ty==="dae"));
 /* lignes d'un inventaire libre : [[objet, quantité prévue 1–999, catégorie], …] (donnée non fiable : nettoyée ; catégorie inconnue ou absente = DIVERS) */
-const cleanLines=(a,ty)=>(Array.isArray(a)?a.slice(0,LIGNES_MAX):[]).map(x=>{if(!Array.isArray(x))return null;const o=nm0(String(x[0]==null?"":x[0]).replace(WIN_OK,"")).slice(0,OBJ_MAX),q=Number(x[1]);const k=catOf(x[2],ty);return o?[o,ty==="dae"&&DCF.includes(k)?1:(isFinite(q)?Math.max(1,Math.min(999,Math.round(q))):1),k]:null}).filter(Boolean);
+const cleanLines=(a,ty)=>(Array.isArray(a)?a.slice(0,LIGNES_MAX):[]).map(x=>{if(!Array.isArray(x))return null;const o=nm0(String(x[0]==null?"":x[0]).replace(WIN_OK,"")).slice(0,OBJ_MAX),q=Number(x[1]);const k=catOf(x[2],ty),p=(x[3]===0||x[3]===1)&&peApp(k,ty)?x[3]:null,n=ty==="dae"&&DCF.includes(k)?1:(isFinite(q)?Math.max(1,Math.min(999,Math.round(q))):1);return o?(p===null?[o,n,k]:[o,n,k,p]):null}).filter(Boolean);
 function cleanCustom(a){const out=[],seen=new Set(BASE_TR.map(x=>x.toLowerCase()));
  (Array.isArray(a)?a:[]).forEach(c=>{const o=!!c&&typeof c==="object",n=o&&typeof c.n==="string"?nm0(c.n):"",k=o&&typeof c.k==="string"?c.k:"";
   if(out.length>=LISTE_MAX||!nameOk(n)||seen.has(n.toLowerCase()))return;
   if(k==="perso"){const ty=c.t==="dae"?"dae":"",l=cleanLines(c.l,ty);if(!l.length)return;seen.add(n.toLowerCase());out.push(ty?{n,k,l,t:ty}:{n,k,l});return}
   if(!BASE_MODELS.includes(k)||!Object.prototype.hasOwnProperty.call(INVS,k)||!INVS[k].items.length)return;
   seen.add(n.toLowerCase());out.push({n,k})});return out}
+/* trousses créées puis retirées de la liste (D.bin) : leur inventaire est conservé pour pouvoir les remettre */
+const cleanBin=(a,cu)=>cleanCustom(a).filter(c=>!cu.some(x=>x.n.toLowerCase()===c.n.toLowerCase()));
 const cleanHidden=a=>(Array.isArray(a)?a:[]).filter((x,i,s)=>typeof x==="string"&&BASE_TR.includes(x)&&s.indexOf(x)===i);
 /* ordre : liste d'origine, puis chaque trousse ajoutée juste après la dernière de son site (sinon à la fin) */
 function buildList(custom,hidden){const L=BASE_TR.filter(n=>!hidden.includes(n)),A={};
@@ -200,7 +204,7 @@ const CVS=(()=>{try{return document.createElement("canvas").getContext("2d")}cat
 const tw=(t,z,b)=>{if(!CVS)return String(t).length*z*.55;CVS.font=(b?"bold ":"")+z+"px Helvetica,Arial,'Liberation Sans',sans-serif";return CVS.measureText(t).width*1.03};
 const fitTxt=(t,w,z,b)=>{while(z>6&&tw(t,z,b)>w)z-=.25;if(tw(t,z,b)>w){while(t.length>1&&tw(t+"…",z,b)>w)t=t.slice(0,-1);t+="…"}return[t,z]};
 const persoGroups=(lines,ty)=>catsOf(ty).map(([t,lab,c,pc])=>({t,c,pc,L:lines.filter(l=>catOf(l[2],ty)===t)})).filter(g=>g.L.length);
-const persoItems=(lines,ty)=>persoGroups(lines,ty).map(g=>({t:g.t,c:g.c,r:g.L.map(([o,q])=>ty==="dae"&&g.t==="CONSOMMABLES"?[o,"",String(q),1]:[o,"",String(q)])}));
+const persoItems=(lines,ty)=>persoGroups(lines,ty).map(g=>({t:g.t,c:g.c,r:g.L.map(([o,q,,p])=>lineDated(p,g.t,ty)?[o,"",String(q),1]:[o,"",String(q)])}));
 const sigOf=it=>it.map(x=>x.t+"/"+x.r.map(r=>r[0]+"|"+r[1]+"|"+r[2]).join(";")).join("#");
 /* range les rubriques l'une après l'autre dans 2 colonnes (une rubrique trop longue continue dans la colonne suivante : « … (suite) ») ; null si ça ne tient pas à ce pas de ligne */
 function packCustom(G,P,LIM){const out=[];let c=0,y=70;
@@ -219,8 +223,8 @@ function customInv(lines,ty){
  const T=(t,x,yt,zz,c,b)=>ops.push({s:t,x,y:H-yt,z:zz,c,b:b?1:0}),TC=(t,cx,yt,zz,c,b)=>T(t,cx-tw(t,zz,b)/2,yt,zz,c,b);
  const band=(x,w,title,c,labs,yH)=>{ops.push({k:"r",x,y:H-(yH+20),w,h:20,c});const[tt,tz]=fitTxt(title,w-90,9,1);T(tt,x+3,yH+13,tz,WH,1);labs.forEach(([a,b,cx])=>{TC(a,cx,yH+7,5.6,WH,0);TC(b,cx,yH+14,5.6,WH,0)})};
  pl.forEach(({g,c,yH,i,take,cont})=>{const gi=G.indexOf(g),x0=X[c],R=x0+CW;
-  const cf=dae&&DCF.includes(g.t),ex=dae&&g.t==="CONSOMMABLES";band(x0,CW,g.t+(cont?" (suite)":""),g.pc,[["Quantité","prévue",R-60],cf?["Conforme","ou / non",R-20]:["Quantité","présente",R-20]],yH);
-  for(let k=0;k<take;k++){const idx=i+k,yt=yH+20+.75*P+k*P,[o,q]=g.L[idx],[t,zz]=fitTxt(o,R-80-x0-6-(ex?40:0),z,1);
+  const cf=dae&&DCF.includes(g.t);band(x0,CW,g.t+(cont?" (suite)":""),g.pc,[["Quantité","prévue",R-60],cf?["Conforme","ou / non",R-20]:["Quantité","présente",R-20]],yH);
+  for(let k=0;k<take;k++){const idx=i+k,yt=yH+20+.75*P+k*P,[o,q,,p]=g.L[idx],ex=lineDated(p,g.t,ty),[t,zz]=fitTxt(o,R-80-x0-6-(ex?40:0),z,1);
    T(t,x0+3,yt,zz,BK,1);TC(String(q),R-60,yt,z,BK,1);
    ops.push({k:"l",x1:x0,y1:H-(yt+.31*P),x2:R,y2:H-(yt+.31*P),w:.5,c:HAIR});
    rows[gi][idx]=H-yt;cxr[gi][idx]=R-20;pxr[gi][idx]=R-77.5}});
@@ -243,7 +247,7 @@ const RENOMMES={};
 /* remet D (lu du stockage, d'une sauvegarde importée ou d'une annulation) dans un état cohérent */
 function normalize(){
  if(!D||typeof D!=="object")D={};
- D.custom=cleanCustom(D.custom);D.hidden=cleanHidden(D.hidden);rebuildList();   /* liste : trousses ajoutées / retirées */
+ D.custom=cleanCustom(D.custom);D.bin=cleanBin(D.bin,D.custom);D.hidden=cleanHidden(D.hidden);D.purged=cleanHidden(D.purged);D.purged.forEach(n=>{if(!D.hidden.includes(n))D.hidden.push(n)});rebuildList();   /* D.purged : trousses de la liste d'origine supprimées définitivement (restent écartées de la liste) */   /* liste : trousses ajoutées / retirées */
  Object.keys(RENOMMES).forEach(o=>{const n=RENOMMES[o];
   if(D.trousse===o)D.trousse=n;
   [D.t,D.last].forEach(m=>{if(m&&typeof m==="object"&&m[o]!==undefined){if(m[n]===undefined)m[n]=m[o];delete m[o]}})});
@@ -332,9 +336,12 @@ function row(i,j){const r=ROWS[i][j];
  const div=el("div",{class:"it"},nm,qt);
  let ex=null,exs=null;
  if(r.exp){const k=i+"-"+j;ex=el("input",{type:"month",placeholder:"MM/AAAA","aria-label":r.cat+" "+r.des+" : date de péremption"});exs=el("span",{class:"exs"},"");
-  ex.value=normExp(D.e[k]).slice(0,7);
+  const pe=el("input",{type:"checkbox","aria-label":r.cat+" "+r.des+" : sans péremption"}),
+   sync=()=>{const na=D.e[k]==="sans";pe.checked=na;ex.disabled=na;ex.value=na?"":normExp(D.e[k]).slice(0,7)};   /* « sans » = pas de date de péremption sur ce produit */
+  sync();
   ex.oninput=()=>{const v=normExp(ex.value);if(v)D.e[k]=v;else delete D.e[k];save();refresh()};
-  div.append(el("label",{class:"exr"},el("span",{},"Péremption"),ex,exs))}
+  pe.onchange=()=>{if(pe.checked)D.e[k]="sans";else delete D.e[k];sync();save();refresh()};
+  div.append(el("div",{class:"exr"},el("span",{},"Péremption"),ex,exs,el("label",{class:"nx"},pe,el("span",{},"Sans péremption"))))}
  REF[i][j]={div,inp,ok,ex,exs,cf,nc};
  const q=qv(i,j);if(q!==undefined)inp.value=q;
  return div}
@@ -473,7 +480,7 @@ const lsMsgSet=(t,k)=>{clearTimeout(lsMT);lsMsg.textContent=t||"";lsMsg.classNam
 const lsAddBtn=el("button",{type:"button",id:"lsAdd","aria-expanded":"false"},"+ Ajouter une trousse ou un appareil"),lsEditBtn=el("button",{type:"button",id:"lsEdit",hidden:""},"Modifier l'inventaire"),lsDel=el("button",{type:"button",id:"lsDel"},"Retirer de la liste");
 const lsSite=el("input",{type:"text",id:"lsSite",list:"lsSites",placeholder:"ex. SITE",autocomplete:"off",maxlength:"40","aria-label":"Site (facultatif)"}),lsSites=el("datalist",{id:"lsSites"});
 const lsNom=el("input",{type:"text",id:"lsNom",placeholder:"ex. GARAGE",autocomplete:"off",maxlength:"40","aria-label":"Nom"});
-const lsMod=el("select",{id:"lsMod","aria-label":"Inventaire à utiliser"},MODELES.map(([k,l])=>el("option",{value:k},/^perso/.test(k)?l:l+" · "+INVS[k].items.reduce((a,x)=>a+x.r.length,0)+" lignes")));
+const lsMod=el("select",{id:"lsMod","aria-label":"Inventaire à utiliser"});
 const lsPrev=el("p",{class:"bkm",id:"lsPrev"}),lsOk=el("button",{type:"button",class:"pri",id:"lsOk"},"Ajouter à la liste"),lsNo=el("button",{type:"button",id:"lsNo"},"Annuler");
 /* inventaire libre : lignes « objet + quantité prévue » */
 const lsRows=el("div",{id:"lsRows"}),lsMore=el("button",{type:"button",id:"lsMore"},"+ Ajouter une ligne"),lsCnt=el("p",{class:"bkm",id:"lsCnt"});
@@ -481,23 +488,38 @@ const lsLinesLab=el("label",{class:"f"},"Objets et quantités prévues"),lsHint=
 const lsHead=el("p",{class:"bkm",id:"lsHead",hidden:""}),lsFields=el("div",{id:"lsFields"},el("label",{class:"f"},"Site (facultatif)"),lsSite,lsSites,el("label",{class:"f"},"Nom"),lsNom,el("label",{class:"f"},BASE_MODELS.length?"Inventaire":"Type"),lsMod,lsPrev);
 const lsForm=el("div",{class:"ls",id:"lsForm",hidden:""},lsHead,lsFields,lsLines,el("div",{class:"bk"},lsOk,lsNo));
 const lsBack=el("select",{id:"lsBack","aria-label":"Trousse retirée à remettre"}),lsBackBtn=el("button",{type:"button",id:"lsBackBtn"},"Remettre dans la liste");
-const lsBackBox=el("div",{class:"ls",id:"lsBackBox",hidden:""},el("label",{class:"f"},"Trousses retirées de la liste"),lsBack,el("div",{class:"bk"},lsBackBtn));
+const lsPurge=el("button",{type:"button",id:"lsPurge",class:"dng"},"Supprimer définitivement");let lsPT;
+const lsPurgeOff=()=>{clearTimeout(lsPT);delete lsPurge.dataset.ask;lsPurge.textContent="Supprimer définitivement"};
+const lsBackBox=el("div",{class:"ls",id:"lsBackBox",hidden:""},el("label",{class:"f"},"Trousses retirées de la liste"),lsBack,el("div",{class:"bk"},lsBackBtn,lsPurge));
 const lsPerso=n=>D.custom.find(c=>c.n===n&&c.k==="perso");
+const lsP=(l,ty)=>l[3]===0||l[3]===1?l[3]:(ty==="dae"&&catOf(l[2],ty)==="CONSOMMABLES"?1:0);   /* case « sans péremption » d'une ligne déjà enregistrée */
+/* inventaires déjà créés (trousses et appareils à lignes libres) : proposés avec les modèles lors de la création d'une nouvelle trousse (copie modifiable) */
+const CPY="persocopie:";let lsPrevMod="";
+const lsCopyOf=v=>typeof v==="string"&&v.startsWith(CPY)?lsPerso(v.slice(CPY.length)):null;
+function lsModFill(){const v=lsMod.value;lsMod.textContent="";
+ MODELES.forEach(([k,l])=>lsMod.append(el("option",{value:k},/^perso/.test(k)?l:l+" · "+INVS[k].items.reduce((a,x)=>a+x.r.length,0)+" lignes")));
+ const cp=D.custom.filter(c=>c.k==="perso");
+ if(cp.length)lsMod.append(el("optgroup",{label:"Inventaires déjà créés (copie à modifier)"},cp.map(c=>el("option",{value:CPY+c.n},c.n+(c.t==="dae"?" (appareil)":"")+" · "+c.l.length+" ligne"+(c.l.length>1?"s":"")))));
+ const i=[...lsMod.options].findIndex(o=>o.value===v);lsMod.selectedIndex=i<0?0:i;
+ if(i<0&&v.startsWith(CPY))lsRows.textContent="";   /* l'inventaire copié n'existe plus */
+ lsPrevMod=lsMod.value}
+lsModFill();
 /* nom complet « SITE – NOM » ; le site saisi reprend l'écriture d'un site existant pour rester dans le même groupe */
 const lsFull=()=>{let s=nm0(lsSite.value).replace(/\s*[–-]+\s*$/,"");const n=nm0(lsNom.value),known=[...new Set(TROUSSES.map(siteOf).filter(Boolean))].find(x=>x.toLowerCase()===s.toLowerCase());if(known)s=known;return{s,n,full:s&&n?s+" – "+n:n}};
 const lsPrevUp=()=>{const f=lsFull();lsPrev.textContent=f.n?"Nom dans la liste : "+f.full:""};
 lsUp=()=>{lsDel.disabled=!D.trousse;lsEditBtn.hidden=!(D.trousse&&lsPerso(D.trousse));
  if(!lsDel.dataset.ask)lsDel.textContent=!D.trousse?"Retirer de la liste":isApp(D.trousse)?"Retirer cet appareil":"Retirer cette trousse";
  lsSites.textContent="";[...new Set(TROUSSES.map(siteOf).filter(Boolean))].forEach(s=>lsSites.append(el("option",{value:s})));
- const hid=BASE_TR.filter(n=>D.hidden.includes(n));lsBack.textContent="";hid.forEach(n=>lsBack.append(el("option",{value:n},n)));lsBackBox.hidden=!hid.length;
+ const hid=[...BASE_TR.filter(n=>D.hidden.includes(n)&&!D.purged.includes(n)),...D.bin.map(c=>c.n)];lsBack.textContent="";hid.forEach(n=>lsBack.append(el("option",{value:n},n)));lsBackBox.hidden=!hid.length;
  lsPrevUp()};
 function lsDelOff(){clearTimeout(lsT);delete lsDel.dataset.ask;lsUp()}
 /* lignes de l'inventaire libre */
 function lsCntUp(){const n=[...lsRows.children].filter(r=>nm0(r.children[0].value)!=="").length;lsCnt.textContent=n+" ligne"+(n>1?"s":"")+" · "+LIGNES_MAX+" au maximum";lsMore.disabled=lsRows.children.length>=LIGNES_MAX}
-function lsRowAdd(o,q,k){const a=el("input",{type:"text",placeholder:lsTy==="dae"?"Ligne à contrôler (ex. Électrodes adulte)":"Objet (ex. Compresses 5 x 5 cm)",maxlength:String(OBJ_MAX),autocomplete:"off","aria-label":"Objet"}),b=el("input",{type:"number",inputmode:"numeric",min:"1",max:"999",step:"1",placeholder:"Qté","aria-label":"Quantité prévue"}),x=el("button",{type:"button",class:"lx","aria-label":"Supprimer cette ligne"},"✕"),
+function lsRowAdd(o,q,k,p){const a=el("input",{type:"text",placeholder:lsTy==="dae"?"Ligne à contrôler (ex. Électrodes adulte)":"Objet (ex. Compresses 5 x 5 cm)",maxlength:String(OBJ_MAX),autocomplete:"off","aria-label":"Objet"}),b=el("input",{type:"number",inputmode:"numeric",min:"1",max:"999",step:"1",placeholder:"Qté","aria-label":"Quantité prévue"}),x=el("button",{type:"button",class:"lx","aria-label":"Supprimer cette ligne"},"✕"),
   sc=el("select",{"aria-label":"Catégorie"},catsOf(lsTy).map(([v,lab])=>el("option",{value:v},lab)));
  a.value=o||"";b.value=q||"";const last=lsRows.lastElementChild;sc.value=k?catOf(k,lsTy):(last?last.children[3].value:catsOf(lsTy)[0][0]);   /* une nouvelle ligne reprend la catégorie de la précédente */
- const r=el("div",{class:"lrow"},a,b,x,sc),cf=()=>{const on=lsTy==="dae"&&DCF.includes(sc.value);if(on)b.value="1";b.disabled=on;b.title=on?"Conforme / non conforme : pas de quantité à saisir":""},col=()=>{const cs=catsOf(lsTy);r.style.borderLeftColor=(cs.find(c=>c[0]===sc.value)||cs[cs.length-1])[2];cf()};col();
+ const pe=el("input",{type:"checkbox","aria-label":"Sans péremption"}),pl=el("label",{class:"lnx"},pe,el("span",{},"Sans péremption (pas de date à saisir)")),
+  r=el("div",{class:"lrow"},a,b,x,sc,pl),cf=()=>{pl.hidden=!peApp(sc.value,lsTy);const on=lsTy==="dae"&&DCF.includes(sc.value);if(on)b.value="1";b.disabled=on;b.title=on?"Conforme / non conforme : pas de quantité à saisir":""},col=()=>{const cs=catsOf(lsTy);r.style.borderLeftColor=(cs.find(c=>c[0]===sc.value)||cs[cs.length-1])[2];cf()};col();pe.checked=p===0;
  sc.onchange=()=>{col();lsMsgSet("")};
  x.onclick=()=>{r.remove();if(!lsRows.children.length)lsRowAdd();lsCntUp()};
  a.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();b.focus()}};
@@ -509,20 +531,23 @@ function lsReadRows(){const lines=[];let err="";
   if(!o&&!qs&&!raw)return false;
   if(!o){err="Ligne "+(i+1)+(raw?" : cet objet ne contient que des caractères non pris en charge (emoji, symboles…).":" : écris le nom de l'objet.");a.focus();return true}
   const q=Number(qs);if(!/^\d{1,3}$/.test(qs)||q<1){err="Ligne "+(i+1)+" : quantité prévue à saisir (nombre entier de 1 à 999).";b.focus();return true}
-  lines.push([o,q,catOf(r.children[3].value,lsTy)]);return false});
+  {const k=catOf(r.children[3].value,lsTy);lines.push(peApp(k,lsTy)?[o,q,k,r.children[4].querySelector("input").checked?0:1]:[o,q,k])}return false});
  lines.sort((x,y)=>catsOf(lsTy).findIndex(c=>c[0]===x[2])-catsOf(lsTy).findIndex(c=>c[0]===y[2]));   /* rangées par catégorie (ordre stable) : l'éditeur montre l'ordre de la liste */
  return{lines,err}}
-function lsModChange(){const ty=lsEdit?((lsPerso(lsEdit)||{}).t||""):(lsMod.value==="persodae"?"dae":"");
+function lsModChange(){const cp=lsEdit?null:lsCopyOf(lsMod.value),ty=lsEdit?((lsPerso(lsEdit)||{}).t||""):cp?(cp.t||""):(lsMod.value==="persodae"?"dae":"");
  lsLines.hidden=!(lsEdit||/^perso/.test(lsMod.value));
  if(ty!==lsTy){const old=[...lsRows.children].map(r=>[r.children[0].value,r.children[1].value]).filter(x=>x[0]||x[1]);lsTy=ty;lsRows.textContent="";old.forEach(([o,q])=>lsRowAdd(o,q))}   /* changement de type : on garde ce qui est déjà écrit */
- lsLinesLab.textContent=lsTy==="dae"?"Lignes à contrôler":"Objets et quantités prévues";lsHint.hidden=lsTy!=="dae";
+ lsLinesLab.textContent=(lsTy==="dae"?"Lignes à contrôler":"Objets et quantités prévues")+(cp?" (copie de « "+cp.n+" » : modifiable)":"");lsHint.textContent=lsTy==="dae"?"État et Signalétique : conforme ou non conforme. Consommables : quantité et date de péremption (coche « Sans péremption » s'il n'y en a pas). Accessoires : quantité.":"Chaque objet a une date de péremption à saisir pendant le contrôle ; coche « Sans péremption » pour ceux qui n'en ont pas.";lsHint.hidden=false;
  if(!lsLines.hidden&&!lsRows.children.length)lsRowAdd();lsCntUp()}
 function lsCloseForm(clear){if(lsEdit)clear=true;lsEdit=null;lsForm.hidden=true;lsAddBtn.setAttribute("aria-expanded","false");lsHead.hidden=true;lsFields.hidden=false;
  lsOk.textContent="Ajouter à la liste";delete lsOk.dataset.ask;clearTimeout(lsT2);
- if(clear){lsSite.value="";lsNom.value="";lsRows.textContent="";lsMod.value="perso"}
+ if(clear){lsSite.value="";lsNom.value="";lsRows.textContent="";lsMod.selectedIndex=0;lsPrevMod=lsMod.value}
  lsModChange()}
-lsMod.onchange=()=>{lsMsgSet("");lsModChange()};
-lsAddBtn.onclick=()=>{const was=!lsForm.hidden&&!lsEdit;lsCloseForm(false);lsMsgSet("");if(was)return;lsForm.hidden=false;lsAddBtn.setAttribute("aria-expanded","true");lsPrevUp();lsModChange()};
+lsMod.onchange=()=>{lsMsgSet("");const cp=lsCopyOf(lsMod.value);
+ if(cp){lsTy=cp.t||"";lsRows.textContent="";cp.l.forEach(l=>lsRowAdd(l[0],l[1],l[2],lsP(l,lsTy)))}   /* copie de l'inventaire choisi */
+ else if(lsCopyOf(lsPrevMod)){lsTy=lsMod.value==="persodae"?"dae":"";lsRows.textContent=""}   /* on quitte une copie : ses lignes sont retirées */
+ lsPrevMod=lsMod.value;lsModChange()};
+lsAddBtn.onclick=()=>{const was=!lsForm.hidden&&!lsEdit;lsCloseForm(false);lsMsgSet("");if(was)return;lsForm.hidden=false;lsAddBtn.setAttribute("aria-expanded","true");lsModFill();lsPrevUp();lsModChange()};
 lsNo.onclick=()=>{lsCloseForm(true);lsMsgSet("")};
 lsMore.onclick=()=>{lsRowAdd().children[0].focus()};
 lsSite.oninput=lsNom.oninput=()=>{lsPrevUp();lsMsgSet("")};
@@ -531,12 +556,13 @@ lsNom.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();if(/^perso/.test(lsMo
 lsEditBtn.onclick=()=>{const n=D.trousse,c=lsPerso(n);if(!c)return;
  lsCloseForm(true);lsEdit=n;lsTy=c.t||"";lsRows.textContent="";lsForm.hidden=false;lsMsgSet("");
  lsHead.textContent="Inventaire de « "+n+" » : modifie les objets et les quantités prévues.";lsHead.hidden=false;lsFields.hidden=true;
- c.l.forEach(([o,q,k])=>lsRowAdd(o,q,k));lsOk.textContent="Enregistrer les modifications";lsModChange()};
+ c.l.forEach(l=>lsRowAdd(l[0],l[1],l[2],lsP(l,lsTy)));lsOk.textContent="Enregistrer les modifications";lsModChange()};
 function lsSaveEdit(){const n=lsEdit,c=lsPerso(n);if(!c){lsCloseForm(true);return}
  const r=lsReadRows();if(r.err)return lsMsgSet(r.err,"err");if(!r.lines.length)return lsMsgSet("Garde au moins une ligne (objet et quantité prévue).","err");
  const same=sigq(sigOf(persoItems(c.l,c.t)))===sigq(sigOf(persoItems(r.lines,c.t))),b=D.t[n],has=!!(b&&(b.gone||(b.q&&Object.keys(b.q).length)));
  if(!same&&has&&lsOk.dataset.ask!==n){clearTimeout(lsT2);lsOk.dataset.ask=n;lsOk.textContent="Confirmer : la fiche de « "+n+" » sera effacée";lsT2=setTimeout(()=>{delete lsOk.dataset.ask;lsOk.textContent="Enregistrer les modifications"},5000);return}
  if(!same&&has&&nStarted(stateObj())>0){writeCopy("mod");cpUp()}
+ if(same&&b&&b.e){const oi=persoItems(c.l,c.t),ni=persoItems(r.lines,c.t);oi.forEach((s,i)=>s.r.forEach((x,j)=>{if(x[3]&&!(ni[i]&&ni[i].r[j]&&ni[i].r[j][3]))delete b.e[i+"-"+j]}))}
  c.l=r.lines;if(!same)delete D.t[n];
  lsCloseForm(true);rebuildList();refreshList();tr.value=n;tr.onchange();persist();
  lsMsgSet("Inventaire de « "+n+" » modifié"+(same?" : la fiche est conservée.":(has?" : la fiche a été effacée (copie de sécurité faite).":".")),"ok")}
@@ -546,6 +572,8 @@ lsOk.onclick=()=>{if(lsEdit)return lsSaveEdit();
  if(full.length<2||full.length>60)return lsMsgSet("Le nom doit faire entre 2 et 60 caractères.","err");
  if(!nameOk(full))return lsMsgSet("Ce nom n'est pas possible : choisis-en un autre.","err");
  if(TROUSSES.some(x=>x.toLowerCase()===low))return lsMsgSet("« "+full+" » existe déjà dans la liste.","err");
+ if(D.purged.some(x=>x.toLowerCase()===low))return lsMsgSet("« "+full+" » a été supprimée définitivement : choisis un autre nom.","err");
+ if(D.bin.some(x=>x.n.toLowerCase()===low))return lsMsgSet("« "+full+" » est dans les trousses retirées : remets-la dans la liste ou supprime-la définitivement.","err");
  if(D.hidden.some(x=>x.toLowerCase()===low))return lsMsgSet("« "+full+" » est dans les trousses retirées : utilise « Remettre dans la liste ».","err");
  if(D.custom.length>=LISTE_MAX)return lsMsgSet("Limite atteinte : "+LISTE_MAX+" trousses ajoutées au maximum.","err");
  const k=lsMod.value;let ent;
@@ -561,15 +589,23 @@ function lsRetire(n){
  lsCloseForm(false);
  const ic=D.custom.findIndex(c=>c.n===n);
  D.trousse="";selectBank("");delete D.t[n];delete D.last[n];
- if(ic>=0)D.custom.splice(ic,1);else if(!D.hidden.includes(n))D.hidden.push(n);
+ if(ic>=0){D.bin.push(D.custom.splice(ic,1)[0]);if(D.bin.length>LISTE_MAX)D.bin.shift()}else if(!D.hidden.includes(n))D.hidden.push(n);
  rebuildList();dt.value=D.date||"";vf.value=D.ver||"";refreshList();render();save();persist();
- lsMsgSet("« "+n+" » retirée de la liste"+(ic>=0?" (supprimée).":" : tu peux la remettre avec « Remettre dans la liste »."),"ok")}
+ lsMsgSet("« "+n+" » retirée de la liste"+" : tu peux la remettre avec « Remettre dans la liste »"+(ic>=0?" (son inventaire est conservé).":"."),"ok")}
 lsDel.onclick=()=>{const n=D.trousse;if(!n)return;
  if(lsDel.dataset.ask===n){lsDelOff();lsRetire(n);return}
  clearTimeout(lsT);lsDel.dataset.ask=n;const b=D.t[n],has=!!(b&&(b.gone||(b.q&&Object.keys(b.q).length)));
  lsDel.textContent="Confirmer : retirer « "+n+" »"+(has?" et effacer sa fiche":"")+" ?";lsT=setTimeout(lsDelOff,5000)};
-lsBackBtn.onclick=()=>{const n=lsBack.value;if(!n||!D.hidden.includes(n))return;
- D.hidden=D.hidden.filter(x=>x!==n);rebuildList();refreshList();persist();
+lsBack.onchange=lsPurgeOff;
+/* suppression définitive d'une trousse retirée : elle ne peut plus être remise dans la liste (confirmation en deux appuis) */
+lsPurge.onclick=()=>{const n=lsBack.value,bi=D.bin.findIndex(c=>c.n===n);if(!n||(bi<0&&(!D.hidden.includes(n)||D.purged.includes(n))))return;
+ if(lsPurge.dataset.ask===n){lsPurgeOff();if(bi>=0)D.bin.splice(bi,1);else D.purged.push(n);delete D.t[n];delete D.last[n];rebuildList();refreshList();persist();
+  lsMsgSet("« "+n+" » supprimée définitivement"+(bi>=0?" avec son inventaire.":" : elle ne peut plus être remise dans la liste."),"ok");return}
+ lsPurgeOff();lsPurge.dataset.ask=n;lsPurge.textContent="Confirmer : supprimer « "+n+" » pour toujours ?";lsPT=setTimeout(lsPurgeOff,5000)};
+lsBackBtn.onclick=()=>{const n=lsBack.value,bi=D.bin.findIndex(c=>c.n===n);if(!n||(bi<0&&!D.hidden.includes(n)))return;
+ if(bi>=0){if(D.custom.length>=LISTE_MAX)return lsMsgSet("Limite atteinte : "+LISTE_MAX+" trousses ajoutées au maximum.","err");D.custom.push(D.bin.splice(bi,1)[0])}
+ else D.hidden=D.hidden.filter(x=>x!==n);
+ rebuildList();refreshList();persist();
  lsMsgSet("« "+n+" » remise dans la liste (fiche vide).","ok")};
 const psum=el("summary",{},"TROUSSE / APPAREIL"),plab=el("label",{class:"f"},"Nom de la trousse ou de l'appareil");
 app.append(el("details",{open:""},psum,el("div",{class:"b"},plab,tr,el("p",{class:"cnt",style:"color:var(--mut);font-size:13px;margin:6px 2px 0"},"Chaque trousse et chaque appareil garde sa propre fiche : en changer n'efface rien. ● en cours · ✓ terminée"),el("div",{class:"bk"},lsAddBtn,lsEditBtn,lsDel),lsForm,lsMsg,lsBackBox,pgBox)));
@@ -585,7 +621,7 @@ render();
 /* ===== Sauvegarde : export / import de toutes les fiches ===== */
 const FMT="inventaire-trousses",FMTV=1;
 let DL=null;   /* capacité « downloads » de la page publiée (renseignée plus bas) */
-const backupObj=()=>({format:FMT,version:FMTV,exporte:new Date().toISOString(),donnees:{date:D.date,ver:D.ver,me:D.me,names:D.names,last:D.last,exp:D.exp,trousse:D.trousse,custom:D.custom,hidden:D.hidden,t:D.t}});
+const backupObj=()=>({format:FMT,version:FMTV,exporte:new Date().toISOString(),donnees:{date:D.date,ver:D.ver,me:D.me,names:D.names,last:D.last,exp:D.exp,trousse:D.trousse,custom:D.custom,bin:D.bin,hidden:D.hidden,purged:D.purged,t:D.t}});
 /* nettoie une sauvegarde lue (fichier ou texte collé : donnée non fiable) ; null si elle ne contient pas de fiches */
 function cleanImport(o){
  const d=o&&typeof o==="object"&&o.donnees&&typeof o.donnees==="object"?o.donnees:null;
@@ -595,7 +631,7 @@ function cleanImport(o){
   const q={},v={};
   if(b.q&&typeof b.q==="object")Object.keys(b.q).forEach(x=>{const n=b.q[x];if(/^\d{1,3}-\d{1,3}$/.test(x)&&typeof n==="number"&&isFinite(n))q[x]=Math.max(0,Math.min(999,Math.round(n)))});
   if(b.v&&typeof b.v==="object")Object.keys(b.v).forEach(x=>{if(q[x]!==undefined&&b.v[x]===true)v[x]=true});
-  const e={};if(b.e&&typeof b.e==="object")Object.keys(b.e).forEach(x=>{const n=typeof b.e[x]==="string"?normExp(b.e[x]):"";if(/^\d{1,3}-\d{1,3}$/.test(x)&&n)e[x]=n});
+  const e={};if(b.e&&typeof b.e==="object")Object.keys(b.e).forEach(x=>{const n=typeof b.e[x]==="string"?(b.e[x]==="sans"?"sans":normExp(b.e[x])):"";if(/^\d{1,3}-\d{1,3}$/.test(x)&&n)e[x]=n});
   const nb={q,v,e,sig:typeof b.sig==="string"?b.sig.slice(0,20000):""};
   if(typeof b.date==="string"&&ISO.test(b.date))nb.date=b.date;
   if(typeof b.ver==="string")nb.ver=nm0(b.ver).slice(0,80);
@@ -605,7 +641,7 @@ function cleanImport(o){
  const s=(x,n)=>typeof x==="string"?nm0(x).slice(0,n):"";
  return{date:typeof d.date==="string"&&ISO.test(d.date)?d.date:today(),ver:s(d.ver,80),me:s(d.me,80),
   names:Array.isArray(d.names)?d.names.map(x=>s(x,80)).filter(x=>x.length>1).slice(0,12):[],
-  last,exp:typeof d.exp==="string"&&ISO.test(d.exp)?d.exp:"",trousse:typeof d.trousse==="string"?d.trousse:"",custom:cleanCustom(d.custom),hidden:cleanHidden(d.hidden),t}}
+  last,exp:typeof d.exp==="string"&&ISO.test(d.exp)?d.exp:"",trousse:typeof d.trousse==="string"?d.trousse:"",custom:cleanCustom(d.custom),bin:cleanBin(d.bin,cleanCustom(d.custom)),hidden:cleanHidden(d.hidden),purged:cleanHidden(d.purged),t}}
 function readBackup(txt){let o;try{o=JSON.parse(String(txt).replace(/^﻿/,""))}catch(e){return{err:"Ce texte n'est pas une sauvegarde : le contenu est illisible."}}
  if(!o||typeof o!=="object"||o.format!==FMT)return{err:"Ce n'est pas une sauvegarde de ces fiches."};
  if(typeof o.version==="number"&&o.version>FMTV)return{err:"Cette sauvegarde vient d'une version plus récente de la page : ouvre la dernière version pour l'importer."};
@@ -865,7 +901,7 @@ async function compose(d){
  const miss=[];let entered=0;
  ITEMS.forEach((sec,i)=>{let cat="";sec.r.forEach((r,j)=>{if(r[0])cat=r[0];const key=i+"-"+j,ev=(d&&d.e&&d.e[key])||"",ex=!!ev&&expSt(ev)==="exp";
   /* date de péremption : en petit à droite de la désignation (rouge et gras si périmé) */
-  const pxv=GEO.sec[i].pxr?GEO.sec[i].pxr[j]:GEO.sec[i].px;if(ev&&pxv){const t="exp. "+fexp(ev),z=6.2;put(t,pxv-3-mt(t,z,ex),GEO.sec[i].rows[j],z,ex?RED:[.35,.35,.4],ex)}
+  const pxv=GEO.sec[i].pxr?GEO.sec[i].pxr[j]:GEO.sec[i].px;if(ev&&pxv&&r[3]){const t=ev==="sans"?"sans exp.":"exp. "+fexp(ev),z=6.2;put(t,pxv-3-mt(t,z,ex),GEO.sec[i].rows[j],z,ex?RED:[.35,.35,.4],ex)}
   const v=q[key];if(typeof v!=="number")return;entered++;
   const p=pv(r[2]),sh=p!==null?v<p:v===0,low=sh||ex,s=CF(i)?(low?"NON":"OUI"):String(v);
   put(s,(GEO.sec[i].cxr?GEO.sec[i].cxr[j]:GEO.sec[i].cx)-mt(s,SZ,1)/2,GEO.sec[i].rows[j],SZ,low?RED:INK,1);
