@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1a3366"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fiches secours"><script src="app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suivi des formations</title>
+<style>
+/* même apparence que la page « Liste inventaire » : titre rouge, blocs bleus repliables, segments colorés */
+:root{--bg:#f4f6fa;--card:#fff;--ink:#14202e;--mut:#5b6878;--navy:#1a3366;--red:#c71414;--tint:#fde8e8;--line:#cdd5e1;--chip:#e6ebf4;--on:#1a3366;--onink:#fff;--ok:#2e9e4f;--soon:#e0a21b;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151d;--card:#1a212c;--ink:#e8edf4;--mut:#97a3b5;--navy:#6f93e0;--red:#ff6b6b;--tint:#3a1d22;--line:#34404f;--chip:#273142;--on:#6f93e0;--onink:#0c1220;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151d;--card:#1a212c;--ink:#e8edf4;--mut:#97a3b5;--navy:#6f93e0;--red:#ff6b6b;--tint:#3a1d22;--line:#34404f;--chip:#273142;--on:#6f93e0;--onink:#0c1220;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 10px 90px;max-width:720px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--soon);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+h1{font-size:22px;line-height:1.2;color:var(--red);text-align:center;margin:16px 0 2px}
+.sub{text-align:center;color:var(--mut);font-size:13px;margin:0 0 10px}.sub.err #st{color:var(--red);font-weight:700}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.btn{flex:1 1 40%;min-height:46px;padding:10px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:15px;font-weight:600}
+.pri{background:var(--on);color:var(--onink);border-color:var(--on)}
+/* aperçu avant impression, identique aux pages « Liste inventaire » et « Fiche bilan » */
+#printSheet{display:none}
+#printSheet.open{display:block;position:fixed;inset:0;z-index:99;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;padding:env(safe-area-inset-top,0px) 0 24px}
+#printSheet .pbar{position:sticky;top:0;z-index:2;display:flex;gap:8px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+#printSheet .ps{display:block;width:calc(100% - 20px);max-width:794px;height:auto;margin:10px auto;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+@media print{:root{padding:0!important}body.printing>*:not(#printSheet){display:none!important}body.printing{background:#fff;max-width:none;margin:0;padding:0}#printSheet.open{position:static;overflow:visible;background:#fff;padding:0}#printSheet .pbar{display:none}#printSheet .ps{width:210mm;max-width:none;height:296.6mm;margin:0;box-shadow:none;break-after:page;page-break-after:always}#printSheet .ps:last-child{break-after:auto;page-break-after:auto}}
+</style>
+<h1>SUIVI DES FORMATIONS</h1>
+<p class="sub" id="sub"><span id="stO"></span><span id="st" role="status" style="display:block">Chargement des formations…</span></p>
+<div class="bar"><button class="btn pri" id="bSes" type="button" style="flex-basis:100%" disabled>+ Programmer une formation</button><button class="btn" id="bAdd" type="button" style="flex-basis:100%" disabled>Ajouter une session passée</button><button class="btn" id="bPdf" type="button" hidden>Exporter en PDF</button><button class="btn" id="bPrint" type="button">Imprimer</button></div>
+
+<div id="start" class="box" hidden style="margin:0 0 12px;background:var(--card)"><h4 id="staT"></h4><p id="staP" style="margin:0 0 10px;font-size:15px"></p><button class="btn pri" id="bSta" type="button" style="width:100%">Importer une sauvegarde</button></div>
+<style>
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 10px;overflow:hidden}
+summary{list-style:none;cursor:pointer;background:var(--navy);color:var(--onink);padding:12px 14px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+summary::-webkit-details-marker{display:none}summary::after{content:"▾"}details[open]>summary::after{content:"▴"}
+summary.r{background:#c71414;color:#fff}
+.b{padding:12px}
+.pgh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--mut);margin:12px 0 5px}.pgh:first-child{margin-top:0}.pgh b{color:var(--ink);white-space:nowrap}
+.pgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(14px,1fr));gap:3px}
+.sg{height:20px;border-radius:4px;border:1px solid var(--line);background:var(--chip)}
+.sg[data-s=ok]{background:var(--ok);border-color:var(--ok)}.sg[data-s=soon]{background:var(--soon);border-color:var(--soon)}.sg[data-s=exp]{background:var(--red);border-color:var(--red)}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:12px;font-size:14px;color:var(--mut)}.lgd b{color:var(--ink)}
+.s{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.s::before{content:"";width:12px;height:12px;border-radius:3px;border:1px solid var(--line);background:var(--chip);flex:none}
+.s[data-s=ok]::before{background:var(--ok);border-color:var(--ok)}.s[data-s=soon]::before{background:var(--soon);border-color:var(--soon)}.s[data-s=exp]::before{background:var(--red);border-color:var(--red)}
+.next{margin:12px 0 0;padding:9px 11px;border-radius:10px;background:var(--chip);font-size:15px}
+</style>
+<details open><summary>ÉTAT DES FORMATIONS</summary><div class="b"><div id="state"></div>
+ <div id="alB" hidden><p class="f" id="alT" style="margin-top:14px">Alerter avant la fin de validité</p><div class="ch" id="cAl" role="group" aria-labelledby="alT" style="margin-top:0"><button type="button" data-a="6">6 mois avant</button><button type="button" data-a="12">12 mois avant</button></div></div></div></details>
+<style>
+.ses{margin:8px 0;border-radius:10px;background:none}
+.ses>summary{background:var(--chip);color:var(--ink);font-weight:400;font-size:14px;align-items:center;padding:10px 12px}
+.ses>summary b{display:block;font-size:16px}.ses>summary em{font-style:normal;font-weight:700;color:var(--red)}
+.in{padding:10px 12px 12px}.in p{margin:0 0 8px;font-size:14px}
+.pl label{display:flex;align-items:center;gap:10px;min-height:44px;border-top:1px dashed var(--line);font-size:15px;cursor:pointer}
+.pl input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--ok)}.pl .abs{color:var(--mut);text-decoration:line-through}.pl small{margin-left:auto;color:var(--red);font-weight:700}
+.box{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}.box input,.box select{background:var(--card)}.box h4{margin:0 0 6px;font-size:15px}.box h5{margin:14px 0 6px;font-size:15px}.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+</style>
+<details open><summary>FORMATIONS PROGRAMMÉES</summary><div class="b"><div id="ses"></div></div></details>
+<details open id="dRen" hidden><summary class="r"><span id="renT">À RENOUVELER</span></summary><div class="b" id="ren"></div></details>
+
+<style>
+.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px;font-weight:600}.f:first-child{margin-top:0}
+input[type=text],input[type=tel],input[type=search],input[type=date],input[type=time],input[type=number],textarea,select{width:100%;min-height:46px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:16px}
+textarea{min-height:150px;resize:vertical}
+input[type=file]{width:100%;min-height:46px;padding:9px;border:1px dashed var(--line);border-radius:9px;background:var(--bg);font-size:15px}input::file-selector-button{font:inherit;font-weight:600;min-height:32px;padding:4px 10px;margin-right:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit}
+.ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ch button{min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--chip);border-radius:22px;font-size:15px}
+.ch button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on);font-weight:700}
+.cnt{margin:12px 2px 4px;font-size:14px;color:var(--mut)}
+.ag{border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}
+.ag h3{margin:0;padding:9px 11px 5px;font-size:16px;line-height:1.3}.ag h3 small{display:block;font-weight:400;font-size:13.5px;color:var(--mut)}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;min-height:44px;text-align:left;padding:7px 11px;border:0;border-top:1px dashed var(--line);background:none;font-size:14px}
+.ln span:first-child{font-weight:600}.ln small{grid-column:1/-1;font-size:13.5px;color:var(--mut)}.ln small b{color:var(--ink)}
+.ln:hover,.nm button:hover{background:var(--chip)}
+.nm{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));border-top:1px dashed var(--line)}
+.nm button{min-height:44px;padding:8px 11px;border:0;background:none;text-align:left;font-size:15px}
+.emp{color:var(--mut);margin:12px 2px}
+</style>
+<style>
+.ag h3.hs{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;padding:7px 8px 7px 11px}.hs select{width:auto;max-width:170px;min-height:44px;padding:6px 8px;font-size:15px}.hs select.no{color:var(--mut);border-style:dashed}
+.sr{display:flex;justify-content:space-between;gap:10px;padding:7px 11px;border-top:1px dashed var(--line);font-size:14.5px}.sr b{white-space:nowrap}.sr small{display:block;text-align:right;font-size:13px;font-weight:600}.sr .x{color:var(--red)}.sr .w{color:#a86b00}.sr .z{color:var(--mut);font-weight:400}
+:root[data-theme=dark] .sr .w{color:var(--soon)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sr .w{color:var(--soon)}}
+</style>
+<details open><summary>PAR SITE</summary><div class="b" id="sit"></div></details>
+<details open id="dPar"><summary>PARTICIPANTS</summary><div class="b">
+ <label class="f" for="q">Rechercher un agent</label><input type="search" id="q" placeholder="Nom ou prénom" autocomplete="off">
+ <label class="f" for="fSite">Site</label><select id="fSite"></select>
+ <div class="ch" id="cType" role="group" aria-label="Formation"></div>
+ <div class="ch" id="cView" role="group" aria-label="Affichage"><button type="button" data-v="agent">Par agent</button><button type="button" data-v="session">Par session</button></div>
+ <div id="dup"></div><p class="cnt" id="cnt"></p><div id="list"></div>
+</div></details>
+
+<style>
+.ty{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px;align-items:end;margin-bottom:8px}
+.ty .rm{grid-column:1/-1;justify-self:end;min-height:36px;border:0;background:none;color:var(--red);text-decoration:underline;font-size:14px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}.ck input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--ok)}
+.hint{font-size:14px;color:var(--mut);margin:8px 0}.stack{display:grid;gap:8px;margin-top:10px}.stack .btn{width:100%}
+</style>
+<details><summary>RÉGLAGES</summary><div class="b">
+ <div id="types"></div>
+ <details class="ses" style="margin-top:12px"><summary><span><b>Formateurs <span id="fmtN"></span></b>À choisir pour chaque session programmée</span></summary><div class="in"><div id="fmt"></div><button class="btn" id="bFmt" type="button" style="width:100%;margin-top:10px">+ Ajouter un formateur</button></div></details>
+ <details class="ses"><summary><span><b>Sites <span id="sitN"></span></b>À attribuer à chaque agent dans « Participants »</span></summary><div class="in"><div id="sitF"></div><button class="btn" id="bSit" type="button" style="width:100%;margin-top:10px">+ Ajouter un site</button></div></details>
+ <details class="ses"><summary><span><b>Coordonnées de l'organisme</b>Imprimées sur les convocations et les attestations</span></summary><div class="in" id="org"></div></details>
+ <div class="stack"><button class="btn" id="bType" type="button">+ Ajouter une autre formation</button><button class="btn pri" id="bCfg" type="button" disabled>Enregistrer les réglages</button><button class="btn" id="bUnd" type="button" hidden>Annuler les modifications</button></div>
+ <p class="hint" id="cfgM" role="status"></p>
+</div></details>
+<details id="dSav"><summary>SAUVEGARDE</summary><div class="b">
+ <p class="hint" id="savT" style="margin-top:0">Vos données sont déjà enregistrées sur votre compte. Ce fichier est une copie de secours : formations, sessions programmées, sites, formateurs et réglages.</p>
+ <button class="btn pri" id="bSav" type="button" style="width:100%" disabled>Sauvegarder tout</button><p class="hint" id="savI"></p>
+ <label class="f" for="fRes">Importer une sauvegarde</label><input type="file" id="fRes" accept=".json,application/json">
+ <div id="resP" class="box" hidden><p id="resT" style="margin:0 0 10px;font-size:15px"></p><div class="stack"><button class="btn pri" id="bMer" type="button">Ajouter seulement ce qui manque</button><button class="btn dng" id="bRep" type="button">Tout remplacer</button></div></div>
+ <p class="hint" id="resM" role="status"></p><button class="btn" id="bBack" type="button" style="width:100%" hidden>Annuler (revenir à l'état d'avant)</button>
+ <div id="csvB" hidden><label class="f" style="margin-top:18px">Liste pour Excel</label><button class="btn" id="bCsv" type="button" style="width:100%">Exporter la liste</button></div></div></details>
+
+<style>
+dialog{width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(8,14,24,.55)}
+dialog h2{margin:0 0 10px;font-size:19px;color:var(--navy)}
+.pv{margin:8px 0 0;font-size:14px;color:var(--mut)}.pv b{color:var(--ink)}.pv .bad{color:var(--red);font-weight:600;display:block}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.dng{color:var(--red);border-color:var(--red)}
+#toast{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:560px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:#14202e;color:#fff;border:1px solid #5b6878;font-size:15px;z-index:5}
+#toast button{min-height:40px;padding:6px 12px;border:1px solid #fff;border-radius:9px;background:none;color:#fff;font-weight:700}
+</style>
+<dialog id="dAdd" aria-labelledby="hAdd"><form id="fAdd"><h2 id="hAdd">Ajouter une session passée</h2>
+ <label class="f" for="aT">Formation</label><select id="aT"></select>
+ <label class="f" for="aD">Date de la formation</label><input type="date" id="aD" required>
+ <label class="f" for="aN">Participants, un par ligne</label><textarea id="aN" placeholder="NOM Prénom&#10;NOM Prénom" autocomplete="off" spellcheck="false"></textarea>
+ <div class="pv" id="aP"></div>
+ <div class="act"><button class="btn" type="button" data-close>Annuler</button><button class="btn pri" id="aOk" type="submit" disabled>Ajouter</button></div>
+</form></dialog>
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}.two>div{display:flex;flex-direction:column;justify-content:end}
+.two .f,.add .f{margin-top:10px}
+.add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.add .btn{grid-column:1/-1}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.who span{display:inline-flex;align-items:center;gap:2px;padding-left:12px;border-radius:20px;background:var(--chip);border:1px solid var(--line);font-size:15px}
+.who button{width:40px;height:40px;border:0;background:none;font-size:20px;line-height:1;color:var(--red)}
+.lk{min-height:44px;padding:4px 0;border:0;background:none;color:var(--navy);text-decoration:underline;font-size:15px;text-align:left;display:block}
+</style>
+<dialog id="dSes" aria-labelledby="hSes"><form id="fSes" novalidate><h2 id="hSes">Programmer une formation</h2>
+ <label class="f" for="sT">Formation prévue</label><select id="sT"></select>
+ <label class="f" for="sD">Date</label><input type="date" id="sD">
+ <div class="two"><div><label class="f" for="sH">Heure de début</label><input type="time" id="sH"></div><div><label class="f" for="sN">Nombre d'heures</label><input type="number" id="sN" min="0.5" max="200" step="0.5" inputmode="decimal"></div></div>
+ <label class="f" for="sF">Formateur</label><select id="sF"></select>
+ <label class="f" for="sL">Lieu</label><input type="text" id="sL" autocomplete="off" list="lieux"><datalist id="lieux"></datalist>
+ <label class="f" for="sM">Consigne pour la convocation (facultatif)</label><input type="text" id="sM" autocomplete="off">
+ <p class="f" style="margin-top:16px;font-size:15px;color:var(--ink)">Participants <span id="sC"></span></p>
+ <div class="add"><div><label class="f" for="pN">Nom</label><input type="text" id="pN" autocomplete="off" list="agents"></div><div><label class="f" for="pP">Prénom</label><input type="text" id="pP" autocomplete="off"></div><button class="btn" type="button" id="pA">Ajouter ce participant</button></div><datalist id="agents"></datalist>
+ <button class="lk" type="button" id="pR" hidden></button><button class="lk" type="button" id="pL">Coller une liste de noms</button>
+ <div id="pB" hidden><label class="f" for="pT">Participants, un par ligne</label><textarea id="pT" placeholder="NOM Prénom&#10;NOM Prénom" spellcheck="false" style="min-height:110px"></textarea><button class="btn" type="button" id="pG" style="width:100%;margin-top:8px">Ajouter la liste</button></div>
+ <div class="who" id="sW"></div><p class="pv bad" id="sE" role="alert" style="color:var(--red)"></p>
+ <div class="act"><button class="btn" type="button" data-close>Annuler</button><button class="btn pri" type="submit">Enregistrer</button><button class="btn dng" type="button" id="sX" style="flex-basis:100%">Supprimer cette session</button></div>
+</form></dialog>
+<dialog id="dEd" aria-labelledby="hEd"><form id="fEd"><h2 id="hEd">Modifier</h2>
+ <label class="f" for="eN">Nom</label><input type="text" id="eN" required autocomplete="off">
+ <label class="f" for="eP">Prénom</label><input type="text" id="eP" autocomplete="off">
+ <p class="pv" style="margin-top:6px">Le nom et le site sont corrigés pour toutes ses formations.</p>
+ <label class="f" for="eS">Site de l'agent</label><select id="eS"></select>
+ <label class="f" for="eT">Formation</label><select id="eT"></select>
+ <label class="f" for="eD">Date de la formation</label><input type="date" id="eD" required>
+ <div class="pv" id="eV"></div>
+ <div class="act"><button class="btn" type="button" data-close>Annuler</button><button class="btn pri" type="submit">Enregistrer</button><button class="btn dng" type="button" id="eX" style="flex-basis:100%">Supprimer cette formation</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span></span><button type="button" hidden>Annuler</button></div>
+
+<script>window.FS_FORM={key:"fs_formations",admin:false}</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+/* hors de Claude (GitHub) : FS_FORM={key,admin} est posé par la page ; les données restent dans la mémoire de l'appareil */
+const LOCAL=window.FS_FORM||null;
+function localDb(K){const raw=()=>localStorage.getItem(K);let S={},ch=new Set(),q=0;const L=new Set();
+ const read=()=>{const t=raw();if(!t)return{};try{const o=JSON.parse(t);return o&&typeof o==="object"?o:{}}catch(e){localStorage.setItem(K+"_corrompu",t);return{}}};
+ localStorage.setItem(K+"_t","1");localStorage.removeItem(K+"_t");S=read();
+ const cp=o=>JSON.parse(JSON.stringify(o)),fire=p=>{ch.add(p);q=q||setTimeout(()=>{const c=ch;ch=new Set();q=0;L.forEach(f=>f(c))})};
+ const put=(p,v)=>{const n=read();if(v)n[p]=cp(v);else delete n[p];try{localStorage.setItem(K,JSON.stringify(n))}catch(e){const x=new Error("plein");x.code="quota_exceeded";throw x}S=n;fire(p)};
+ const snap=p=>({id:p.slice(p.lastIndexOf("/")+1),exists:p in S,data:()=>p in S?cp(S[p]):undefined,metadata:{fromCache:false}});
+ const sub=(hit,f)=>{const g=c=>(!c||[...c].some(hit))&&f();L.add(g);setTimeout(g);return()=>L.delete(g)};
+ const doc=p=>({id:p.slice(p.lastIndexOf("/")+1),set:async v=>put(p,v),delete:async()=>put(p,null),onSnapshot:f=>sub(x=>x===p,()=>f(snap(p)))});
+ const collection=c=>({doc:i=>doc(c+"/"+(i||Date.now().toString(36)+Math.random().toString(36).slice(2,8))),onSnapshot:f=>sub(x=>x.startsWith(c+"/"),()=>f({docs:Object.keys(S).filter(k=>k.startsWith(c+"/")).sort().map(snap),metadata:{fromCache:false}}))});
+ /* même page ouverte dans un autre onglet */
+ addEventListener("storage",e=>{if(e.key===K){const o=S;S=read();new Set([...Object.keys(o),...Object.keys(S)]).forEach(k=>JSON.stringify(o[k])!==JSON.stringify(S[k])&&fire(k))}});
+ return{doc,collection}}
+/* ---------- dates : toujours « AAAA-MM-JJ » en heure locale ---------- */
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>iso(new Date()),fr=s=>s?s.split("-").reverse().join("/"):"–";
+const okDate=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||"");if(!m)return false;const d=new Date(+m[1],m[2]-1,+m[3]);return d.getMonth()===m[2]-1&&+m[1]>1980&&+m[1]<2100};
+const addM=(s,n)=>{const[y,m,d]=s.split("-").map(Number),t=new Date(y,m-1+n,1),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();t.setDate(Math.min(d,last));return iso(t)};
+/* ---------- données ---------- */
+const DEF={types:[{id:"ext",nom:"Manipulation d'extincteurs",mois:24},{id:"gfsf",nom:"Guide-file / Serre-file",mois:36}],alerte:6};
+/* textes des attestations d'origine, modifiables dans les réglages */
+const TXT={ext:{objectifs:["Apprendre le feu et les dangers associés.","Comprendre les principes de base de la lutte contre les incendies.","Savoir manipuler un extincteur et effectuer une intervention sur feu.","Maîtriser les gestes de sécurité à adopter lors d'une situation d'incendie."],contenu:"une partie théorique et une partie pratique"},
+ gfsf:{objectifs:["Connaître les rôles et missions de guide-file et serre-file.","Savoir appliquer et faire appliquer les consignes de sécurité.","Savoir assurer la mise en sécurité des personnes.","Connaître les risques lors d'une évacuation.","Savoir lire un plan d'évacuation.","Savoir utiliser un SSI ou un DT4."],contenu:"une partie théorique et une visite applicative"}};
+/* attest = false : le document officiel est remis par un organisme habilité, la page n'en imprime pas */
+const withTxt=t=>({...t,attest:t.attest===undefined?!!TXT[t.id]:!!t.attest,rec:String(t.rec||""),objectifs:Array.isArray(t.objectifs)?t.objectifs.map(String):(TXT[t.id]||{}).objectifs||[],contenu:t.contenu!=null?String(t.contenu):(TXT[t.id]||{}).contenu||""});
+if(LOCAL)DEF.types.push({id:"sst",nom:"S.S.T. Initial",mois:24},{id:"sstm",nom:"S.S.T. MAC",mois:24,rec:"sst"},{id:"prap",nom:"P.R.A.P. Initial",mois:24},{id:"prapr",nom:"P.R.A.P. Recyclage",mois:24,rec:"prap"},{id:"afg1",nom:"A.F.G.S.U. 1 Initial",mois:48},{id:"afg1r",nom:"A.F.G.S.U. 1 Recyclage",mois:48,rec:"afg1"},{id:"afg2",nom:"A.F.G.S.U. 2 Initial",mois:48},{id:"afg2r",nom:"A.F.G.S.U. 2 Recyclage",mois:48,rec:"afg2"});
+DEF.types=DEF.types.map(withTxt);
+let sess=[],sesCol=null,orgDoc=null,sites=[],ag=new Map(),agCol=null,sitDoc=null,savDoc=null;
+/* un recyclage (rec = identifiant de la formation initiale) prolonge la formation initiale : les deux forment une même famille */
+const fam=id=>{const t=T(id);return t.rec&&t.rec!==id&&cfg.types.some(b=>b.id===t.rec&&!b.rec)?t.rec:id};
+const bases=()=>cfg.types.filter(t=>fam(t.id)===t.id),famNom=t=>cfg.types.some(o=>o.id!==t.id&&fam(o.id)===t.id)?t.nom.replace(/\s+initiale?$/i,""):t.nom;
+/* site : rattaché à l'agent, pas à la formation */
+const aid=r=>slugF(full(r))||"x",siteOf=r=>{const a=ag.get(aid(r));return a&&sites.find(x=>x.id===a.site)||null},siteN=r=>(siteOf(r)||{nom:""}).nom;
+const setSite=(r,id)=>id?agCol.doc(aid(r)).set({nom:r.nom,prenom:r.prenom,site:id}):agCol.doc(aid(r)).delete();
+/* lecture prudente de ce qui est enregistré ou importé */
+const normCfg=d=>d&&Array.isArray(d.types)&&d.types.length?{types:d.types.map(t=>withTxt({id:String(t.id),nom:String(t.nom),mois:+t.mois||0,objectifs:t.objectifs,contenu:t.contenu,attest:t.attest,rec:t.rec})),alerte:+d.alerte||0}:DEF;
+const normRow=(id,d)=>d&&okDate(d.date)&&d.nom?{id,nom:String(d.nom),prenom:String(d.prenom||""),type:String(d.type),date:d.date,heures:+d.heures||0}:null;
+const normSess=(id,x)=>x&&okDate(x.date)&&Array.isArray(x.participants)?{id,type:String(x.type),date:x.date,heure:/^\d\d:\d\d$/.test(x.heure)?x.heure:"",lieu:String(x.lieu||""),heures:+x.heures||0,note:String(x.note||""),valide:!!x.valide,formateur:x.formateur&&typeof x.formateur==="object"?normF(x.formateur):null,participants:x.participants.map(p=>({nom:String(p.nom||""),prenom:String(p.prenom||""),absent:!!p.absent}))}:null;
+const normSites=d=>d&&Array.isArray(d.liste)?d.liste.map(x=>({id:String(x.id),nom:String(x.nom||"")})):[];
+/* plusieurs formateurs ; l'ancien enregistrement n'en contenait qu'un, repris comme premier de la liste */
+const normF=f=>({id:String(f.id||"f1"),nom:String(f.nom||""),qualite:String(f.qualite||""),tel:String(f.tel||""),f:!!f.f});
+const normOrg=d=>({organisme:String(d.organisme||""),court:String(d.court||""),adresse:String(d.adresse||""),ville:String(d.ville||""),formateurs:(Array.isArray(d.formateurs)?d.formateurs:d.formateur?[{id:"f1",nom:d.formateur,qualite:d.qualite,tel:d.tel}]:[]).map(normF)});
+let org=normOrg({});
+/* fiche à jour du formateur de la session ; s'il a été supprimé, la copie gardée dans la session */
+const fmtOf=x=>(x.formateur&&(org.formateurs.find(f=>f.id===x.formateur.id)||x.formateur))||org.formateurs[0]||normF({id:"-"});
+let cfg=DEF,rows=[],old=new Set(),ready=false,col=null,cfgDoc=null,DL=null,editing=null;
+const VUE="suivi-formations-vue"+(LOCAL?"-"+LOCAL.key:""),ui={type:"",view:"agent",site:""};try{Object.assign(ui,JSON.parse(localStorage.getItem(VUE)||"{}"))}catch(e){}
+const keepUi=()=>{try{localStorage.setItem(VUE,JSON.stringify(ui))}catch(e){}};
+const T=id=>cfg.types.find(t=>t.id===id)||{id,nom:"Formation inconnue",mois:0};
+const end=r=>addM(r.date,T(r.type).mois);
+const LAB={ok:"Valide",soon:"À renouveler",exp:"Expirée",plan:"Prévue",old:"Renouvelée"};
+const stOf=r=>{const t=today(),e=end(r);return r.date>t?"plan":old.has(r.id)?"old":e<t?"exp":e<=addM(t,cfg.alerte)?"soon":"ok"};
+const full=r=>(r.nom+" "+r.prenom).trim(),key=r=>full(r).normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase();
+const slugF=t=>key({nom:t,prenom:""}).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const cmp=(a,b)=>a<b?-1:a>b?1:0,pl=(n,s)=>n+" "+s+(n>1?"s":"");
+const hrs=h=>{const e=Math.floor(h),m=Math.round((h-e)*60);return e?(m?e+" h "+String(m).padStart(2,"0"):e+" heure"+(e>1?"s":"")):m+" minutes"};
+const hm=t=>t?+t.slice(0,2)+" h "+t.slice(3,5):"";
+const longD=(s,wd)=>{const[y,m,d]=s.split("-").map(Number),o=new Date(y,m-1,d),f=x=>new Intl.DateTimeFormat("fr-FR",x).format(o);return(wd?f({weekday:"long"})+" ":"")+(d===1?"1er":d)+" "+f({month:"long"})+" "+y};
+const badge=s=>`<span class="s" data-s="${s}">${LAB[s]}</span>`;
+/* Par agent et par formation, seule la dernière session déjà passée compte pour l'état et les alertes : les plus anciennes sont « renouvelées », les futures « prévues » */
+const current=()=>{const m=new Map(),t=today();for(const r of rows){const k=fam(r.type)+"|"+key(r),o=m.get(k);if(!o||(r.date<=t)>(o.date<=t)||((r.date<=t)===(o.date<=t)&&r.date>o.date))m.set(k,r)}
+ const c=[...m.values()],ids=new Set(c.map(r=>r.id));old=new Set(rows.filter(r=>r.date<=t&&!ids.has(r.id)).map(r=>r.id));return c};
+/* ---------- affichage ---------- */
+function render(){
+ const cur=current(),n={ok:0,soon:0,exp:0,plan:0};cur.forEach(r=>n[stOf(r)]++);
+ if(ui.type&&!bases().some(t=>t.id===ui.type))ui.type="";
+ /* état */
+ let h="";
+ const vide=[];
+ for(const t of bases()){const l=cur.filter(r=>fam(r.type)===t.id).sort((a,b)=>cmp(end(a),end(b))||cmp(key(a),key(b)));if(!l.length){vide.push(famNom(t));continue}const v=l.filter(r=>["ok","soon"].includes(stOf(r))).length;
+  h+=`<div class="pgh"><span>${esc(famNom(t))}</span><b>${v} / ${l.length} à jour</b></div><div class="pgs" role="img" aria-label="${v} formations à jour sur ${l.length}">${l.map(r=>`<i class="sg" data-s="${stOf(r)}" title="${esc(full(r))} : ${fr(end(r))}"></i>`).join("")}</div>`}
+ h+=`<div class="lgd">${["ok","soon","exp"].concat(n.plan?["plan"]:[]).map(s=>`<span class="s" data-s="${s}">${LAB[s]} <b>${n[s]}</b></span>`).join("")}</div>`;
+ if(vide.length)h+=`<p class="hint">Aucun agent enregistré pour : ${esc(vide.join(", "))}</p>`;
+ const fut=cur.filter(r=>stOf(r)==="ok").sort((a,b)=>cmp(end(a),end(b)));
+ if(fut.length){const f=fut[0],k=fut.filter(r=>end(r)===end(f)&&r.type===f.type).length;h+=`<p class="next">Prochaine échéance : <b>${fr(end(f))}</b><br>${esc(T(f.type).nom)}, ${pl(k,"agent")}</p>`}
+ const vide0=ready&&!rows.length&&!sess.length;$("start").hidden=!vide0;$("stO").textContent=org.court;
+ $("state").innerHTML=ready?(rows.length?h:'<p class="emp" style="margin:0">Aucune formation enregistrée.</p>'):'<p class="emp">Chargement…</p>';
+ /* à renouveler */
+ const re=cur.filter(r=>["soon","exp"].includes(stOf(r))).sort((a,b)=>cmp(end(a),end(b))||cmp(key(a),key(b)));
+ $("dRen").hidden=!re.length;$("renT").textContent="À RENOUVELER ("+re.length+")";
+ $("ren").innerHTML=re.map(r=>`<div class="ag"><h3>${esc(full(r))}${(x=>x?`<small>Déjà inscrit, formation programmée le ${fr(x.date)}</small>`:"")(sess.find(x=>!x.valide&&fam(x.type)===fam(r.type)&&x.participants.some(p=>key(p)===key(r))))}</h3>${line(r)}</div>`).join("");
+ $("alB").hidden=!ready;$("cAl").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.a===cfg.alerte));
+ sesList();sitList(cur);dupList();
+ /* filtres */
+ $("cType").innerHTML=[{id:"",nom:"Toutes"}].concat(bases().map(t=>({id:t.id,nom:famNom(t)}))).map(t=>`<button type="button" data-t="${esc(t.id)}" aria-pressed="${ui.type===t.id}">${esc(t.nom)}</button>`).join("");
+ $("cView").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===ui.view));
+ list();
+}
+const line=r=>`<button type="button" class="ln" data-id="${esc(r.id)}" aria-label="Modifier ${esc(full(r))}, ${esc(T(r.type).nom)}"><span>${esc(T(r.type).nom)}</span>${badge(stOf(r))}<small>Formé le ${fr(r.date)}${r.heures?" ("+hrs(r.heures)+")":""}, valable jusqu'au <b>${fr(end(r))}</b></small></button>`;
+/* ---------- bilan par site ---------- */
+function sitList(cur){const A=new Map();rows.forEach(r=>A.set(aid(r),r));const all=[...A.values()],no=all.filter(r=>!siteOf(r)).length,F=bases().filter(t=>cur.some(r=>fam(r.type)===t.id));let h="";const vides=[];
+ for(const x of sites){const n=all.filter(r=>siteOf(r)===x).length;if(!n){vides.push(x.nom);continue}const l=cur.filter(r=>siteOf(r)===x);
+  h+=`<div class="ag"><h3>${esc(x.nom)}<small>${pl(n,"agent")}</small></h3>${F.map(t=>{const g=l.filter(r=>fam(r.type)===t.id).map(stOf),c=k=>g.filter(v=>v===k).length,ok=c("ok")+c("soon");return`<div class="sr"><span>${esc(famNom(t))}</span><span>${ok?`<b>${ok} à jour</b>`:'<b class="z">aucun à jour</b>'}${c("soon")?`<small class="w">dont ${c("soon")} à renouveler</small>`:""}${c("exp")?`<small class="x">${c("exp")} expirée${c("exp")>1?"s":""}</small>`:""}</span></div>`}).join("")}<div class="sr"><button type="button" class="lk" data-go="${esc(x.id)}" style="padding:0">Voir les agents</button></div></div>`}
+ if(no&&rows.length)h=`<p class="next" style="margin:0 0 10px"><b>${pl(no,"agent")}</b> sans site.<br><button type="button" class="lk" data-go="-" style="padding:0">Attribuer les sites</button></p>`+h;
+ if(vides.length&&vides.length<sites.length)h+=`<p class="hint">Aucun agent enregistré pour : ${esc(vides.join(", "))}</p>`;
+ $("sit").innerHTML=ready?h||'<p class="emp" style="margin:0">Aucun agent enregistré.</p>':"";
+ if(ui.site&&ui.site!=="-"&&!sites.some(x=>x.id===ui.site))ui.site="";
+ $("fSite").innerHTML=`<option value="">Tous les sites</option>${sites.map(x=>`<option value="${esc(x.id)}">${esc(x.nom)}</option>`).join("")}<option value="-">Sans site (${no})</option>`;$("fSite").value=ui.site||""}
+$("sit").onclick=e=>{const b=e.target.closest("[data-go]");if(!b)return;ui.site=b.dataset.go;ui.view="agent";ui.type="";$("q").value="";keepUi();render();$("dPar").open=true;$("dPar").scrollIntoView()};
+const sitOpt=v=>`<option value="">Site…</option>${sites.map(x=>`<option value="${esc(x.id)}"${v===x.id?" selected":""}>${esc(x.nom)}</option>`).join("")}`;
+$("list").addEventListener("change",async e=>{const a=e.target.dataset.site,r=a&&rows.find(x=>aid(x)===a);if(!r)return;const o=(siteOf(r)||{id:""}).id;
+ try{await setSite(r,e.target.value);toast(full(r)+" : "+((sites.find(x=>x.id===e.target.value)||{}).nom||"sans site")+".",()=>setSite(r,o).catch(fail))}catch(x){fail(x)}});
+$("fSite").onchange=()=>{ui.site=$("fSite").value;keepUi();list()};
+function list(){const foc=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.site:"";
+ const q=$("q").value.normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().trim().split(/\s+/).filter(Boolean);
+ const l=rows.filter(r=>(!ui.type||fam(r.type)===ui.type)&&(!ui.site||(ui.site==="-"?!siteOf(r):(siteOf(r)||{}).id===ui.site))&&q.every(w=>key(r).includes(w)));
+ const by=new Map();let h="";
+ if(ui.view==="session"){
+  for(const r of l){const k=r.date+"|"+r.type;by.has(k)||by.set(k,[]);by.get(k).push(r)}
+  const S=[...by].sort((a,b)=>cmp(a[0],b[0]));
+  for(const[,g]of S){g.sort((a,b)=>cmp(key(a),key(b)));const r=g[0];
+   h+=`<div class="ag"><h3>${fr(r.date)}<small>${esc(T(r.type).nom)}, ${pl(g.length,"participant")}<br>Valable jusqu'au ${fr(end(r))}</small></h3><div class="nm">${g.map(x=>`<button type="button" data-id="${esc(x.id)}">${esc(full(x))}</button>`).join("")}</div></div>`}
+  $("cnt").textContent=ready?pl(S.length,"session")+", "+pl(l.length,"participation"):""}
+ else{
+  for(const r of l){const k=key(r);by.has(k)||by.set(k,[]);by.get(k).push(r)}
+  const A=[...by].sort((a,b)=>cmp(a[0],b[0]));
+  for(const[,g]of A){g.sort((a,b)=>cmp(b.date,a.date));const si=siteOf(g[0]);h+=`<div class="ag"><h3 class="hs"><span>${esc(full(g[0]))}</span>${sites.length?`<select data-site="${esc(aid(g[0]))}" class="${si?"":"no"}" aria-label="Site de ${esc(full(g[0]))}">${sitOpt(si?si.id:"")}</select>`:""}</h3>${g.map(line).join("")}</div>`}
+  $("cnt").textContent=ready?pl(A.length,"agent")+", "+pl(l.length,"formation"):""}
+ $("list").innerHTML=h||(ready?`<p class="emp">${rows.length?"Aucun agent ne correspond à cette recherche.":"Aucune formation enregistrée. Touchez « Programmer une formation » pour commencer."}</p>`:"");
+ if(foc){const n=[...$("list").querySelectorAll("[data-site]")].find(e=>e.dataset.site===foc);n&&n.focus({preventScroll:true})}
+}
+/* ---------- messages ---------- */
+let tT;const toast=(m,undo)=>{const t=$("toast"),b=t.lastElementChild;t.firstElementChild.textContent=m;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo&&undo()};t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,undo?9000:4000)};
+const status=(m,bad)=>{$("st").textContent=m;$("sub").classList.toggle("err",!!bad)};
+const fail=e=>toast(e&&e.code==="invalid_argument"?"Vous n'avez pas le droit de modifier cette liste.":e&&e.code==="quota_exceeded"?"Enregistrement impossible : l'espace de la page est plein.":LOCAL?"Enregistrement impossible sur cet appareil.":"Enregistrement impossible. Vérifiez la connexion puis réessayez.");
+const clean=r=>({nom:r.nom,prenom:r.prenom,type:r.type,date:r.date,...(r.heures?{heures:r.heures}:{})});
+/* ---------- ajout d'une session ---------- */
+/* accepte « NOM Prénom », une date en début de ligne (12/06/2026 NOM Prénom) et les listes séparées par « ; » */
+function parse(txt,def){const out=[],bad=[];
+ for(let s of txt.split(/[\n;]/)){s=s.replace(/\s+/g," ").trim();if(!s)continue;let date=def;
+  const m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})\s*/.exec(s);
+  if(m){date=m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");s=s.slice(m[0].length).trim()}
+  if(!okDate(date)||!/\p{L}/u.test(s)){bad.push(s||m[0]);continue}
+  const w=s.replace(/[,.]+$/,"").split(" ");let i=0;while(i<w.length&&w[i]===w[i].toUpperCase())i++;
+  if(i===w.length)i--;if(i<1)i=1;
+  out.push({nom:w.slice(0,i).join(" ").toUpperCase(),prenom:w.slice(i).join(" "),date})}
+ return{out,bad}}
+function preview(){const{out,bad}=parse($("aN").value,$("aD").value),ty=$("aT").value,seen=new Set(rows.map(r=>r.type+r.date+key(r))),neu=[];
+ let dup=0;for(const r of out){r.type=ty;const k=ty+r.date+key(r);if(seen.has(k))dup++;else{seen.add(k);neu.push(r)}}
+ const ds=[...new Set(neu.map(r=>r.date))].sort();
+ $("aP").innerHTML=(neu.length?`<b>${pl(neu.length,"participant")}</b> à ajouter, ${ds.length>1?"dates lues dans la liste\u00a0: "+ds.map(fr).join(", "):"formation du "+fr(ds[0])+", valable jusqu'au "+fr(addM(ds[0],T(ty).mois))}`:"")+(dup?`<br>${dup} déjà dans la liste, ignoré${dup>1?"s":""}`:"")+(bad.length?`<span class="bad">Ligne non comprise : ${esc(bad.slice(0,3).join(" / "))}</span>`:"");
+ $("aOk").disabled=!neu.length||bad.length>0;$("aOk").textContent=neu.length?"Ajouter ("+neu.length+")":"Ajouter";return neu}
+const opts=(s,v)=>{s.innerHTML=cfg.types.map(t=>`<option value="${esc(t.id)}">${esc(t.nom)}</option>`).join("");if(v)s.value=v};
+$("bAdd").onclick=()=>{opts($("aT"),ui.type);$("aD").value=$("aD").value||today();preview();$("dAdd").showModal()};
+["aT","aD","aN"].forEach(i=>$(i).addEventListener("input",preview));
+$("fAdd").onsubmit=async e=>{e.preventDefault();const neu=preview();if(!neu.length||!col)return;$("aOk").disabled=true;let k=0;
+ try{while(k<neu.length){const g=neu.slice(k,k+4);$("aOk").textContent="Ajout "+k+" / "+neu.length;await Promise.all(g.map(r=>col.doc().set(clean(r))));k+=g.length}
+  $("aN").value="";$("dAdd").close();toast(pl(neu.length,"participant")+" ajouté"+(neu.length>1?"s":"")+".")}
+ catch(x){fail(x);setTimeout(preview,1500)}};
+/* ---------- formations programmées ---------- */
+const opened=new Set(),docUi={};let cur=null,parts=[];
+const present=x=>x.participants.filter(p=>!p.absent),due=x=>x.date<=today();
+const signDef=x=>x.date>today()?x.date:today();
+function sesCard(x){const u=docUi[x.id]||(docUi[x.id]={who:"",sign:""}),n=x.participants.length,f=x.id;if(u.who!==""&&!x.participants[u.who])u.who="";
+ return`<details class="ses" data-sid="${esc(f)}"${opened.has(f)?" open":""}><summary><span><b>${fr(x.date)}${x.heure?" à "+hm(x.heure):""}</b>${esc(T(x.type).nom)}, ${hrs(x.heures)}, ${pl(n,"participant")}${!x.valide&&due(x)?"<br><em>Présences à valider</em>":""}</span></summary><div class="in">
+ <p>${x.lieu?"Lieu : "+esc(x.lieu):"Lieu à préciser"}${x.heure?"":", heure à préciser"}${fmtOf(x).nom?`<br>${fmtOf(x).f?"Formatrice":"Formateur"} : ${esc(fmtOf(x).nom)}`:""}</p>
+ ${x.valide?"":'<p class="hint" style="margin:0 0 4px">Décochez les absents'+(T(x.type).attest===false?".":" : ils n\'auront pas d\'attestation.")+'</p>'}
+ <div class="pl">${x.participants.map((p,i)=>`<label><input type="checkbox" data-p="${i}" data-f="${esc(f)}-${i}"${p.absent?"":" checked"}${x.valide?" disabled":""}><span class="${p.absent?"abs":""}">${esc(full(p))}</span>${p.absent?"<small>Absent</small>":""}</label>`).join("")}</div>
+ <div class="box"><h4>Documents</h4><label class="f" for="w-${esc(f)}">Pour</label><select id="w-${esc(f)}" data-u="who" data-f="w-${esc(f)}"><option value="">Tous les participants (${n})</option>${x.participants.map((p,i)=>`<option value="${i}"${u.who===String(i)?" selected":""}>${esc(full(p))}</option>`).join("")}</select>
+ ${T(x.type).attest===false?"":`<label class="f" for="g-${esc(f)}">Date de signature des attestations</label><input type="date" id="g-${esc(f)}" data-u="sign" data-f="g-${esc(f)}" value="${u.sign||signDef(x)}">`}
+ ${[["conv","Convocations"],["liste","Liste des participants"],["att","Attestations"]].map(([k,l])=>k==="att"&&T(x.type).attest===false?'<p class="hint" style="margin:14px 0 0">Pas d\'attestation pour cette formation.</p>':`<h5>${l}</h5><div class="duo">${DL?`<button type="button" class="btn" data-doc="${k}" data-m="pdf" aria-label="${l} : exporter en PDF">Exporter en PDF</button>`:""}<button type="button" class="btn" data-doc="${k}" data-m="print" aria-label="${l} : imprimer">Imprimer</button></div>`).join("")}</div>
+ <div class="stack">${x.valide?'<button type="button" class="btn" data-a="open">Rouvrir la session</button>':(due(x)?`<button type="button" class="btn pri" data-a="val">Valider ${pl(present(x).length,"présence")} et mettre à jour le suivi</button>`:`<p class="hint" style="margin:0">À partir du ${fr(x.date)}, vous pourrez valider ici les présences : les agents présents seront ajoutés au suivi.</p>`)+'<button type="button" class="btn" data-a="edit">Modifier la session</button>'}</div></div></details>`}
+function sesList(){const a=document.activeElement,f=a&&a.dataset?a.dataset.f:"",U=sess.filter(x=>!x.valide).sort((a,b)=>cmp(a.date+a.heure,b.date+b.heure)),V=sess.filter(x=>x.valide).sort((a,b)=>cmp(b.date,a.date));
+ $("ses").innerHTML=(U.map(sesCard).join("")||'<p class="emp" style="margin-top:0">Aucune formation programmée.</p>')+(V.length?`<div class="pgh"><span>Sessions terminées</span><b>${V.length}</b></div>`+V.map(sesCard).join(""):"");
+ if(f){const n=[...$("ses").querySelectorAll("[data-f]")].find(e=>e.dataset.f===f);n&&n.focus({preventScroll:true})}}
+$("ses").addEventListener("toggle",e=>{const i=e.target.dataset.sid;i&&(e.target.open?opened.add(i):opened.delete(i))},true);
+const sOf=e=>sess.find(x=>x.id===e.target.closest("[data-sid]")?.dataset.sid);
+const sData=x=>({type:x.type,date:x.date,heure:x.heure,lieu:x.lieu,heures:x.heures,note:x.note,valide:!!x.valide,formateur:x.formateur||fmtOf(x),participants:x.participants.map(p=>({nom:p.nom,prenom:p.prenom,absent:!!p.absent}))});
+let wq=Promise.resolve();const wr=(x,d)=>wq=wq.then(()=>sesCol.doc(x.id).set(d||sData(x))).catch(fail);
+$("ses").addEventListener("change",e=>{const x=sOf(e),d=e.target.dataset;if(!x)return;
+ if(d.p!=null){x.participants[d.p].absent=!e.target.checked;sesList();wr(x)}else if(d.u)docUi[x.id][d.u]=e.target.value});
+const regId=(x,i)=>"ses-"+x.id+"-"+i;
+$("ses").addEventListener("click",async e=>{const b=e.target.closest("button"),x=b&&sOf(e);if(!x)return;
+ if(b.dataset.doc)return makeDoc(b,x);
+ if(b.dataset.a==="edit")return openSes(x);
+ b.disabled=true;await wq;
+ try{if(b.dataset.a==="val"){if(!present(x).length){b.disabled=false;return toast("Aucun participant présent.")}
+   const has=new Set(rows.map(r=>r.type+r.date+key(r)));let k=0;
+   for(let i=0;i<x.participants.length;i++){const p=x.participants[i];if(p.absent||has.has(x.type+x.date+key(p)))continue;await col.doc(regId(x,i)).set({nom:p.nom,prenom:p.prenom,type:x.type,date:x.date,heures:x.heures});k++}
+   await sesCol.doc(x.id).set({...sData(x),valide:true});toast(pl(k,"agent")+" ajouté"+(k>1?"s":"")+" au suivi.")}
+  else{for(let i=0;i<x.participants.length;i++)if(rows.some(r=>r.id===regId(x,i)))await col.doc(regId(x,i)).delete();
+   await sesCol.doc(x.id).set({...sData(x),valide:false});toast("Session rouverte, ses participants sont retirés du suivi.")}}
+ catch(z){b.disabled=false;fail(z)}});
+/* formulaire */
+const people=()=>[...new Map(rows.concat(sess.flatMap(x=>x.participants)).map(r=>[key(r),r])).values()].sort((a,b)=>cmp(key(a),key(b)));
+const toRenew=()=>current().filter(r=>fam(r.type)===fam($("sT").value)&&["soon","exp"].includes(stOf(r))&&!parts.some(p=>key(p)===key(r)));
+function who(){$("sC").textContent="("+parts.length+")";$("sW").innerHTML=parts.map((p,i)=>`<span>${esc(full(p))}<button type="button" data-i="${i}" aria-label="Retirer ${esc(full(p))}">×</button></span>`).join("");const n=toRenew().length;$("pR").hidden=!n;$("pR").textContent="Ajouter les agents à renouveler ("+n+")"}
+const addP=l=>{let k=0;for(const p of l)if(p.nom&&!parts.some(q=>key(q)===key(p))){parts.push({nom:p.nom,prenom:p.prenom||"",absent:!!p.absent});k++}parts.sort((a,b)=>cmp(key(a),key(b)));who();return k};
+function openSes(x){cur=x||null;parts=x?x.participants.map(p=>({...p})):[];$("hSes").textContent=x?"Modifier la session":"Programmer une formation";$("sX").hidden=!x;$("sX").dataset.ok="";$("sX").textContent="Supprimer cette session";$("sE").textContent="";
+ opts($("sT"),x?x.type:ui.type);$("sD").value=x?x.date:"";$("sH").value=x?x.heure:"";$("sL").value=x?x.lieu:"";$("sM").value=x?x.note:"";$("sN").value=x?x.heures:"";$("sN").dataset.u=x?"1":"";["pN","pP","pT"].forEach(i=>$(i).value="");$("pB").hidden=true;
+ $("agents").innerHTML=people().map(p=>`<option value="${esc(full(p))}">`).join("");$("lieux").innerHTML=[...new Set(sess.map(s=>s.lieu).filter(Boolean))].map(l=>`<option value="${esc(l)}">`).join("");
+ {const f=x?fmtOf(x):null,l=org.formateurs.slice();if(f&&f.nom&&!l.some(o=>o.id===f.id))l.push(f);if(!l.length)l.push({id:"",nom:"Aucun : à ajouter dans les réglages"});$("sF").innerHTML=l.map(o=>`<option value="${esc(o.id)}">${esc(o.nom)}${!o.id||org.formateurs.includes(o)?"":" (supprimé des réglages)"}</option>`).join("");if(f)$("sF").value=f.id}
+ hoursHint();who();$("dSes").showModal()}
+/* durée proposée : celle de la dernière session de la même formation */
+const hoursHint=()=>{if($("sN").dataset.u)return;const l=sess.filter(x=>x.type===$("sT").value).sort((a,b)=>cmp(b.date,a.date))[0];$("sN").value=l?l.heures:""};
+$("sN").oninput=()=>$("sN").dataset.u="1";$("sT").onchange=()=>{hoursHint();who()};
+$("bSes").onclick=()=>openSes();
+$("pN").oninput=()=>{const p=people().find(q=>full(q)===$("pN").value);if(p){$("pN").value=p.nom;$("pP").value=p.prenom}};
+const addOne=()=>{const n=$("pN").value.trim().toUpperCase(),p=$("pP").value.trim();if(!n)return false;if(!addP([{nom:n,prenom:p}]))toast(n+" "+p+" est déjà dans la liste.");$("pN").value=$("pP").value="";return true};
+$("pA").onclick=()=>{addOne()||toast("Indiquez le nom du participant.");$("pN").focus()};
+["pN","pP"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("pA").click()}}));
+$("pR").onclick=()=>addP(toRenew());$("pL").onclick=()=>{$("pB").hidden=!$("pB").hidden;$("pB").hidden||$("pT").focus()};
+const addList=()=>{const{out,bad}=parse($("pT").value,today());addP(out);$("pT").value=bad.join("\n");return bad};
+$("pG").onclick=()=>{const b=addList();$("sE").textContent=b.length?"Ligne non comprise : "+b.slice(0,3).join(" / "):""};
+$("sW").onclick=e=>{const b=e.target.closest("button");if(b){parts.splice(+b.dataset.i,1);who()}};
+$("fSes").onsubmit=async e=>{e.preventDefault();addOne();if($("pT").value.trim()&&addList().length){$("sE").textContent="Une ligne de la liste collée n'est pas comprise.";return}
+ const h=+$("sN").value,d={type:$("sT").value,date:$("sD").value,heure:$("sH").value,lieu:$("sL").value.trim(),heures:h,note:$("sM").value.trim(),valide:false,formateur:normF(org.formateurs.find(f=>f.id===$("sF").value)||(cur&&cur.formateur)||fmtOf({})),participants:parts.map(p=>({nom:p.nom,prenom:p.prenom,absent:!!p.absent}))};
+ const er=!okDate(d.date)?"Indiquez la date de la formation.":!(h>0&&h<=200)?"Indiquez le nombre d'heures.":!parts.length?"Ajoutez au moins un participant.":"";$("sE").textContent=er;if(er)return;
+ const b=e.submitter;b&&(b.disabled=true);try{await wq;const r=cur?sesCol.doc(cur.id):sesCol.doc();opened.add(r.id);await r.set(d);$("dSes").close();toast(cur?"Session modifiée.":"Formation programmée le "+fr(d.date)+".")}catch(x){fail(x)}b&&(b.disabled=false)};
+$("sX").onclick=async()=>{const b=$("sX"),o=cur;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Toucher encore pour supprimer";return}
+ try{await wq;await sesCol.doc(o.id).delete();$("dSes").close();toast("Session supprimée.",()=>sesCol.doc(o.id).set(sData(o)).catch(fail))}catch(x){fail(x)}};
+/* ---------- sorties : une composition unique, rendue en PDF (export) ou en SVG (aperçu et impression) ---------- */
+const recorder=()=>{const pages=[];return{pages,addPage([w,h]){const ops=[],pg={w,h,ops,drawText:(s,o)=>ops.push(["drawText",s,o]),drawImage:(s,o)=>ops.push(["drawImage",s,o])};for(const k of["drawRectangle","drawLine","drawCircle"])pg[k]=o=>ops.push([k,o]);pages.push(pg);return pg}}};
+const toPdf=c=>{for(const p of c.pages){const g=c.pd.addPage([p.w,p.h]);for(const[k,...a]of p.ops)g[k](...a)}return c.pd.save()};
+const cwC=new Map(),tw=(f,s,z)=>{let m=cwC.get(f),n=0;m||cwC.set(f,m={});for(const c of s)n+=m[c]??=f.widthOfTextAtSize(c,1000)/1000;return n*z};
+const hexC=c=>"#"+[c.red,c.green,c.blue].map(v=>Math.round(v*255).toString(16).padStart(2,"0")).join(""),r2=v=>Math.round(v*100)/100;
+/* textLength impose la largeur calculée : la mise en page reste la même si le téléphone n'a pas la police */
+const toSvg=c=>c.pages.map(p=>`<svg xmlns="http://www.w3.org/2000/svg" class="ps" viewBox="0 0 ${p.w} ${p.h}" font-family="${c.serif?"'Times New Roman',Times,'Liberation Serif',serif":"Helvetica,Arial,'Liberation Sans',sans-serif"}"><rect width="${p.w}" height="${p.h}" fill="#fff"/>${p.ops.map(([k,a,o])=>
+ k==="drawText"?(a.trim()?`<text x="${r2(o.x)}" y="${r2(p.h-o.y)}" font-size="${r2(o.size)}"${o.font===c.B?' font-weight="700"':""} fill="${hexC(o.color)}" textLength="${r2(tw(o.font,a,o.size))}" lengthAdjust="spacingAndGlyphs">${esc(a)}</text>`:"")
+ :k==="drawImage"?`<image href="${LOGO}" x="${r2(o.x)}" y="${r2(p.h-o.y-o.height)}" width="${o.width}" height="${o.height}"/>`
+ :k==="drawRectangle"?`<rect x="${r2(a.x)}" y="${r2(p.h-a.y-a.height)}" width="${r2(a.width)}" height="${r2(a.height)}" fill="${hexC(a.color)}"/>`
+ :k==="drawLine"?`<line x1="${r2(a.start.x)}" y1="${r2(p.h-a.start.y)}" x2="${r2(a.end.x)}" y2="${r2(p.h-a.end.y)}" stroke="${hexC(a.color)}" stroke-width="${a.thickness}"/>`
+ :`<circle cx="${r2(a.x)}" cy="${r2(p.h-a.y)}" r="${a.size}" fill="${hexC(a.color)}"/>`).join("")}</svg>`).join("");
+/* L'aperçu reste affiché jusqu'à « Fermer » : sur mobile, l'impression est capturée après coup. */
+let closePrint=()=>{};
+async function printSheet(c){closePrint();const svg=toSvg(c);try{const im=new Image();im.src=LOGO;await im.decode()}catch(e){}
+ let box=$("printSheet");if(!box){box=document.createElement("div");box.id="printSheet";document.body.append(box)}
+ box.innerHTML='<div class="pbar"><button type="button" class="btn pri" id="pbPrint">Imprimer</button><button type="button" class="btn" id="pbClose">Fermer</button></div>'+svg;
+ const st=document.createElement("style");st.textContent="@page{size:A4 portrait;margin:0}";document.head.append(st);
+ box.classList.add("open");document.body.classList.add("printing");box.scrollTop=0;$("toast").hidden=true;
+ const onKey=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",onKey);
+ const close=closePrint=()=>{document.removeEventListener("keydown",onKey);document.body.classList.remove("printing");box.classList.remove("open");box.innerHTML="";st.remove();closePrint=()=>{}};
+ const run=async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const t0=performance.now();window.print();
+  /* sur ordinateur print() attend la fermeture de la boîte de dialogue : on referme l'aperçu ; sur mobile il rend la main aussitôt : l'aperçu reste */
+  if(performance.now()-t0>1500)close()};
+ const pb=$("pbPrint");pb.onclick=async()=>{try{await run()}catch(e){pb.textContent="Impression indisponible";setTimeout(()=>pb.textContent="Imprimer",2000)}};
+ $("pbClose").onclick=close;await run()}
+/* un bouton « Exporter en PDF » ou « Imprimer » : make() compose les pages */
+async function output(b,mode,make,name){const o=b.textContent;b.disabled=true;b.textContent=mode==="pdf"?"Création du PDF…":"Préparation…";
+ try{const c=await make();if(mode==="pdf"){await DL.save({filename:name+".pdf",data:await toPdf(c)});b.textContent="PDF prêt ✓"}else{await printSheet(c);b.textContent=o}}
+ catch(e){b.textContent=e&&e.code==="declined"?o:mode==="pdf"?"Export impossible":"Impression indisponible"}
+ setTimeout(()=>{b.textContent=o;b.disabled=false},mode==="pdf"?1800:600)}
+/* ---------- convocations, liste des participants, attestations ---------- */
+const LOGO="";
+async function docPages(kind,x,u){await lib();const{PDFDocument,StandardFonts,rgb}=PDFLib,pd=await PDFDocument.create(),doc=recorder();
+ const[R0,B0]=await Promise.all([pd.embedFont(StandardFonts.TimesRoman),pd.embedFont(StandardFonts.TimesRomanBold)]),logo=LOGO?await pd.embedPng(LOGO):null;
+ const W=595.28,H=841.89,M=70.85,CW=W-2*M,K=rgb(0,0,0),G=rgb(.45,.45,.45),t=T(x.type);let pg,y;
+ const ok={},safe=s=>[...String(s).replace(/[\u2018\u2019]/g,"'").replace(/[\u202f\u00a0]/g," ")].map(c=>ok[c]??=(()=>{for(const q of[c,c.normalize("NFD")[0]])try{R0.widthOfTextAtSize(q,9);return q}catch(e){}return"?"})()).join("");
+ /* largeur lettre par lettre : le PDF est tracé sans crénage, contrairement à la mesure d'un mot entier */
+ const wd=(s,z,b)=>tw(b?B0:R0,s,z),put=(s,X,z=12,b,c=K)=>pg.drawText(safe(s),{x:X,y:H-y,size:z,font:b?B0:R0,color:c});
+ const page=()=>{pg=doc.addPage([W,H]);logo&&pg.drawImage(logo,{x:M,y:H-M-43.5,width:126.75,height:43.5})};
+ const need=h=>{if(y+h>H-M){pg=doc.addPage([W,H]);y=M}};
+ /* texte avec passages en gras, retour à la ligne automatique : ["texte",gras] */
+ const para=(segs,{x:X=M,w=CW,z=12,lh=z*1.17,after=14,align}={})=>{const ws=segs.flatMap(([s,b])=>safe(s).split(/(?<= )/).map(q=>({s:q,b})));const L=[[]];let n=0;
+  for(const o of ws){const q=wd(o.s.trimEnd(),z,o.b);if(n+q>w&&n){L.push([]);n=0}L[L.length-1].push(o);n+=wd(o.s,z,o.b)}
+  for(const l of L){need(lh);let a=X;if(align==="c")a+=(w-l.reduce((v,o,i)=>v+wd(i===l.length-1?o.s.trimEnd():o.s,z,o.b),0))/2;for(let i=0;i<l.length;){const b=!!l[i].b;let q="";while(i<l.length&&!!l[i].b===b)q+=l[i++].s;if(q.trim())pg.drawText(q.trimEnd(),{x:a,y:H-y,size:z,font:b?B0:R0,color:K});a+=wd(q,z,b)}y+=lh}y+=after};
+ const bullets=l=>{for(const o of l){need(14);pg.drawCircle({x:M+21,y:H-y+3.5,size:1.8,color:K});para([[o]],{x:M+36,w:CW-36,after:0})}y+=14};
+ const tag=(a,b)=>para([[a+" : ",true],[b]],{after:5});
+ const foot=()=>{y+=2;for(const s of[fmtOf(x).nom,org.court,org.adresse,fmtOf(x).tel])if(s){need(12);put(s,M+35.4,10);y+=11.8}};
+ const all=x.participants,fo=fmtOf(x),le=fo.f?"la formatrice":"le formateur",Fo=fo.f?"Formatrice":"Formateur",sel=u.who!==""&&kind!=="liste"?[all[u.who]]:all,oN=org.organisme,du=/^(centre|service|comité|syndicat|groupement|département|conseil|sdis)/i.test(oN),ville=org.ville||"";
+ if(kind==="conv")for(const p of sel){page();y=M+12;const dt=(ville?"À "+ville+", le ":"Le ")+longD(today());put(dt,W-M-wd(safe(dt),12),12);
+  y=170;put("À l'attention de",W-M-200,12);y+=15;para([[full(p),true]],{x:W-M-200,w:200,after:40});
+  para([["CONVOCATION À UNE FORMATION",true]],{z:15,align:"c",after:26});para([["Bonjour,"]]);
+  para([["Vous êtes convié(e) à la formation "],[t.nom,true],[oN?", organisée par "+(du?"le ":"")+oN+".":"."]],{after:16});
+  tag("Date",longD(x.date,true));tag("Heure de début",x.heure?hm(x.heure):"à préciser");tag("Durée",hrs(x.heures));tag("Lieu",x.lieu||"à préciser");if(fo.nom)tag(Fo,fo.nom);y+=10;
+  if(t.objectifs.length){para([["Cette formation a pour objectifs :"]],{after:6});bullets(t.objectifs)}
+  if(x.note)para([["À noter : ",true],[x.note]]);
+  para([["Merci de vous présenter quelques minutes avant le début de la formation. En cas d'empêchement, prévenez "+le+" dès que possible"+(fo.tel?" au "+fo.tel:"")+"."]],{after:24});
+  need(90);para([[le[0].toUpperCase()+le.slice(1),true]],{after:34});foot()}
+ if(kind==="att")for(const p of sel.filter(p=>!p.absent)){page();y=193;
+  para([["ATTESTATION DE FORMATION "+(x.type==="ext"?"À LA MANIPULATION D'EXTINCTEURS":safe(t.nom).toUpperCase()),true]],{z:13,align:"c",after:42});
+  para([["Je soussigné"+(fo.f?"e ":" ")+fo.nom+(fo.qualite?", en qualité de "+fo.qualite:"")+(oN?(du?" du ":", ")+oN:"")+","]]);
+  para([["Atteste par la présente que :"]]);para([[full(p),true]]);
+  para([["A suivi avec succès la formation : "],[t.nom,true],[","]],{after:0});
+  para([["qui s'est déroulée le "+longD(x.date)+", d'une durée de "+hrs(x.heures)+"."]],{after:28});
+  if(t.objectifs.length){para([["Cette formation avait pour objectifs :"]]);bullets(t.objectifs)}
+  if(t.contenu)para([["La formation a été réalisée selon les normes en vigueur et a comporté "+t.contenu+"."]]);
+  para([["Fait pour servir et valoir ce que de droit."]],{after:0});para([[(ville?"À "+ville+", le ":"Le ")+longD(u.sign||signDef(x))]]);
+  para([["Signature :",true]],{after:26});foot()}
+ if(kind==="liste"){page();y=150;para([["LISTE DES PARTICIPANTS",true]],{z:15,align:"c",after:18});
+  tag("Formation",t.nom);tag("Date",longD(x.date,true)+(x.heure?", à "+hm(x.heure):""));tag("Durée",hrs(x.heures));tag("Lieu",x.lieu||"à préciser");if(fo.nom)tag(Fo,fo.nom);y+=8;
+  const wS=all.some(siteN),C=wS?[M,M+26,M+138,M+232,M+322,W-M]:[M,M+26,M+150,M+262,W-M],HD=["N°","Nom","Prénom",...(wS?["Site"]:[]),"Signature"],rh=27,ln=(a,b,c,d)=>pg.drawLine({start:{x:a,y:H-b},end:{x:c,y:H-d},thickness:.7,color:G});
+  const fit=(s,w,b)=>{s=safe(s);let z=11;while(z>7&&wd(s,z,b)>w)z-=.5;return z};
+  const row=(v,hd)=>{const h=hd?20:rh;if(y+h>H-M){pg=doc.addPage([W,H]);y=M;if(!hd)row(HD,true)}
+   if(hd)pg.drawRectangle({x:M,y:H-y-h,width:CW,height:h,color:rgb(.92,.93,.95)});const y0=y;y+=h/2+3.8;v.forEach((s,i)=>s&&put(s,C[i]+6,fit(s,C[i+1]-C[i]-10,hd||i===1),hd||i===1));y=y0;
+   ln(M,y,W-M,y);C.forEach(c=>ln(c,y,c,y+h));y+=h;ln(M,y,W-M,y)};
+  row(HD,true);all.forEach((p,i)=>row([String(i+1),p.nom,p.prenom,...(wS?[siteN(p)]:[]),p.absent?"Absent":""]));
+  y+=26;need(80);para([["Signature "+(fo.f?"de la formatrice":"du formateur")+" :",true]],{after:26});foot()}
+ pd.setTitle({conv:"Convocations",att:"Attestations",liste:"Liste des participants"}[kind]+" - "+t.nom+" - "+fr(x.date));return{pd,pages:doc.pages,B:B0,serif:true}}
+function makeDoc(b,x){const k=b.dataset.doc,u=docUi[x.id];
+ if(k==="att"&&T(x.type).attest===false)return;
+ if(k==="att"&&(u.who!==""?x.participants[u.who].absent:!present(x).length))return toast("Pas d'attestation pour un participant absent.");
+ if(k==="att"&&!fmtOf(x).nom)return toast("Ajoutez d'abord un formateur dans les réglages : il signe les attestations.");
+ const one=u.who!==""&&k!=="liste"?"-"+slugF(full(x.participants[u.who])):"";
+ return output(b,b.dataset.m,()=>docPages(k,x,u),{conv:"convocation"+(one?"":"s"),att:"attestation"+(one?"":"s"),liste:"liste-participants"}[k]+one+"-"+slugF(T(x.type).nom)+"-"+x.date)}
+/* ---------- un agent = une seule fiche ---------- */
+/* renomme un agent partout (formations, sessions, site) ; si le nouveau nom existe déjà, les deux fiches n'en font plus qu'une. Rend la fonction d'annulation */
+async function renameAll(k0,nom,prenom){const k1=aid({nom,prenom}),ops=[],back=[],a0=ag.get(k0),a1=ag.get(k1);
+ for(const r of rows)if(aid(r)===k0){ops.push([col.doc(r.id),{...clean(r),nom,prenom}]);back.push([col.doc(r.id),clean(r)])}
+ for(const x of sess)if(x.participants.some(p=>aid(p)===k0)){const d=sData(x);back.push([sesCol.doc(x.id),sData(x)]);d.participants=d.participants.map(p=>aid(p)===k0?{...p,nom,prenom}:p);if(!x.valide)d.participants=d.participants.filter((p,i,l)=>l.findIndex(q=>aid(q)===aid(p))===i);ops.push([sesCol.doc(x.id),d])}
+ if(a0&&k0!==k1){if(a0.site&&!(a1&&a1.site)){ops.push([agCol.doc(k1),{nom,prenom,site:a0.site}]);back.push([agCol.doc(k1),a1||null])}ops.push([agCol.doc(k0),null]);back.push([agCol.doc(k0),a0])}
+ await wq;await runOps(ops,()=>{});return()=>runOps(back,()=>{})}
+/* noms presque identiques : proposés au regroupement, jamais réunis d'office */
+let dist=new Set(),distDoc=null;
+const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]};
+const near=(a,b)=>{const N=x=>key({nom:x,prenom:""}),n1=N(a.nom),n2=N(b.nom),p1=N(a.prenom),p2=N(b.prenom),w1=p1.split(/[ -]+/),w2=p2.split(/[ -]+/),sub=w1.every(w=>w2.includes(w))||w2.every(w=>w1.includes(w)),lim=x=>x.length>5?2:1;
+ return n1===n2?sub||lev(p1,p2)<=lim(p1):lev(n1,n2)<=lim(n1)&&(p1===p2||lev(p1,p2)<=lim(p1))||(n1===p2&&p1===n2)};
+function dupList(){const M=new Map();rows.forEach(r=>M.has(aid(r))||M.set(aid(r),r));const A=[...M].sort((a,b)=>cmp(a[0],b[0])),out=[];
+ for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++)if(!dist.has(A[i][0]+"|"+A[j][0])&&near(A[i][1],A[j][1]))out.push([A[i],A[j]]);
+ $("dup").innerHTML=out.map(([[k1,a],[k2,b]])=>`<div class="box"><h4>Peut-être le même agent</h4><p style="margin:0 0 8px;font-size:15px">${esc(full(a))} et ${esc(full(b))}</p><div class="stack"><button type="button" class="btn" data-from="${esc(k2)}" data-to="${esc(k1)}">Réunir sous « ${esc(full(a))} »</button><button type="button" class="btn" data-from="${esc(k1)}" data-to="${esc(k2)}">Réunir sous « ${esc(full(b))} »</button><button type="button" class="lk" data-dist="${esc(k1+"|"+k2)}">Ce sont deux personnes différentes</button></div></div>`).join("")}
+$("dup").onclick=async e=>{const b=e.target.closest("button");if(!b)return;b.disabled=true;
+ try{if(b.dataset.dist){await distDoc.set({paires:[...dist,b.dataset.dist]});return}
+  const t=rows.find(r=>aid(r)===b.dataset.to),u=await renameAll(b.dataset.from,t.nom,t.prenom);toast("Une seule fiche : "+full(t)+".",()=>u().catch(fail))}catch(x){b.disabled=false;fail(x)}};
+/* ---------- modification ---------- */
+const eView=()=>{const d=$("eD").value;$("eV").innerHTML=okDate(d)?`Valable jusqu'au <b>${fr(addM(d,T($("eT").value).mois))}</b>`:""};
+function openEd(id){const r=rows.find(x=>x.id===id);if(!r)return;editing=r;$("eN").value=r.nom;$("eP").value=r.prenom;opts($("eT"),r.type);$("eS").innerHTML=sitOpt((siteOf(r)||{id:""}).id);$("eD").value=r.date;$("eX").textContent="Supprimer cette formation";$("eX").dataset.ok="";eView();$("dEd").showModal()}
+["eT","eD"].forEach(i=>$(i).addEventListener("input",eView));
+["list","ren"].forEach(i=>$(i).addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)openEd(b.dataset.id)}));
+$("fEd").onsubmit=async e=>{e.preventDefault();const o=editing,r={nom:$("eN").value.trim().toUpperCase(),prenom:$("eP").value.trim(),type:$("eT").value,date:$("eD").value,...(o.heures?{heures:o.heures}:{})};
+ if(!r.nom||!okDate(r.date))return toast("Indiquez un nom et une date valides.");
+ const v=$("eS").value,k0=aid(o),s0=(siteOf(o)||{id:""}).id;
+ try{let u=null;if(r.nom!==o.nom||r.prenom!==o.prenom)u=await renameAll(k0,r.nom,r.prenom);if(stb(r)!==stb({...clean(o),nom:r.nom,prenom:r.prenom}))await col.doc(o.id).set(r);if(v!==s0)await setSite(r,v);$("dEd").close();
+  toast("Modification enregistrée.",async()=>{try{if(v!==s0)await setSite(r,s0);if(u)await u();else await col.doc(o.id).set(clean(o));if(u)await col.doc(o.id).set(clean(o))}catch(x){fail(x)}})}catch(x){fail(x)}};
+$("eX").onclick=async()=>{const b=$("eX"),o=editing;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Toucher encore pour supprimer";return}
+ try{await col.doc(o.id).delete();$("dEd").close();toast(full(o)+" : formation supprimée.",()=>col.doc(o.id).set(clean(o)).catch(fail))}catch(x){fail(x)}};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+/* ---------- filtres ---------- */
+$("q").oninput=list;
+$("cType").onclick=e=>{const b=e.target.closest("button");if(b){ui.type=b.dataset.t;keepUi();render()}};
+$("cView").onclick=e=>{const b=e.target.closest("button");if(b){ui.view=b.dataset.v;keepUi();render()}};
+/* ---------- délai d'alerte : 6 ou 12 mois, enregistré tout de suite ---------- */
+$("cAl").onclick=async e=>{const b=e.target.closest("button"),n=b&&+b.dataset.a,o=cfg;if(!b||n===cfg.alerte)return;
+ cfg={...cfg,alerte:n};if(draft)draft.alerte=n;render();
+ try{await cfgDoc.set(cfg);toast("Alerte "+n+" mois avant la fin de validité.")}catch(x){cfg=o;if(draft)draft.alerte=o.alerte;render();fail(x)}};
+/* ---------- réglages ---------- */
+let draft=null,orgD=null,siteD=null;
+const siteForm=()=>{const l=siteD||sites;$("sitN").textContent="("+l.length+")";$("sitF").innerHTML=l.map((x,i)=>`<div class="ty" style="grid-template-columns:minmax(0,1fr) 46px"><input type="text" data-i="${i}" value="${esc(x.nom)}" aria-label="Nom du site" autocomplete="off"><button type="button" class="btn dng" data-x="${i}" aria-label="Supprimer ${esc(x.nom||"ce site")}" style="padding:0">×</button></div>`).join("")};
+const edSit=()=>siteD=siteD||structuredClone(sites);
+$("sitF").oninput=e=>{edSit()[e.target.dataset.i].nom=e.target.value;dirty()};
+$("bSit").onclick=()=>{edSit().push({id:"s"+Date.now().toString(36),nom:""});siteForm();dirty();$("sitF").lastElementChild.firstElementChild.focus()};
+$("sitF").onclick=e=>{const b=e.target.closest("[data-x]");if(!b)return;const[x]=edSit().splice(+b.dataset.x,1),n=new Set(rows.filter(r=>(siteOf(r)||{}).id===x.id).map(aid)).size;siteForm();dirty();$("cfgM").textContent=(x.nom||"Ce site")+" sera supprimé à l'enregistrement."+(n?" "+pl(n,"agent")+" se retrouver"+(n>1?"ont":"a")+" sans site.":"")};
+const ORG=[["organisme","Nom complet"],["court","Nom court"],["adresse","Adresse"],["ville","Ville de signature"]];
+const edOrg=()=>orgD=orgD||structuredClone(org);
+const orgForm=()=>{const F=(orgD||org).formateurs;$("fmtN").textContent="("+F.length+")";
+ $("fmt").innerHTML=F.map((f,i)=>`<div class="box"${i?"":' style="margin-top:0"'}><label class="f" for="f-n${i}">Nom et prénom</label><input type="text" id="f-n${i}" data-i="${i}" data-k="nom" value="${esc(f.nom)}" placeholder="NOM Prénom" autocomplete="off"><label class="f" for="f-q${i}">Qualité</label><input type="text" id="f-q${i}" data-i="${i}" data-k="qualite" value="${esc(f.qualite)}" autocomplete="off"><label class="f" for="f-t${i}">Téléphone</label><input type="tel" id="f-t${i}" data-i="${i}" data-k="tel" value="${esc(f.tel)}" autocomplete="off"><label class="f" for="f-g${i}">Accord sur les documents</label><select id="f-g${i}" data-i="${i}" data-k="f"><option value="">Formateur, « Je soussigné »</option><option value="1"${f.f?" selected":""}>Formatrice, « Je soussignée »</option></select>${F.length>1?`<button type="button" class="lk" style="color:var(--red)" data-x="${i}">Supprimer ${esc(f.nom||"ce formateur")}</button>`:""}</div>`).join("");
+ $("org").innerHTML=ORG.map(([k,l])=>`<label class="f" for="o-${k}">${l}</label><input type="text" id="o-${k}" data-k="${k}" value="${esc((orgD||org)[k]||"")}">`).join("")};
+$("org").oninput=e=>{edOrg()[e.target.dataset.k]=e.target.value;dirty()};
+$("fmt").oninput=e=>{const{i,k}=e.target.dataset;edOrg().formateurs[i][k]=k==="f"?!!e.target.value:e.target.value;dirty()};
+$("bFmt").onclick=()=>{const l=edOrg().formateurs;l.push({id:"f"+Date.now().toString(36),nom:"",qualite:l[0]?l[0].qualite:"",tel:"",f:false});orgForm();dirty();$("f-n"+(l.length-1)).focus()};
+$("fmt").onclick=e=>{const b=e.target.closest("[data-x]");if(!b)return;const[f]=edOrg().formateurs.splice(+b.dataset.x,1),n=sess.filter(x=>!x.valide&&fmtOf(x).id===f.id).length;orgForm();dirty();
+ $("cfgM").textContent=(f.nom?"La fiche de "+f.nom:"Cette fiche")+" sera supprimée à l'enregistrement."+(n?" "+pl(n,"session")+" programmée"+(n>1?"s":"")+" à son nom : modifiez-"+(n>1?"les":"la")+" pour choisir un autre formateur.":"")};
+$("bUnd").onclick=()=>{draft=orgD=siteD=null;cfgForm();$("bCfg").disabled=true;$("bUnd").hidden=true;$("cfgM").textContent="Modifications annulées."};
+function cfgForm(){orgForm();siteForm();draft=draft||structuredClone(cfg);
+ $("types").innerHTML=draft.types.map((t,i)=>`<div class="ty"><div><label class="f" for="tn${i}">Formation</label><input type="text" id="tn${i}" data-i="${i}" data-k="nom" value="${esc(t.nom)}"></div><div><label class="f" for="tm${i}">Validité (mois)</label><input type="number" id="tm${i}" data-i="${i}" data-k="mois" min="1" max="240" inputmode="numeric" value="${esc(t.mois)}"></div><details class="ses" style="grid-column:1/-1;margin:0"><summary><span>Options${t.rec?" (recyclage)":""}</span></summary><div class="in"><label class="ck"><input type="checkbox" data-i="${i}" data-k="attest"${t.attest===false?"":" checked"}>Imprimer des attestations pour cette formation</label><label class="f" for="tr${i}">Cette formation prolonge</label><select id="tr${i}" data-i="${i}" data-k="rec"><option value="">Aucune autre formation</option>${draft.types.filter(b=>b!==t&&!b.rec).map(b=>`<option value="${esc(b.id)}"${t.rec===b.id?" selected":""}>${esc(b.nom)}</option>`).join("")}</select><label class="f" for="to${i}">Objectifs, un par ligne</label><textarea id="to${i}" data-i="${i}" data-k="objectifs">${esc((t.objectifs||[]).join("\n"))}</textarea><div data-tc${t.attest===false?" hidden":""}><label class="f" for="tc${i}">La formation a comporté… (attestation)</label><input type="text" id="tc${i}" data-i="${i}" data-k="contenu" value="${esc(t.contenu||"")}"></div></div></details>${rows.some(r=>r.type===t.id)||sess.some(x=>x.type===t.id)||draft.types.length<2?"":`<button type="button" class="rm" data-rm="${i}">Retirer cette formation</button>`}</div>`).join("")}
+const dirty=()=>{$("bCfg").disabled=!ready;$("bUnd").hidden=false;$("cfgM").textContent="Réglages modifiés, pas encore enregistrés."};
+$("types").oninput=e=>{const{i,k}=e.target.dataset;const v=e.target.value;if(k==="attest"){draft.types[i].attest=e.target.checked;e.target.closest(".in").querySelector("[data-tc]").hidden=!e.target.checked;return dirty()}draft.types[i][k]=k==="mois"?+v:k==="objectifs"?v.split("\n").map(x=>x.trim()).filter(Boolean):v;dirty()};
+$("types").onclick=e=>{const b=e.target.closest("[data-rm]");if(b){draft.types.splice(+b.dataset.rm,1);cfgForm();dirty()}};
+
+$("bType").onclick=()=>{draft.types.push({id:"t"+Date.now().toString(36),nom:"",mois:24,objectifs:[],contenu:"",attest:false,rec:""});cfgForm();dirty();$("tn"+(draft.types.length-1)).focus()};
+$("bCfg").onclick=async()=>{const c=draft,bad=c.types.some(t=>!t.nom.trim()||!Number.isInteger(t.mois)||t.mois<1||t.mois>240);
+ if(bad){$("cfgM").textContent="Chaque formation doit avoir un nom et une validité en mois entiers.";return}
+ if(siteD){siteD.forEach(x=>x.nom=x.nom.trim());if(siteD.some(x=>!x.nom)){$("cfgM").textContent="Indiquez le nom de chaque site, ou supprimez la ligne vide.";return}}
+ if(orgD){orgD.formateurs.forEach(f=>{for(const k of["nom","qualite","tel"])f[k]=f[k].trim()});if(orgD.formateurs.some(f=>!f.nom)){$("cfgM").textContent="Indiquez le nom de chaque formateur, ou supprimez la fiche vide.";return}}
+ c.types.forEach(t=>t.nom=t.nom.trim());$("bCfg").disabled=true;
+ try{await cfgDoc.set(c);if(orgD){await orgDoc.set(orgD);org=orgD}if(siteD){await sitDoc.set({liste:siteD});sites=siteD}draft=orgD=siteD=null;cfgForm();render();$("bUnd").hidden=true;$("cfgM").textContent="Réglages enregistrés."}catch(x){$("bCfg").disabled=false;fail(x)}};
+/* ---------- exports ---------- */
+const lib=()=>window.PDFLib?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src=LOCAL?"pdf-lib.min.js":"https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";s.onload=ok;s.onerror=ko;document.head.append(s)});
+async function report(){await lib();const{PDFDocument,StandardFonts,rgb}=PDFLib,pd=await PDFDocument.create(),doc=recorder(),F=await pd.embedFont(StandardFonts.Helvetica),B=await pd.embedFont(StandardFonts.HelveticaBold);
+ pd.setTitle("Suivi des formations");
+ const W=595.28,H=841.89,M=40,NAVY=rgb(.1,.2,.4),RED=rgb(.78,.08,.08),GRN=rgb(.1,.5,.24),AMB=rgb(.68,.43,0),INK=rgb(.08,.12,.18),GR=rgb(.4,.44,.5),LN=rgb(.8,.83,.88),C={ok:GRN,soon:AMB,exp:RED,plan:GR,old:GR};
+ const safe=(s,f)=>[...String(s).replace(/[’‘]/g,"'")].map(c=>{try{f.widthOfTextAtSize(c,9);return c}catch(e){const p=c.normalize("NFD")[0];try{f.widthOfTextAtSize(p,9);return p}catch(x){return"?"}}}).join("");
+ const fit=(s,f,z,w)=>{s=safe(s,f);if(f.widthOfTextAtSize(s,z)<=w)return s;while(s.length>1&&f.widthOfTextAtSize(s+"...",z)>w)s=s.slice(0,-1);return s+"..."};
+ let pg,y;const pages=[],put=(s,x,z=9.5,f=F,c=INK,w=400)=>pg.drawText(fit(s,f,z,w),{x,y:H-y,size:z,font:f,color:c});
+ const wS=rows.some(siteN),X=wS?[M+6,M+112,M+196,M+288,M+360,M+443]:[M+6,M+150,M+265,M+345,M+430],HD=["Nom","Prénom",...(wS?["Site"]:[]),"Formé le","Valable jusqu'au","État"],WD=wS?[102,80,88,68,80,70]:[140,110,76,82,80];
+ const page=()=>{pg=doc.addPage([W,H]);pages.push(pg);y=50};
+ const head=(t,suite)=>{pg.drawRectangle({x:M,y:H-y-17,width:W-2*M,height:20,color:NAVY});y+=11;put(t+(suite?" (suite)":""),M+6,10.5,B,rgb(1,1,1));y+=23;HD.forEach((h,i)=>put(h,X[i],8.5,B,GR,WD[i]));y+=6;pg.drawLine({start:{x:M,y:H-y},end:{x:W-M,y:H-y},thickness:.8,color:LN});y+=13};
+ const cur=current(),n={ok:0,soon:0,exp:0,plan:0};cur.forEach(r=>n[stOf(r)]++);
+ page();put("Suivi des formations",M,18,B,RED);y+=17;put((org.court?org.court+", édité le ":"Édité le ")+fr(today()),M,10,F,GR);y+=19;
+ {let x=M;for(const[s,t]of[["ok","valide"],["soon","à renouveler"],["exp","expirée"],["plan","prévue"]]){if(s==="plan"&&!n.plan)continue;const l=n[s]+" "+t+(n[s]>1&&s!=="soon"?"s":"");put(l,x,11,B,C[s]);x+=B.widthOfTextAtSize(l,11)+20}}y+=20;
+ for(const t of cfg.types){const l=rows.filter(r=>r.type===t.id).sort((a,b)=>cmp(a.date,b.date)||cmp(key(a),key(b)));if(!l.length)continue;
+  if(y>H-150)page();const ttl=t.nom+" : "+pl(l.length,"participant")+", validité "+t.mois+" mois";head(ttl);let prev="";
+  for(const r of l){if(y>H-55){page();head(ttl,true);prev=r.date}
+   if(prev&&prev!==r.date){pg.drawLine({start:{x:M,y:H-y+10},end:{x:W-M,y:H-y+10},thickness:.8,color:LN});y+=3}prev=r.date;
+   const s=stOf(r);[[r.nom,B],[r.prenom,F],...(wS?[[siteN(r),F]]:[]),[fr(r.date),F],[fr(end(r)),B],[LAB[s],B,C[s]]].forEach(([v,f,c],i)=>v&&put(v,X[i],9.5,f,c||INK,WD[i]));y+=15}
+  y+=12}
+ /* agents à jour par site */
+ if(wS){const FT=bases().filter(t=>cur.some(r=>fam(r.type)===t.id)),L=sites.map(x=>[x.nom,cur.filter(r=>siteOf(r)===x)]).concat([["Sans site",cur.filter(r=>!siteOf(r))]]).filter(l=>l[1].length),cw=(W-2*M-120)/FT.length;
+  if(y>H-120-L.length*15)page();pg.drawRectangle({x:M,y:H-y-17,width:W-2*M,height:20,color:NAVY});y+=11;put("Agents à jour par site",M+6,10.5,B,rgb(1,1,1));y+=23;
+  const two=t=>{const w=t.split(" ");let a=w.shift();while(w.length&&B.widthOfTextAtSize(safe(a+" "+w[0],B),8)<cw-8)a+=" "+w.shift();return[a,w.join(" ")]};
+  put("Site",M+6,8.5,B,GR);FT.forEach((t,i)=>{const[a,b]=two(famNom(t));put(a,M+120+i*cw,8,B,GR,cw-6);b&&pg.drawText(fit(b,B,8,cw-6),{x:M+120+i*cw,y:H-y-9.5,size:8,font:B,color:GR})});y+=15;
+  pg.drawLine({start:{x:M,y:H-y},end:{x:W-M,y:H-y},thickness:.8,color:LN});y+=13;
+  for(const[n2,l]of L){put(n2,M+6,9.5,B,INK,108);FT.forEach((t,i)=>{const g=l.filter(r=>fam(r.type)===t.id).map(stOf),k=g.filter(v=>v==="ok"||v==="soon").length,z=g.filter(v=>v==="exp").length;put(String(k)+(z?"  ("+z+" expirée"+(z>1?"s":"")+")":""),M+120+i*cw,9.5,k?B:F,k?INK:GR,cw-6)});y+=15}}
+ pages.forEach((p,i)=>{pg=p;y=H-24;const s="Page "+(i+1)+" / "+pages.length;put(s,W-M-F.widthOfTextAtSize(s,8),8,F,GR)});
+ return{pd,pages:doc.pages,B}}
+const csv=()=>"﻿"+[["Nom","Prénom","Site","Formation","Date de la formation","Date de validité","État"]].concat([...rows].sort((a,b)=>cmp(a.type,b.type)||cmp(a.date,b.date)||cmp(key(a),key(b))).map(r=>[r.nom,r.prenom,siteN(r),T(r.type).nom,fr(r.date),fr(end(r)),LAB[stOf(r)]])).map(l=>l.map(v=>'"'+String(v).replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"').join(";")).join("\r\n");
+$("bPdf").onclick=e=>output(e.currentTarget,"pdf",report,"suivi-formations-"+today());$("bPrint").onclick=e=>output(e.currentTarget,"print",report);
+$("bCsv").onclick=async e=>{const b=e.currentTarget,o=b.textContent;b.disabled=true;try{await DL.save({filename:"suivi-formations-"+today()+".csv",data:new TextEncoder().encode(csv())});b.textContent="Fichier prêt ✓"}catch(x){b.textContent=x&&x.code==="declined"?o:"Export impossible"}setTimeout(()=>{b.textContent=o;b.disabled=false},1800)};
+/* ---------- sauvegarde complète et restauration ---------- */
+const FMT="suivi-formations",obj=e=>Object.fromEntries(e),stb=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?obj(Object.entries(v).sort((a,b)=>cmp(a[0],b[0]))):v);
+const dump=()=>({format:FMT,version:1,date:new Date().toISOString(),reglages:cfg,organisme:org,sites:{liste:sites},formations:obj(rows.map(r=>[r.id,clean(r)])),sessions:obj(sess.map(x=>[x.id,sData(x)])),agents:obj([...ag]),distincts:{paires:[...dist]}});
+const nb=d=>{const n=k=>Object.keys(d[k]).length;return pl(n("formations"),"formation")+", "+pl(n("sessions"),"session")+" programmée"+(n("sessions")>1?"s":"")+", "+pl(n("agents"),"agent")+" avec un site"};
+const quand=i=>{const d=new Date(i);return fr(iso(d))+" à "+d.getHours()+" h "+String(d.getMinutes()).padStart(2,"0")};
+/* relit un fichier : seuls les éléments bien formés sont gardés */
+function readBackup(txt){let d;try{d=JSON.parse(txt)}catch(e){throw new Error("Ce fichier n'est pas une sauvegarde lisible.")}
+ if(!d||d.format!==FMT||!d.formations||!d.reglages)throw new Error("Ce fichier n'est pas une sauvegarde de cette page.");
+ const E=(o,f)=>obj(Object.entries(o||{}).filter(([k])=>/^[\w.~:@+-]{1,180}$/.test(k)&&!/^\.+$/.test(k)).map(([k,v])=>[k,f(k,v)]).filter(([,v])=>v));
+ return{format:FMT,version:1,distincts:{paires:d.distincts&&Array.isArray(d.distincts.paires)?d.distincts.paires.map(String):[]},date:isNaN(new Date(d.date))?new Date().toISOString():d.date,reglages:normCfg(d.reglages),organisme:normOrg(d.organisme||{}),sites:{liste:normSites(d.sites)},formations:E(d.formations,(k,v)=>{const r=normRow(k,v);return r&&clean(r)}),sessions:E(d.sessions,(k,v)=>{const x=normSess(k,v);return x&&sData(x)}),agents:E(d.agents,(k,v)=>v&&v.site?{nom:String(v.nom||""),prenom:String(v.prenom||""),site:String(v.site)}:null)}}
+async function runOps(ops,say){const one=async([ref,v])=>{for(let i=0;;i++)try{return await(v?ref.set(v):ref.delete())}catch(e){if(i>2||!["resource_exhausted","unavailable"].includes(e&&e.code))throw e;await new Promise(r=>setTimeout(r,900*(i+1)+Math.random()*400))}};
+ for(let i=0;i<ops.length;i+=4){say(i,ops.length);await Promise.all(ops.slice(i,i+4).map(one))}}
+function plan(d,all){const c=dump(),ops=[],D={formations:col,sessions:sesCol,agents:agCol},put=(r,v,o)=>{stb(v)!==stb(o)&&ops.push([r,v])};
+ if(all){put(cfgDoc,d.reglages,c.reglages);put(orgDoc,d.organisme,c.organisme);put(sitDoc,d.sites,c.sites);put(distDoc,d.distincts,c.distincts);
+  for(const k in D){for(const i in d[k])put(D[k].doc(i),d[k][i],c[k][i]);for(const i in c[k])if(!d[k][i])ops.push([D[k].doc(i),null])}return ops}
+ const miss=(a,b)=>a.concat(b.filter(x=>!a.some(y=>y.id===x.id)));
+ put(cfgDoc,{...c.reglages,types:miss(c.reglages.types,d.reglages.types)},c.reglages);put(sitDoc,{liste:miss(sites,d.sites.liste)},c.sites);if(!org.formateurs.length)put(orgDoc,d.organisme,c.organisme);
+ const has=new Set(rows.map(r=>r.type+r.date+key(r)));
+ for(const i in d.formations){const r=d.formations[i];if(!c.formations[i]&&!has.has(r.type+r.date+key(r)))ops.push([col.doc(i),r])}
+ for(const k of["sessions","agents"])for(const i in d[k])if(!c[k][i])ops.push([D[k].doc(i),d[k][i]]);return ops}
+let imp=null,before=null;
+$("staT").textContent=LOCAL&&LOCAL.admin?"Première ouverture sur cet appareil":"Pour commencer";
+$("staP").textContent=LOCAL&&LOCAL.admin?"Importez votre fichier de sauvegarde (sauvegarde-suivi-formations….json) pour retrouver vos agents, vos formations et vos réglages.":"Ajoutez vos formateurs et vos sites dans les réglages, puis programmez une formation. Si vous avez déjà une sauvegarde, importez-la.";
+$("bSta").onclick=()=>{$("dSav").open=true;$("fRes").click();$("dSav").scrollIntoView()};
+async function restore(d,all,back){const B=[$("bMer"),$("bRep"),$("bBack"),$("fRes"),$("bSav")],m=t=>$("resM").textContent=t;B.forEach(b=>b.disabled=true);const prev=dump(),ops=plan(d,all);
+ try{await wq;await runOps(ops,(i,n)=>m("Import en cours : "+i+" / "+n));before=back?null:prev;m(back?"L'état d'avant est rétabli.":ops.length?"Sauvegarde importée, "+pl(ops.length,"élément")+" mis à jour.":"Rien à importer : tout est déjà dans la page.");$("resP").hidden=true;$("fRes").value="";imp=null;$("bBack").hidden=!before||!ops.length}
+ catch(e){before=before||prev;$("bBack").hidden=false;m("L'import s'est arrêté avant la fin. Relancez-le, ou revenez à l'état d'avant.");fail(e)}
+ B.forEach(b=>b.disabled=false);$("bRep").dataset.ok="";$("bRep").textContent="Tout remplacer"}
+$("fRes").onchange=async()=>{const f=$("fRes").files[0];$("resP").hidden=true;$("resM").textContent="";$("bRep").dataset.ok="";$("bRep").textContent="Tout remplacer";if(!f)return;
+ try{if(!ready)throw new Error("Attendez la fin du chargement de la page.");imp=readBackup(await f.text());$("resT").innerHTML=`Sauvegarde du <b>${esc(quand(imp.date))}</b> : ${esc(nb(imp))}.<br>Dans la page aujourd'hui : ${esc(nb(dump()))}.`;const neuf=!rows.length&&!sess.length&&!ag.size;$("bMer").hidden=neuf;if(neuf){$("bRep").dataset.ok="1";$("bRep").textContent="Importer"}$("bRep").classList.toggle("pri",neuf);$("bRep").classList.toggle("dng",!neuf);$("resP").hidden=false;$("resP").scrollIntoView({block:"center"})}catch(e){imp=null;$("resM").textContent=e.message}};
+$("bMer").onclick=()=>imp&&restore(imp,false);
+$("bRep").onclick=()=>{const b=$("bRep");if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Toucher encore pour tout remplacer";return}imp&&restore(imp,true)};
+$("bBack").onclick=()=>before&&restore(before,true,true);
+$("bSav").onclick=async()=>{const b=$("bSav"),o=b.textContent,d=dump(),txt=JSON.stringify(d,null,1),name="sauvegarde-suivi-formations-"+today()+".json";b.disabled=true;
+ try{if(DL)await DL.save({filename:name,data:txt});else{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+  b.textContent="Sauvegarde prête ✓";savDoc&&savDoc.set({date:d.date,contenu:nb(d)}).catch(()=>{})}catch(e){b.textContent=e&&e.code==="declined"?o:"Sauvegarde impossible"}
+ setTimeout(()=>{b.textContent=o;b.disabled=false},1800)};
+/* ---------- démarrage ---------- */
+render();
+const use=async n=>{try{return window.claude?await claude.use(n):null}catch(e){return null}};
+use("downloads").then(d=>{if(d){DL=d;$("bPdf").hidden=$("csvB").hidden=false;sesList()}});
+(async()=>{const slow=setTimeout(()=>status("Les données ne répondent pas encore. Vérifiez la connexion.",true),10000);
+ let db=null;if(LOCAL){try{db=localDb(LOCAL.key)}catch(e){}$("savT").textContent="Vos données restent sur cet appareil et ne sont envoyées nulle part. Faites une sauvegarde après chaque changement important : elle sert aussi à retrouver la liste sur un autre appareil."}else db=await use("db");
+ if(!db){clearTimeout(slow);status(LOCAL?"Cet appareil refuse d'enregistrer les données (navigation privée ?).":"Liste indisponible : ouvrez cette page avec votre compte Claude.",true);$("state").innerHTML="";return}
+ col=db.collection("formations");cfgDoc=db.doc("config/reglages");orgDoc=db.doc("config/organisme");sesCol=db.collection("sessions");agCol=db.collection("agents");sitDoc=db.doc("config/sites");savDoc=db.doc("config/sauvegarde");distDoc=db.doc("config/distincts");
+ const lost=()=>{clearTimeout(slow);status("Connexion perdue. Fermez puis rouvrez la page.",true);$("bAdd").disabled=$("bSes").disabled=true};
+ distDoc.onSnapshot(s=>{const d=s.exists&&s.data();dist=new Set(d&&Array.isArray(d.paires)?d.paires.map(String):[]);render()},()=>{});
+ sitDoc.onSnapshot(s=>{sites=normSites(s.exists&&s.data());if(!siteD)siteForm();render()},lost);
+ agCol.onSnapshot(s=>{ag=new Map(s.docs.map(d=>{const a=d.data();return[d.id,{nom:String(a.nom||""),prenom:String(a.prenom||""),site:String(a.site||"")}]}));render()},lost);
+ savDoc.onSnapshot(s=>{const d=s.exists&&s.data();$("savI").textContent=d&&d.date?"Dernière sauvegarde : "+quand(d.date)+" ("+d.contenu+").":"Aucune sauvegarde faite pour l'instant."},()=>{});
+ orgDoc.onSnapshot(s=>{org=normOrg(s.exists?s.data():{});if(!orgD)orgForm();sesList()},lost);
+ sesCol.onSnapshot(s=>{sess=s.docs.map(d=>normSess(d.id,d.data())).filter(Boolean);render()},lost);
+ cfgDoc.onSnapshot(s=>{const d=s.exists&&s.data();cfg=normCfg(d);if(!draft||$("bCfg").disabled){draft=null;cfgForm()}render()},lost);
+ col.onSnapshot(s=>{rows=s.docs.map(d=>normRow(d.id,d.data())).filter(Boolean);
+  if(!s.metadata.fromCache){ready=true;clearTimeout(slow);$("bAdd").disabled=$("bSes").disabled=$("bSav").disabled=false;status(LOCAL?"Enregistré automatiquement sur cet appareil":"Enregistré automatiquement sur votre compte")}
+  else if(rows.length)ready=true;
+  if($("bCfg").disabled){draft=null;cfgForm()}render()},lost)})();
+}
+</script>
+</body>
+</html>

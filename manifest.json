@@ -2,7 +2,7 @@
  "id": "./",
  "name": "Fiches secouriste",
  "short_name": "Fiches secours",
- "description": "Fiche bilan, fiche refus de prise en charge et inventaire des trousses de 1er secours.",
+ "description": "Fiche bilan, fiche refus de prise en charge, inventaire des trousses de 1er secours et suivi des formations.",
  "lang": "fr",
  "start_url": "./",
  "scope": "./",
