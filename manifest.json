@@ -2,7 +2,7 @@
  "id": "./",
  "name": "Fiches pratiques",
  "short_name": "Fiches pratiques",
- "description": "Fiche bilan, fiche refus de prise en charge, inventaire des trousses de 1er secours et suivi des formations.",
+ "description": "Fiche bilan, fiche refus de prise en charge, inventaire des trousses de 1er secours, suivi des formations et exercices d'évacuation.",
  "lang": "fr",
  "start_url": "./",
  "scope": "./",

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1a3366"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fiches pratiques"><script src="app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exercices d'évacuation</title>
+<style>
+/* même apparence que la page « Liste inventaire » */
+:root{--bg:#f4f6fa;--card:#fff;--ink:#14202e;--mut:#556273;--navy:#1a3366;--red:#c71414;--tint:#fde8e8;--line:#cdd5e1;--chip:#e6ebf4;--on:#1a3366;--onink:#fff;--okbg:#e9f6ed;--amb:#fff4dc;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151d;--card:#1a212c;--ink:#e8edf4;--mut:#a3afc0;--navy:#6f93e0;--red:#ff6b6b;--tint:#3a1d22;--line:#34404f;--chip:#273142;--on:#6f93e0;--onink:#0c1220;--okbg:#17301f;--amb:#3a2f14;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151d;--card:#1a212c;--ink:#e8edf4;--mut:#a3afc0;--navy:#6f93e0;--red:#ff6b6b;--tint:#3a1d22;--line:#34404f;--chip:#273142;--on:#6f93e0;--onink:#0c1220;--okbg:#17301f;--amb:#3a2f14;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;scroll-padding-top:84px}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 10px 70px;max-width:640px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #e0a21b;outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+h1{font-size:21px;line-height:1.25;color:var(--red);text-align:center;margin:14px 0 2px;letter-spacing:.3px}
+.sub{text-align:center;color:var(--mut);font-size:13px;margin:0 0 10px}.sub .warn{color:var(--red);font-weight:700}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.btn{flex:1 1 38%;min-height:44px;padding:10px 8px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:14.5px;font-weight:600}
+.pri{background:var(--on);color:var(--onink);border-color:var(--on)}.go{background:#c71414;border-color:#c71414;color:#fff}.w{display:block;width:100%;flex:1 1 100%;margin-top:8px}.bar .w{margin-top:0}.dng{color:var(--red);border-color:var(--red)}
+details.bl{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 10px;overflow:hidden}
+details.bl>summary{list-style:none;cursor:pointer;background:var(--navy);color:var(--onink);padding:11px 14px;font-weight:700;font-size:14.5px;letter-spacing:.3px;display:flex;align-items:center;gap:10px;min-height:44px}
+summary::-webkit-details-marker{display:none}details.bl>summary::after{content:"▾"}details.bl[open]>summary::after{content:"▴"}details.bl>summary>span{flex:1}
+details.bl>summary.r{background:#c71414;color:#fff}
+.bd{flex:none;font-style:normal;font-weight:600;font-size:13px;background:rgba(255,255,255,.22);padding:2px 9px;border-radius:10px;font-variant-numeric:tabular-nums}.bd:empty{display:none}.bd.full{background:#fff;color:#1e7b34}
+.b{padding:10px 12px 12px}
+.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px;font-weight:600}.b>.f:first-child,.row .f{margin-top:0}
+.g{font-size:13px;font-weight:700;color:var(--navy);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.4px}.g:first-child{margin-top:0}
+input,textarea,select{width:100%;min-height:44px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:16px}textarea{min-height:76px;resize:vertical;display:block}input[type=file]{padding:9px;border-style:dashed;font-size:15px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;margin-top:10px;align-items:end}
+.ch{display:flex;flex-wrap:wrap;gap:6px}.ch button{min-height:44px;padding:8px 13px;border:1px solid var(--line);background:var(--chip);border-radius:22px;font-size:15px}
+.ch button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on);font-weight:700}
+.ch button[aria-pressed=true][data-c=g]{background:#237a3d;border-color:#237a3d;color:#fff}.ch button[aria-pressed=true][data-c=o]{background:#e0a21b;border-color:#e0a21b;color:#14202e}.ch button[aria-pressed=true][data-c=x]{background:#c71414;border-color:#c71414;color:#fff}.ch button[aria-pressed=true][data-c=n]{background:#55627a;border-color:#55627a;color:#fff}
+.cnt{margin:8px 2px;font-size:14px;color:var(--mut)}.cnt:first-child{margin-top:0}
+.box{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px;margin:0 0 12px}.box h2{margin:0 0 6px;font-size:16px}.box p{margin:0 0 10px;font-size:15px}
+</style>
+<style>
+.pgl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--mut);margin:14px 2px 6px}.pgl b{color:var(--ink);white-space:nowrap}
+.pgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(14px,1fr));gap:3px}
+.sg{height:18px;border-radius:4px;border:1px solid var(--line);background:var(--chip)}.sg.cur{outline:2px solid var(--ink);outline-offset:1px}
+[data-st=ok]{--c:#2e9e4f}[data-st=soon]{--c:#e0a21b}[data-st=late]{--c:#c71414}[data-st=none]{--c:var(--line)}
+.sg[data-st=ok],.sg[data-st=soon],.sg[data-st=late]{background:var(--c);border-color:var(--c)}
+.pgk{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 2px 0;font-size:13.5px;color:var(--mut)}.pgk span{display:inline-flex;align-items:center;gap:5px}.pgk b{color:var(--ink)}.pgk i{width:11px;height:11px;border-radius:3px;border:1px solid var(--line);background:var(--c)}
+.pq{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:5px solid var(--c,var(--line));border-radius:10px;padding:9px 11px;margin:8px 0 0;background:var(--bg);min-height:44px}.b>.pq:first-child{margin-top:0}
+.pq b{display:block;font-size:16px;line-height:1.3;overflow-wrap:anywhere}.pq small{display:block;color:var(--mut);font-size:14px}.pq small b{display:inline;font-size:14px;color:var(--ink)}.pq .al{color:var(--red);font-weight:600}.pq:hover{border-color:var(--navy)}
+#live{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:#14202e;color:#fff;border-radius:0 0 12px 12px;padding:9px 12px;margin:0 0 10px;box-shadow:0 3px 10px #0003}
+#live b{font-size:26px;line-height:1;font-variant-numeric:tabular-nums}#live span{font-size:14px;line-height:1.25}#live .btn{flex:none;min-width:76px;background:#fff;color:#14202e;border-color:#fff}#live[data-s=x] b{color:#ff8a8a}#live[data-s=o] b{color:#ffd27a}
+#ban{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:var(--amb);border:1px solid #e0a21b;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:15px;font-weight:600}#ban span{flex:1 1 200px}#ban .btn{flex:1 1 120px}
+.res{border:1px solid var(--line);border-left:5px solid var(--c,var(--line));border-radius:10px;padding:10px 12px;background:var(--bg)}.res b{display:block;font-size:20px;line-height:1.25}.res small{display:block;font-size:14px;color:var(--mut)}.res+.pq{margin-top:10px}
+.tag{display:inline-block;font-weight:700;font-size:14px;border-radius:20px;padding:4px 11px;color:#fff;background:#237a3d;margin:6px 6px 0 0}.tag.x{background:#c71414}.tag.o{background:#e0a21b;color:#14202e}
+</style>
+<style>
+.clk{text-align:center;padding:4px 0 10px}.clk b{display:block;font-size:clamp(56px,19vw,84px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.clk p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.jg{height:14px;border-radius:9px;background:var(--chip);overflow:hidden;margin:12px 0 4px}.jg i{display:block;height:100%;width:0;background:#2e9e4f}.jg i[data-s=o]{background:#e0a21b}.jg i[data-s=x]{background:#c71414}
+.st{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:56px;padding:6px 12px;margin:0 -12px;border-top:1px dashed var(--line);font-size:15.5px}.st.nx{background:var(--amb)}.st.nx>span{font-weight:700}
+.st>i{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px}.st.ok>i{background:#237a3d;border-color:#237a3d;color:#fff}
+.st em{font-style:normal;text-align:right;color:var(--mut);font-size:14px;line-height:1.25;font-variant-numeric:tabular-nums}.st em b{display:block;color:var(--ink);font-size:17px}.st .btn{min-width:72px}.st input[type=time]{width:136px}
+.rm{margin:8px 0 0;padding:0;list-style:none;font-size:15px}.rm li{display:flex;gap:10px;align-items:center;border-top:1px dashed var(--line)}.rm b{font-variant-numeric:tabular-nums}.rm span{flex:1}
+.ic{min-width:44px;min-height:44px;border:0;background:none;font-size:20px;color:var(--mut);border-radius:9px}
+.q{padding:10px 0;border-top:1px dashed var(--line)}.q:first-child{border-top:0;padding-top:0}.q>p{margin:0 0 6px;font-size:15.5px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}.cb{min-height:44px;border:0;background:none;color:var(--navy);text-decoration:underline;text-underline-offset:3px;font-size:14px;padding:4px;margin:-8px 0;flex:none}.q input{margin-top:8px}
+.mx{border:1px solid var(--line);border-radius:10px;padding:8px 10px 10px;margin:8px 0 0;background:var(--bg)}.mx input,.mx textarea{background:var(--card)}.mx .tp{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px}
+.ec{display:flex;align-items:center;gap:10px;justify-content:space-between;border-top:1px dashed var(--line);padding:5px 0;font-size:15px}.ec .btn{flex:none;padding-inline:12px}
+.aj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+canvas{display:block;width:100%;height:140px;border:1px dashed var(--mut);border-radius:10px;background:#fff;touch-action:none}
+.hi{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:4px 10px;align-items:center;width:100%;min-height:48px;border:0;background:none;text-align:left;padding:6px 0;font-size:15px;font-variant-numeric:tabular-nums}.hl{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;border-top:1px dashed var(--line)}.hl:first-child{border-top:0}.hl .ic:hover{color:var(--red)}.hi:hover{background:var(--chip)}.hi .gg{height:16px;border-radius:5px;background:var(--chip);position:relative}.hi .gg i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:#2e9e4f}.hi .gg i[data-s=x]{background:#c71414}.hi .gg u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.tr{display:flex;gap:12px;align-items:center;min-height:46px;border-top:1px dashed var(--line);padding:6px 0;font-size:15px;cursor:pointer}.tr:first-child{border-top:0}.tr input{width:24px;height:24px;min-height:0;flex:none;accent-color:#237a3d}.tr span{flex:1}.tr small{display:block;color:var(--mut);font-size:14px}.tr.f1 span{color:var(--mut);text-decoration:line-through}.tr .tag{margin:0;flex:none}
+.th summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:15px;color:var(--navy);text-decoration:underline;text-underline-offset:3px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:#14202e;color:#fff;border-radius:12px;padding:11px 16px;font-size:15px;z-index:120;width:max-content;max-width:calc(100% - 24px)}
+dialog{border:0;border-radius:14px;padding:18px;max-width:380px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}dialog::backdrop{background:#000a}dialog p{margin:0 0 14px}dialog .bar{margin:0}
+/* aperçu avant impression, identique à la page « Liste inventaire » */
+#printSheet{display:none}
+#printSheet.open{display:block;position:fixed;inset:0;z-index:99;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;padding:env(safe-area-inset-top,0px) 0 24px}
+#printSheet .pbar{position:sticky;top:0;left:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}#printSheet .pbar .btn{flex:1 1 28%}
+#printSheet .ps{display:block;width:calc(100% - 16px);max-width:794px;height:auto;margin:10px auto;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+@media print{:root{padding:0!important}body.printing>*:not(#printSheet){display:none!important}body.printing{background:#fff;max-width:none;margin:0;padding:0}#printSheet.open{position:static;overflow:visible;background:#fff;padding:0}#printSheet .pbar{display:none}#printSheet .ps{width:210mm;max-width:none;height:296.6mm;margin:0;box-shadow:none;break-after:page;page-break-after:always}#printSheet .ps:last-child{break-after:auto;page-break-after:auto}}
+</style>
+</head>
+<body>
+<h1>EXERCICES D'ÉVACUATION</h1>
+<p class="sub"><span>Une fiche par site, un rapport par exercice</span><br><span id="stSt">Enregistré automatiquement sur cet appareil</span></p>
+<div class="bar"><button class="btn" data-a="nouv" id="bNew">Nouvelle fiche</button><button class="btn pri" data-a="pdf" id="bPdf" hidden>Exporter en PDF</button><button class="btn w" data-a="impr" id="bPrint">Imprimer</button></div>
+<div id="live" hidden></div><div id="ban" hidden></div>
+<div class="box" id="start" hidden></div>
+<details class="bl" open id="dSite"><summary><span>SITE</span></summary><div class="b">
+<label class="f" for="sel">Nom du site</label><select id="sel"></select>
+<p class="cnt">Chaque site garde sa propre fiche : en changer n'efface rien.</p>
+<button class="btn w" data-a="plus">+ Ajouter un site</button><button class="btn w" data-a="sup" id="bSup">Retirer de la liste</button>
+<div class="pgl"><span>Exercices à jour</span><b id="pgT"></b></div><div class="pgs" id="pgs"></div><div class="pgk" id="pgk"></div>
+</div></details>
+<div id="app"></div>
+<details class="bl" id="dSav"><summary><span>SAUVEGARDE DES FICHES</span></summary><div class="b">
+<p class="cnt">Vos fiches restent sur cet appareil et ne sont envoyées nulle part. Exportez-les après chaque exercice : le fichier sert aussi à les retrouver sur un autre appareil.</p>
+<button class="btn pri w" data-a="exp" id="bExp">Exporter les fiches</button><p class="cnt" id="savI"></p>
+<label class="f" for="fRes">Importer une sauvegarde</label><input type="file" id="fRes" accept=".json,application/json">
+<div id="resP" hidden><p class="cnt" id="resT" style="color:var(--ink)"></p><div class="bar" style="margin:0"><button class="btn pri" data-a="fus" id="bFus">Ajouter ce qui manque</button><button class="btn dng" data-a="rep" id="bRep">Tout remplacer</button></div></div>
+<p class="cnt" id="resM" role="status"></p><button class="btn w" data-a="ret0" id="bRet" hidden>Revenir à l'état d'avant l'import</button>
+</div></details>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"><p id="dm"></p><div class="bar"><button class="btn" data-a="non">Annuler</button><button class="btn go" data-a="oui">Continuer</button></div></dialog>
+<script>window.FS_FORM={key:"fs_evacuation",admin:false}</script>
+<script>
+{
+const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* FS_FORM={key,admin} est posé par la page sur GitHub ; sans lui, c'est l'aperçu dans Claude */
+const LOCAL=window.FS_FORM||null;let VP=false,CLE=LOCAL?LOCAL.key:"evac_apercu_v3";
+const LOGO0="";let LOGO=LOGO0;
+/* ---------- dates et temps ---------- */
+const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),auj=()=>iso(new Date()),fr=s=>s?s.split("-").reverse().join("/"):"",dt=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const addM=(s,n)=>{const[y,m,d]=s.split("-").map(Number),t=new Date(y,m-1+n,1);t.setDate(Math.min(d,new Date(t.getFullYear(),t.getMonth()+1,0).getDate()));return iso(t)};
+const hms=t=>{const d=new Date(t);return p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds())},ec=ms=>{const s=Math.floor(Math.abs(ms)/1000);return(ms<0?"-":"")+p2(Math.floor(s/60))+":"+p2(s%60)},mots=s=>{s=Math.round(s);return Math.floor(s/60)+" min "+p2(s%60)+" s"};
+const quand=i=>{const d=new Date(i);return fr(iso(d))+" à "+d.getHours()+" h "+p2(d.getMinutes())},pl=(n,a,b)=>n+" "+(n>1?b||a+"s":a),lig=x=>String(x||"").split("\n").map(l=>l.trim()).filter(Boolean),clone=o=>JSON.parse(JSON.stringify(o)),uid=()=>"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+/* ---------- contenu du rapport ---------- */
+const NC="Non concerné",FEU=["Feu contenu mais non maîtrisé","Fausse alarme"],VID={adr:"",ville:"",resp:"",log:"",cha:"",nuit:"",al:"",mod:"",cen:"",tem:"",aud:""},TYP=["Autonomes","Dépendantes","PMR"],DEL=[3,5,8,11];
+const THEO={ssi:["Contrôle du SSI / report SSI","Levée de doute et première intervention","Échec d'extinction","Transmission d'information à l'accueil","Ouverture de la grille","Alerte des sapeurs-pompiers","Transfert horizontal vers la zone d'attente sécurisée par guide-file et serre-file","Recensement des personnes présentes dans l'E.A.S.","Mise en sécurité des personnes présentes dans les autres zones, dans leurs E.A.S. respectifs, en vue d'une évacuation générale","Recensement des personnes présentes dans tous les E.A.S. et compte rendu à l'accueil","Accueil et briefing des sapeurs-pompiers"],
+t4:["Levée de doute et première intervention","Procédure d'évacuation","Ouverture de la grille","Échec d'extinction","Alerte des secours","Recensement des personnes présentes au point de rassemblement","Accueil et briefing des sapeurs-pompiers"]};
+const ST=[["decl","Déclenchement DAI / DM"],["ssi","Levée information SSI"],["doute","Levée de doute"],["ext","Début tentative d'extinction"],["echec","Échec extinction"],["lance","Lancement du protocole d'évacuation"],["grille","Ouverture de la grille"],["appel","Appel au 18"],["fin","Fin du protocole d'évacuation"],["libre",""],["end","Fin d'exercice"]];
+const F2=[["Non fait","x"],["Fait","g"]],F3=[["Non fait","x"],["Partiellement","o"],["Fait","g"]],NO=[["Non","x"],["Oui","g"],[NC,"n"]],OB=[["Non","g"],["Oui","x"]];
+const EV=[["doute","Levée de doute",F2],["trans","Transmission des informations",F3],["grille","Ouverture de la grille",F2],["pieces","Pièces contrôlées",F3],["portes","Portes et fenêtres fermées",F3],["coupe","Coupure de l'arrivée de gaz / d'électricité",F3],["recens","Recensement",F3],["oubli","Personne oubliée",OB],["appel","Appel au 18",F2]];
+const MA=[["l18","Ligne prioritaire 18"],["ssi","S.S.I. fonctionnel"],["dm","Déclencheur manuel fonctionnel"],["di","Détecteur incendie fonctionnel"],["aud","Alarme audible dans toute la structure"],["cf","Fermeture des portes coupe-feu"],["des","Désenfumage fonctionnel"],["iss","Déverrouillage des issues de secours"],["ext","Moyens d'extinction adaptés"],["ras","Point de rassemblement visible"],["plan","Plan d'évacuation à jour"],["cle","Clés disponibles pour les secours"]];
+const SU=[["dir","Directeur ou responsable"],["emp","Employés"],["vis","Visiteurs / résidents / enfants"]];
+const theo=r=>r.theo?lig(r.theo):THEO[r.scen],secs=r=>r.t.fin&&r.t.decl?(r.t.fin-r.t.decl)/1000:null;
+/* ---------- données ---------- */
+/* un nouvel exercice reprend du précédent ce qui tient au site : renseignements, alarme, scénario, étapes, matériel non concerné */
+const neuf=p=>{const o={site:"",...VID,scen:"ssi",evac:"Horizontale",delai:5,theo:"",form:[]};for(const k in o)if(p?.[k]!==undefined)o[k]=p[k];o.form=[...o.form];return{...o,date:auj(),pomp:"Non",nb:"",occ:"",typ:[],dep:"",feu:FEU[0],reco:"",et:"",aile:"",ad:"",t:{},libre:"",rem:[],ev:{},evc:{},mat:Object.fromEntries(Object.entries(p?.mat||{}).filter(x=>x[1]===NC)),matc:{},ret:[],fort:"",act:[],sui:{},tel:"",drap:auj(),sig:"",sigt:""}};
+/* relecture d'une fiche (appareil ou fichier) : seuls les éléments bien formés sont gardés */
+const ISO=/^\d{4}-\d\d-\d\d$/,tx=(v,n=4000)=>v==null||typeof v==="object"?"":String(v).slice(0,n),arr=(v,n)=>Array.isArray(v)?v.slice(0,n).filter(x=>x&&typeof x==="object"):[],jr=v=>ISO.test(v||"")?v:"";
+const net=r=>{r=r&&typeof r==="object"?r:{};const o=neuf(),C=(v,l,d="")=>l.includes(v)?v:d,S1=(src,L,f)=>Object.fromEntries(L.map(x=>[x[0],f(src?.[x[0]],x)]).filter(x=>x[1]));
+ for(const k of["site",...Object.keys(VID),"nb","occ","dep","reco","et","aile","ad","libre","fort","theo","tel","sigt"])o[k]=tx(r[k]);
+ return{...o,al:C(o.al,["Type 4","SSI / CMSI"]),cen:C(o.cen,["Non","Oui"]),tem:C(o.tem,["Non","Oui"]),aud:C(o.aud,["Non","Oui"]),scen:C(r.scen,["ssi","t4"],"ssi"),evac:C(r.evac,["Horizontale","Totale"],"Horizontale"),delai:C(+r.delai,DEL,5),pomp:C(r.pomp,["Non","Oui"],"Non"),feu:C(r.feu,FEU,FEU[0]),
+ date:jr(r.date)||auj(),drap:jr(r.drap),typ:TYP.filter(t=>Array.isArray(r.typ)&&r.typ.includes(t)),form:[].concat(r.form||[]).slice(0,12).map(x=>tx(x,80)).filter(Boolean),
+ t:Object.fromEntries(ST.map(s=>[s[0],Number(r.t?.[s[0]])]).filter(x=>x[1]>1e11&&x[1]<1e13)),rem:arr(r.rem,200).map(x=>({t:Number(x.t)||0,x:tx(x.x)})).filter(x=>x.t&&x.x),
+ ev:S1(r.ev,EV,(v,x)=>C(v,x[2].map(a=>a[0]))),evc:S1(r.evc,EV,v=>tx(v)),mat:S1(r.mat,MA,v=>C(v,["Non","Oui",NC])),matc:S1(r.matc,MA,v=>tx(v)),
+ ret:arr(r.ret,300).map(x=>({p:tx(x.p),n:tx(x.n),s:tx(x.s),r:tx(x.r)})),act:arr(r.act,300).map(x=>({x:tx(x.x),q:tx(x.q),d:jr(x.d),ok:x.ok===true,src:tx(x.src,20)})),sui:S1(r.sui,SU,v=>C(v,["Oui","Non"])),sig:/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(r.sig||"")?r.sig:""}};
+const netS=x=>{const h=arr(x?.h,2000).map(net).sort((a,b)=>a.date<b.date?-1:1),o={id:/^[\w-]{1,40}$/.test(x?.id||"")?x.id:uid(),ry:x?.ry===12?12:6,h,c:x?.c?net(x.c):neuf(h.at(-1))};if(Number.isInteger(x?.ed)&&x.c0&&h[x.ed]){o.ed=x.ed;o.c0=net(x.c0)}return o};
+const netD=d=>{const ids=new Set(),s=arr(d?.s,500).map(netS);for(const x of s){if(ids.has(x.id))x.id=uid();ids.add(x.id)}return{f:[].concat(d?.f||[]).slice(0,60).map(x=>tx(x,80)).filter(Boolean),s,cur:tx(d?.cur,40),sav:tx(d?.sav,40)}};
+let D={f:[],s:[],cur:"",sav:""},X=null,S=null,edit=false,O={},tmr,errSt=false,derSt=0,rt=0;
+const stat=()=>{const e=$("stSt");e.className=errSt?"warn":"";e.textContent=errSt?"Enregistrement impossible sur cet appareil : exportez vos fiches (bloc « Sauvegarde des fiches »).":"Enregistré automatiquement sur cet appareil"+(derSt?" à "+hms(derSt).slice(0,5):"")};
+const ecrit=()=>{clearTimeout(tmr);tmr=0;try{localStorage.setItem(CLE,JSON.stringify(D));errSt=false;derSt=Date.now()}catch{errSt=true}stat()},save=()=>{if(X)X.c=S;clearTimeout(tmr);tmr=setTimeout(ecrit,250)},tout=()=>{if(tmr)ecrit()};
+addEventListener("pagehide",tout);document.addEventListener("visibilitychange",()=>document.hidden?tout():veille());
+const lire=()=>{let raw=null;try{raw=localStorage.getItem(CLE);return raw?netD(JSON.parse(raw)):null}catch{try{raw&&localStorage.setItem(CLE+"_corrompu",raw)}catch{}return null}};
+const get=k=>k.split(".").reduce((o,x)=>o?.[x],S),put=(k,v)=>{const a=k.split("."),l=a.pop();a.reduce((o,x)=>o[x],S)[l]=v;save()};
+/* ---------- état des sites ---------- */
+const ed=x=>x.ed!=null,inf=x=>ed(x)?x.c0:x.c,nom=x=>inf(x).site.trim()||"Site sans nom",enc=x=>!ed(x)&&x.c.t.decl&&!x.c.t.end,der=x=>x.h.map((r,i)=>({r,i,s:secs(r)})).sort((a,b)=>a.r.date<b.r.date?1:-1),ouv=x=>x.h.flatMap(r=>r.act).filter(a=>!a.ok).length;
+const deb=r=>!!(r.t.decl||r.dep||r.fort||r.act.length||r.ret.length||Object.keys(r.ev).length||Object.values(r.mat).some(v=>v!==NC));
+const proch=x=>{const l=der(x)[0];if(!l)return null;const d=addM(l.r.date,x.ry);return{d,j:Math.round((dt(d)-dt(auj()))/864e5)}},etat=x=>{const p=proch(x);return!p?"none":p.j<0?"late":p.j<=60?"soon":"ok"},dans=p=>p.j<0?"en retard de "+pl(-p.j,"jour"):p.j===0?"aujourd'hui":"dans "+pl(p.j,"jour");
+const tri=()=>[...D.s].sort((a,b)=>nom(a).localeCompare(nom(b),"fr"));
+/* ---------- petits éléments ---------- */
+let tT,cb=null;const toast=m=>{$("toast").textContent=m;$("toast").hidden=false;clearTimeout(tT);tT=setTimeout(()=>$("toast").hidden=true,3800)},ask=(m,l,f)=>{$("dm").textContent=m;$("dlg").querySelector("[data-a=oui]").textContent=l;cb=f;$("dlg").showModal()};
+const ch=(k,o,m)=>`<div class="ch" data-k="${k}"${m?' data-m="1"':""}>${o.map(x=>{const[v,c,l]=Array.isArray(x)?x:[x],g=get(k);return`<button type="button" data-o="${esc(v)}" ${c?`data-c="${c}"`:""} aria-pressed="${m?g.includes(v):String(g??"")===String(v)}">${esc(l||v)}</button>`}).join("")}</div>`;
+const inp=(k,l,a="")=>`<label><span class="f">${l}</span><input data-k="${k}" value="${esc(get(k))}" ${a}></label>`,fl=t=>`<span class="f">${t}</span>`,g=t=>`<div class="g">${t}</div>`,NUM='inputmode="numeric" autocomplete="off"';
+/* ---------- blocs de la fiche ---------- */
+const ecarts=()=>{const o=[];for(const[k,l,op]of EV){const v=S.ev[k];if(v&&op.find(x=>x[0]===v)[1]!=="g")o.push(["ev."+k,l+" : "+v.toLowerCase()])}for(const[k,l]of MA)if(S.mat[k]==="Non")o.push(["mat."+k,l+" : non"]);return o.filter(x=>!S.act.some(a=>a.src===x[0]))};
+const quest=(p,[k,l,o])=>{const c=get(p+"c."+k);return`<div class="q"><p>${l}<button type="button" class="cb" data-a="com" ${c?"hidden":""}>Commenter</button></p>${ch(p+"."+k,o)}<input data-k="${p}c.${k}" aria-label="Commentaire : ${esc(l)}" placeholder="Commentaire" value="${esc(c)}" ${c?"":"hidden"}></div>`};
+const B={
+res(){const s=secs(S),ok=s!==null&&s<=S.delai*60,p=proch(X);let h="";
+ if(s!==null)h=s<0?`<div class="res" data-st="late"><b>Heures à vérifier</b><small>La fin de l'évacuation est notée avant le déclenchement.</small></div>`:`<div class="res" data-st="${ok?"ok":"late"}"><b>Évacué en ${mots(s)}</b><small>Exercice du ${fr(S.date)}, délai alloué ${S.delai} min</small><span class="tag ${ok?"":"x"}">${ok?"Délai tenu":"Délai dépassé"}</span>${S.ev.oubli==="Oui"?'<span class="tag x">Personne oubliée</span>':""}</div>`;
+ else if(enc(X))h=`<div class="res" data-st="soon"><b>Exercice en cours</b><small>Déclenché à ${hms(S.t.decl)}</small></div>`;
+ else h=`<div class="res" data-st="${etat(X)}"><small>Prochain exercice</small><b>${p?"Avant le "+fr(p.d):"À programmer"}</b>${p?`<small>${dans(p)}</small>`:""}</div>`;
+ const reste=[["ev","Évacuation",EV.filter(x=>!S.ev[x[0]]).length],["mat","Matériel incendie",MA.filter(x=>!S.mat[x[0]]).length]].filter(x=>x[2]),e=ecarts().length;
+ if(S.t.fin){h+=reste.map(([b,l,n])=>`<button class="pq" data-st="soon" data-va="${b}"><b>${l}</b><small>${pl(n,"ligne")} à remplir</small></button>`).join("");if(e&&!S.act.length)h+=`<button class="pq" data-st="late" data-va="com"><b>Points à améliorer</b><small>${pl(e,"écart relevé","écarts relevés")}, pas encore à suivre</small></button>`;if(!S.sig&&!S.sigt)h+=`<button class="pq" data-st="soon" data-va="sig"><b>Signature</b><small>Rapport non signé</small></button>`}
+ return h},
+info(){return g("Exercice")+`<div class="row" style="margin-top:0">${inp("date","Date",'type="date"')}${inp("nb","Personnes présentes",NUM)}</div>`+inp("occ","Occupation actuelle du bâtiment",'placeholder="Par exemple 90 %"')+fl("Type de personnes")+ch("typ",TYP,1)+fl("Présence des pompiers")+ch("pomp",["Non","Oui"])+g("Formateurs")+(new Set([...D.f,...S.form]).size?ch("form",[...new Set([...D.f,...S.form])],1):"")+`<div class="aj"><input id="fnom" aria-label="Nom du formateur à ajouter" placeholder="Ajouter un formateur" autocomplete="off"><button class="btn" data-a="form">Ajouter</button></div>`+inp("tel","Téléphone",'type="tel" autocomplete="off"')},
+site(){return g("Site")+inp("site","Nom du site")+inp("adr","Adresse")+`<div class="row">${inp("ville","Ville")}${inp("resp","Responsable du site")}${inp("log","Logements",NUM)}${inp("cha","Chambres",NUM)}</div>`+inp("nuit","Employés de nuit",NUM)+g("Système d'alarme incendie")+ch("al",["Type 4","SSI / CMSI"])+inp("mod","Modèle")+fl("Relié à un centre d'alarme")+ch("cen",["Non","Oui"])+fl("Délai de temporisation")+ch("tem",["Non","Oui"])+fl("Signal audible")+ch("aud",["Non","Oui"])},
+scen(){const t=S.scen==="t4";return ch("scen",[["ssi","","Détection feu"],["t4","","Alarme type 4"]])+inp("dep",t?"Déclencheur manuel (DM) actionné":"Départ de feu dans")+`<div class="row">${inp("et","Étage")}${inp("aile","Aile")}</div>`+inp("ad","Adresse SSI ou numéro du DM")+fl("Situation")+ch("feu",FEU)+fl("Type d'évacuation")+ch("evac",["Horizontale","Totale"])+fl("Délai alloué")+ch("delai",DEL.map(d=>[d,"",d+" min"]))
+ +`<details class="th"><summary>Réaction théorique du personnel (${theo(S).length} étapes)</summary><p class="cnt">Une étape par ligne. Vos changements restent sur ce site.</p><textarea id="theo" aria-label="Réaction théorique, une étape par ligne" style="min-height:260px">${esc(theo(S).join("\n"))}</textarea><button class="btn w" data-a="theo0">Remettre les étapes d'origine</button></details>`+fl("Recommandations pour l'exercice (facultatif)")+`<textarea data-k="reco" aria-label="Recommandations pour l'exercice" placeholder="Une par ligne">${esc(S.reco)}</textarea>`},
+chr(){const on=!!S.t.decl,M=edit||ed(X),nx=suiv(S);return`<div class="clk"><b id="ck">00:00</b><div class="jg"><i id="jg"></i></div><p id="ct"></p></div>`+(on||M?"":`<button class="btn go w" data-a="go" style="margin:0 0 12px">Démarrer l'exercice</button>`)
+ +(on||M?ST:[]).map(([k,l])=>{const t=S.t[k],n=k==="libre"?`<input data-k="libre" aria-label="Nom de l'étape libre" placeholder="Étape libre, à nommer" value="${esc(S.libre)}">`:l;return`<div class="st ${t?"ok":on&&!M&&nx===k?"nx":""}"><i aria-hidden="true">${t?"✓":""}</i><span>${n}</span>${M?`<input type="time" step="1" data-h="${k}" aria-label="Heure : ${esc(l||"étape libre")}" value="${t?hms(t):""}">`:t?`<em><b>${ec(t-S.t.decl)}</b>${hms(t)}</em>`:on?`<button class="btn ${nx===k?"pri":""}" data-s="${k}">Fait</button>`:"<em>–</em>"}</div>`}).join("")
+ +(ed(X)?"":`<div class="bar" style="margin:${on||M?12:0}px 0 0">${on?'<button class="btn" data-a="undo">Annuler la dernière étape</button>':""}<button class="btn" data-a="edit">${edit?"Terminer la correction":on?"Corriger les heures":"Saisir les heures à la main"}</button></div>`)
+ +(!on&&!M?"":g("Remarques sur le moment")+`<textarea id="rem" aria-label="Remarque" placeholder="Ce que vous voyez pendant l'exercice"></textarea><button class="btn w" data-a="rem">Ajouter la remarque</button>`+(S.rem.length?`<ul class="rm">${S.rem.map((r,i)=>`<li><b>${hms(r.t)}</b><span>${esc(r.x)}</span><button class="ic" data-x="rem" data-i="${i}" aria-label="Supprimer la remarque">×</button></li>`).join("")}</ul>`:""))},
+ev:()=>EV.map(x=>quest("ev",x)).join(""),
+mat:()=>`<button class="btn w" data-a="tous" style="margin:0 0 12px">Mettre « Oui » aux lignes restantes</button>`+MA.map(x=>quest("mat",[...x,NO])).join(""),
+ret:()=>(S.ret.map((r,i)=>`<div class="mx"><div class="tp">Personne ${i+1}<button class="ic" data-x="ret" data-i="${i}" aria-label="Supprimer">×</button></div>${inp(`ret.${i}.n`,"Nom",'autocomplete="off"')}<div class="row">${inp(`ret.${i}.p`,"Pièce")}${inp(`ret.${i}.s`,"Service")}</div>${inp(`ret.${i}.r`,"Raison du retard")}</div>`).join("")||'<p class="cnt">Aucune pour cet exercice.</p>')+`<button class="btn w" data-a="ret">Ajouter une personne</button>`,
+com(){const e=ecarts();return g("Points forts")+`<textarea data-k="fort" aria-label="Points forts" placeholder="Un point par ligne" style="min-height:${Math.min(320,66+26*lig(S.fort).length)}px">${esc(S.fort)}</textarea>`+g("À améliorer")+(e.length?`<p class="cnt">Relevé dans la fiche :</p>${e.map(([k,l])=>`<div class="ec"><span>${esc(l)}</span><button class="btn" data-e="${k}" data-l="${esc(l)}">À suivre</button></div>`).join("")}`:"")
+ +S.act.map((a,i)=>`<div class="mx"><div class="tp">Point ${i+1}<button class="ic" data-x="act" data-i="${i}" aria-label="Supprimer">×</button></div><textarea data-k="act.${i}.x" aria-label="Point à améliorer" placeholder="Ce qu'il faut corriger" style="min-height:60px">${esc(a.x)}</textarea><div class="row">${inp(`act.${i}.q`,"Qui s'en occupe")}${inp(`act.${i}.d`,"Pour le",'type="date"')}</div></div>`).join("")+`<button class="btn w" data-a="act">Ajouter un point</button>`},
+sig:()=>g("Rencontre après l'exercice, en présence de")+SU.map(([k,l])=>`<div class="q"><p>${l}</p>${ch("sui."+k,["Oui","Non"])}</div>`).join("")+g("Signature")+inp("drap","Date du rapport",'type="date"')+`<div style="height:10px"></div><canvas id="sig" aria-label="Zone de signature"></canvas><button class="btn w" data-a="sigx">Effacer la signature</button>`,
+hist(){const L=der(X),mx=Math.max(60,...L.map(x=>Math.max(x.s||0,x.r.delai*60)))*1.05;return(L.map(x=>`<div class="hl"><button class="hi" data-r="${x.i}" aria-label="Ouvrir le rapport du ${fr(x.r.date)}"><span>${fr(x.r.date)}</span><span class="gg">${x.s>0?`<i style="width:${x.s/mx*100}%" data-s="${x.s>x.r.delai*60?"x":"g"}"></i>`:""}<u style="left:${x.r.delai*60/mx*100}%"></u></span><b>${x.s>0?mots(x.s):"Sans temps"}</b></button><button class="ic" data-sx="${x.i}" aria-label="Supprimer l'exercice du ${fr(x.r.date)}" title="Supprimer">×</button></div>`).join("")||'<p class="cnt">Aucun exercice enregistré pour ce site.</p>')+(L.length?'<p class="cnt">Appuyez sur une ligne pour ouvrir son rapport, l\'exporter ou le modifier, sur la croix pour le supprimer. Le trait marque le délai alloué.</p>':"")+fl("Un exercice tous les")+`<div class="ch">${[6,12].map(m=>`<button data-ry="${m}" aria-pressed="${X.ry===m}">${m} mois</button>`).join("")}</div>`},
+pts:()=>X.h.flatMap((r,i)=>r.act.map((a,k)=>({a,r,i,k}))).sort((x,y)=>x.a.ok-y.a.ok||((x.a.d||"9")<(y.a.d||"9")?-1:1)).map(({a,r,i,k})=>`<label class="tr ${a.ok?"f1":""}"><input type="checkbox" data-t="${i}.${k}" ${a.ok?"checked":""}><span>${esc(a.x||"Point sans texte")}<small>${esc(["exercice du "+fr(r.date),a.q,a.d&&"pour le "+fr(a.d)].filter(Boolean).join(", "))}</small></span>${!a.ok&&a.d&&a.d<auj()?'<b class="tag x">En retard</b>':""}</label>`).join("")||'<p class="cnt">Rien à suivre.</p>'};
+const suiv=r=>ST.find(s=>!r.t[s[0]]&&s[0]!=="libre")?.[0];
+const BL=[["res","RÉSUMÉ",1],["info","INFORMATION"],["site","RENSEIGNEMENTS DU SITE"],["scen","SCÉNARIO"],["chr","CHRONOMÉTRAGE"],["ev","ÉVACUATION"],["mat","MATÉRIEL INCENDIE"],["ret","PERSONNES NON ÉVACUÉES DANS LE DÉLAI"],["com","COMMENTAIRES"],["sig","SUIVI ET SIGNATURE"],["hist","EXERCICES RÉALISÉS"],["pts","POINTS À SUIVRE",1]];
+const badge=()=>{if(!X)return;const n=(k,a,b)=>{const e=$("n_"+k);if(e){e.textContent=b==null?(a||""):a+" / "+b;e.classList.toggle("full",b!=null&&a===b)}};
+ n("chr",ST.filter(s=>S.t[s[0]]&&s[0]!=="libre").length,ST.length-1);n("ev",EV.filter(x=>S.ev[x[0]]).length,EV.length);n("mat",MA.filter(x=>S.mat[x[0]]).length,MA.length);n("ret",S.ret.length);n("com",S.act.length);n("hist",X.h.length);n("pts",ouv(X))};
+const maj=k=>{const e=$("b_"+k);if(e)e.innerHTML=B[k]();if(k==="sig")requestAnimationFrame(sign);if(k==="chr")tic();badge()};
+const ouvDef=()=>{const c=S.t.decl,v=!X.h.length&&!S.adr;O=ed(X)?{ev:1,mat:1,com:1,res:1}:{res:1,info:!c&&!v,site:v,scen:!c&&!v,chr:!v&&!S.t.end,ev:!!S.t.end,mat:!!S.t.end,com:!!S.t.end,sig:!!S.t.end,hist:1,pts:0}};
+/* ---------- affichage ---------- */
+function tete(){const L=tri(),c={ok:0,soon:0,late:0,none:0};$("sel").innerHTML=`<option value="">Choisir le site…</option>`+L.map(x=>`<option value="${x.id}" ${x===X?"selected":""}>${enc(x)?"● ":""}${esc(nom(x))}</option>`).join("");
+ $("pgs").innerHTML=L.map(x=>{const e=etat(x);c[e]++;return`<span class="sg ${x===X?"cur":""}" data-st="${e}" title="${esc(nom(x))}"></span>`}).join("");$("pgs").hidden=!L.length;$("pgT").textContent=(c.ok+c.soon)+" / "+L.length;
+ $("pgk").innerHTML=[["ok","À jour"],["soon","Dans moins de 2 mois"],["late","En retard"],["none","À programmer"]].map(([k,l])=>`<span><i data-st="${k}"></i>${l} <b>${c[k]}</b></span>`).join("");$("bSup").disabled=!X||ed(X);$("bNew").disabled=!!X&&ed(X);$("savI").textContent=D.sav?"Dernier export : "+quand(D.sav)+".":"Aucun export fait depuis cet appareil.";
+ const st=$("start");st.hidden=!!D.s.length;if(!D.s.length)st.innerHTML=LOCAL?.admin?`<h2>Première ouverture sur cet appareil</h2><p>Importez votre fichier de sauvegarde (sauvegarde-evacuation….json) pour retrouver vos sites et vos rapports.</p><button class="btn pri w" data-a="imp">Importer une sauvegarde</button>`:`<h2>Pour commencer</h2><p>Ajoutez votre premier site, puis préparez son exercice. Si vous avez déjà une sauvegarde, importez-la.</p><button class="btn pri w" data-a="plus">Ajouter un site</button><button class="btn w" data-a="imp">Importer une sauvegarde</button>`}
+function bandeaux(){const o=D.s.find(enc),l=$("live");l.hidden=!o||(X&&ed(X));if(!l.hidden){const k=suiv(o.c);l.innerHTML=o===X?`<b id="lt"></b><span>Étape suivante<br><strong>${k?esc(ST.find(s=>s[0]===k)[1]):""}</strong></span><button class="btn" data-s="${k}">Fait</button>`:`<b id="lt"></b><span>Exercice en cours<br><strong>${esc(nom(o))}</strong></span><button class="btn" data-f="${o.id}">Ouvrir</button>`}
+ const b=$("ban");b.hidden=!(X&&ed(X));if(!b.hidden)b.innerHTML=`<span>Vous modifiez l'exercice du ${fr(X.h[X.ed].date)}</span><button class="btn pri" data-a="enr">Enregistrer</button><button class="btn" data-a="aband">Abandonner</button>`;tic()}
+function draw(){X=D.s.find(x=>x.id===D.cur)||null;S=X?X.c:null;tete();
+ $("app").innerHTML=!X?(D.s.length?`<details class="bl" open><summary><span>ÉTAT DES SITES</span></summary><div class="b">${D.s.slice().sort((a,b)=>(proch(a)?.j??-1e4)-(proch(b)?.j??-1e4)||nom(a).localeCompare(nom(b),"fr")).map(x=>{const l=der(x)[0],p=proch(x),n=ouv(x);return`<button class="pq" data-st="${etat(x)}" data-f="${x.id}"><b>${esc(nom(x))}</b>${enc(x)?'<small class="al">Exercice en cours</small>':""}<small>${l?`Dernier exercice le ${fr(l.r.date)}${l.s>0?` : ${mots(l.s)}, délai ${l.s<=l.r.delai*60?"tenu":"dépassé"}`:""}`:"Aucun exercice enregistré"}</small>${p?`<small>Prochain avant le <b>${fr(p.d)}</b>, ${dans(p)}</small>`:""}${l?.r.ev.oubli==="Oui"||n?`<small class="al">${[l?.r.ev.oubli==="Oui"&&"Personne oubliée",n&&pl(n,"point")+" à améliorer"].filter(Boolean).join(", ")}</small>`:""}</button>`}).join("")}</div></details><p class="cnt">Choisissez un site pour ouvrir sa fiche. Sans choix, « Imprimer » et le PDF donnent le récapitulatif de tous les sites.</p>`:"")
+ :BL.filter(b=>!(ed(X)&&(b[0]==="hist"||b[0]==="pts"))).map(([k,t,r])=>(k==="hist"?`<button class="btn pri w" data-a="enr" style="margin:0 0 10px">Enregistrer l'exercice</button>`:"")+`<details class="bl" id="d_${k}" ${O[k]?"open":""}><summary ${r?'class="r"':""}><span>${t}</span><em class="bd" id="n_${k}"></em></summary><div class="b" id="b_${k}">${B[k]()}</div></details>`).join("")+(ed(X)?`<button class="btn pri w" data-a="enr">Enregistrer les modifications</button><button class="btn w dng" data-a="supx">Supprimer cet exercice</button><div style="height:10px"></div>`:"");
+ $$("#app details.bl").forEach(d=>d.addEventListener("toggle",()=>{O[d.id.slice(2)]=d.open;if(d.id==="d_sig"&&d.open)sign()}));badge();bandeaux();if(X)requestAnimationFrame(sign)}
+const va=(id,haut=true)=>{D.cur=id||"";X=D.s.find(x=>x.id===D.cur)||null;S=X?X.c:null;edit=false;if(X)ouvDef();draw();save();if(haut)$(X?(enc(X)?"d_chr":"d_res"):"dSite").scrollIntoView({block:"start"})},vers=k=>{const d=$("d_"+k);if(d){d.open=true;O[k]=1;d.scrollIntoView({block:"start",behavior:"smooth"})}};
+function tic(){const o=D.s.find(enc);if(o&&$("lt")){const m=Date.now()-o.c.t.decl,d=o.c.delai*6e4;$("lt").textContent=ec(m);$("live").dataset.s=o.c.t.fin?"":m>d?"x":m>d*.8?"o":""}
+ const e=$("ck");if(!e||!S)return;const a=S.t.decl,d=S.delai*6e4,fig=ed(X)||S.t.end,m=a?(S.t.fin||S.t.end||(fig?a:Date.now()))-a:0;e.textContent=ec(Math.max(0,a?(S.t.end||(fig?S.t.fin||a:Date.now()))-a:0));const j=$("jg");j.style.width=Math.max(0,Math.min(100,m/d*100))+"%";j.dataset.s=m>d?"x":m>d*.8?"o":"g";
+ $("ct").textContent=!a?`Délai alloué : ${S.delai} min`:S.t.fin?`Évacuation en ${mots(secs(S))}, délai alloué ${S.delai} min`:m>d?`Délai de ${S.delai} min dépassé de ${ec(m-d)}`:`Déclenché à ${hms(a)}, reste ${ec(d-m)}`}
+/* écran allumé pendant l'exercice, quand l'appareil le permet */
+let wl=null;async function veille(){try{if(D.s.some(enc)&&!document.hidden){if(!wl||wl.released)wl=await navigator.wakeLock.request("screen")}else if(wl){await wl.release();wl=null}}catch{}}
+function sign(){const c=$("sig");if(!c||!c.clientWidth)return;const r=2;c.width=c.clientWidth*r;c.height=c.clientHeight*r;const x=c.getContext("2d");x.lineWidth=2.6*r;x.lineCap=x.lineJoin="round";x.strokeStyle="#1a3366";
+ if(S.sig){const i=new Image();i.onload=()=>{const k=Math.min(c.width/i.width,c.height/i.height,1);x.drawImage(i,(c.width-i.width*k)/2,(c.height-i.height*k)/2,i.width*k,i.height*k)};i.src=S.sig}
+ let d=0;const p=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*r,(e.clientY-b.top)*r]};c.onpointerdown=e=>{d=1;try{c.setPointerCapture(e.pointerId)}catch{}x.beginPath();x.moveTo(...p(e));x.lineTo(...p(e));x.stroke()};c.onpointermove=e=>{if(d){x.lineTo(...p(e));x.stroke()}};c.onpointerup=c.onpointercancel=()=>{if(d){d=0;S.sig=c.toDataURL("image/png");save();$("b_res").innerHTML=B.res()}}}
+/* ---------- sorties : une composition unique, rendue en PDF (export) ou en SVG (aperçu et impression) ---------- */
+let DL=null;const lib=()=>window.PDFLib?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src=LOCAL?"pdf-lib.min.js":"https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";s.onload=ok;s.onerror=ko;document.head.append(s)});
+const recorder=()=>{const pages=[];return{pages,addPage([w,h]){const ops=[],pg={w,h,ops,drawText:(s,o)=>ops.push(["drawText",s,o]),drawImage:(s,o)=>ops.push(["drawImage",s,o])};for(const k of["drawRectangle","drawLine"])pg[k]=o=>ops.push([k,o]);pages.push(pg);return pg}}};
+const toPdf=c=>{for(const p of c.pages){const q=c.pd.addPage([p.w,p.h]);for(const[k,...a]of p.ops){if(k==="drawImage"){const{src,...o}=a[1];q.drawImage(a[0],o)}else q[k](...a)}}return c.pd.save()};
+const cwC=new Map(),tw=(f,s,z)=>{let m=cwC.get(f),n=0;m||cwC.set(f,m={});for(const c of s)n+=m[c]??=f.widthOfTextAtSize(c,1000)/1000;return n*z};
+const hexC=c=>"#"+[c.red,c.green,c.blue].map(v=>Math.round(v*255).toString(16).padStart(2,"0")).join(""),r2=v=>Math.round(v*100)/100;
+const toSvg=c=>c.pages.map(p=>`<svg xmlns="http://www.w3.org/2000/svg" class="ps" viewBox="0 0 ${p.w} ${p.h}" font-family="Helvetica,Arial,'Liberation Sans',sans-serif"><rect width="${p.w}" height="${p.h}" fill="#fff"/>${p.ops.map(([k,a,o])=>
+ k==="drawText"?(a.trim()?`<text x="${r2(o.x)}" y="${r2(p.h-o.y)}" font-size="${r2(o.size)}"${o.font===c.B?' font-weight="700"':""} fill="${hexC(o.color)}" textLength="${r2(tw(o.font,a,o.size))}" lengthAdjust="spacingAndGlyphs">${esc(a)}</text>`:"")
+ :k==="drawImage"?`<image href="${o.src}" x="${r2(o.x)}" y="${r2(p.h-o.y-o.height)}" width="${r2(o.width)}" height="${r2(o.height)}"/>`
+ :k==="drawRectangle"?`<rect x="${r2(a.x)}" y="${r2(p.h-a.y-a.height)}" width="${r2(a.width)}" height="${r2(a.height)}" fill="${hexC(a.color)}"/>`
+ :`<line x1="${r2(a.start.x)}" y1="${r2(p.h-a.start.y)}" x2="${r2(a.end.x)}" y2="${r2(p.h-a.end.y)}" stroke="${hexC(a.color)}" stroke-width="${a.thickness}"/>`).join("")}</svg>`).join("");
+/* feuille A4 : bandeaux, lignes à cases, cadres de texte, sauts de page */
+async function feuille(titre){await lib();const{PDFDocument,StandardFonts,rgb}=PDFLib,pd=await PDFDocument.create(),rec=recorder(),F=await pd.embedFont(StandardFonts.Helvetica),Bo=await pd.embedFont(StandardFonts.HelveticaBold),logo=LOGO?await pd.embedPng(LOGO):null;pd.setTitle(titre);pd.setLanguage("fr-FR");
+ const W=595.28,H=841.89,M=28,Z=8.8,LH=11.2,BAS=H-28,hx=h=>rgb(parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255),NO=hx("#111111"),GR=hx("#bdbdbd"),BL=hx("#ffffff");let pg=null,y=0,dry=false;
+ const okC=new Map(),safe=(s,f)=>[...String(s).replace(/[’‘]/g,"'").replace(/\s/g," ")].map(c=>{let v=okC.get(c);if(v==null){const t=x=>{try{F.widthOfTextAtSize(x,9);return 1}catch{return 0}};v=t(c)?c:t(c.normalize("NFD")[0])?c.normalize("NFD")[0]:"?";okC.set(c,v)}return v}).join("");
+ const T=(s,x,yy,z=Z,f=F,c=NO)=>{if(!dry&&s)pg.drawText(s,{x,y:H-yy,size:z,font:f,color:c})},L=(a,b,c,d,col=GR,t=.6)=>{if(!dry)pg.drawLine({start:{x:a,y:H-b},end:{x:c,y:H-d},thickness:t,color:col})},R=(x,yy,w,h,c)=>{if(!dry)pg.drawRectangle({x,y:H-yy-h,width:w,height:h,color:c})};
+ const im=(i,src,x,yy,h,mw)=>{const k=Math.min(h/i.height,mw/i.width);if(!dry)pg.drawImage(i,{x,y:H-yy-i.height*k,width:i.width*k,height:i.height*k,src});return i.width*k};
+ const page=()=>{if(dry)return;const un=!rec.pages.length;pg=rec.addPage([W,H]);y=24;if(logo){const h=un?38:22;im(logo,LOGO,M,y,h,200);y+=h+(un?9:6)}},reste=()=>BAS-y,need=h=>{if(!dry&&y+h>BAS)page()};
+ const toks=runs=>{const o=[];for(const r of[].concat(runs)){if(r==null||r==="")continue;if(typeof r==="object"&&"k"in r){o.push({box:1,k:r.k,w:8.4});continue}const f=r.b!==undefined?Bo:F;for(const m of safe(r.b??r,f).split(/( +)/))if(m)o.push({s:m,f,w:tw(f,m,Z),sp:/^ +$/.test(m)})}return o};
+ const wrap=(runs,w)=>{const ls=[[]];let x=0;for(const t of toks(runs)){if(t.sp&&!ls.at(-1).length)continue;if(x+t.w>w&&ls.at(-1).length&&!t.sp){ls.push([]);x=0}if(t.w>w&&t.s){let s="";for(const c of t.s){if(tw(t.f,s+c,Z)>w){ls.at(-1).push({s,f:t.f,w:tw(t.f,s,Z)});ls.push([]);s=""}s+=c}ls.at(-1).push({s,f:t.f,w:tw(t.f,s,Z)});x=tw(t.f,s,Z);continue}ls.at(-1).push(t);x+=t.w}return ls};
+ const put=(ls,x,yt)=>ls.forEach((l,i)=>{let cx=x;const by=yt+i*LH+Z*.86;for(const t of l){if(t.box){const q=6.6,a=cx,b=by-q+.6;L(a,b,a+q,b,NO,.7);L(a,b+q,a+q,b+q,NO,.7);L(a,b,a,b+q,NO,.7);L(a+q,b,a+q,b+q,NO,.7);if(t.k){L(a+1.3,b+1.3,a+q-1.3,b+q-1.3,NO,1.1);L(a+q-1.3,b+1.3,a+1.3,b+q-1.3,NO,1.1)}}else T(t.s,cx,by,Z,t.f);cx+=t.w}});
+ const api={W,M,Bo,F,hx,T,R,im,pd,need,page,reste,get y(){return y},set y(v){y=v},safe,
+  titre(t){need(34);R(M,y,W-2*M,25,hx("#2f5597"));const s=safe(t,Bo),w=tw(Bo,s,16);T(s,(W-w)/2,y+18,16,Bo,BL);y+=32},
+  bande(t,c,d,dx){if(!dry)y+=7;else y+=7;R(M,y,W-2*M,15,hx(c));T(safe(t,Bo),M+5,y+10.8,9.2,Bo,BL);if(d)T(safe(d,Bo),M+(W-2*M)*dx/100+5,y+10.8,9.2,Bo,BL);y+=15},
+  ligne(ws,cs,hm=0,pad=2.6){const tot=W-2*M,xs=[M];ws.forEach(w=>xs.push(xs.at(-1)+tot*w/100));const ls=cs.map((c,i)=>wrap(c,xs[i+1]-xs[i]-10)),h=Math.max(hm,Math.max(...ls.map(l=>l.length))*LH+pad*2);need(h);L(M,y,W-M,y);L(M,y+h,W-M,y+h);xs.forEach(x=>L(x,y,x,y+h));ls.forEach((l,i)=>put(l,xs[i]+5,y+pad));const y0=y;y+=h;return{xs,y0,h}},
+  cadre(ps){const bords=h=>{L(M,y,M,y+h);L(W-M,y,W-M,y+h)};L(M,y,W-M,y);bords(4);y+=4;for(const p of ps){const o=p&&p.p!==undefined?p:{p},ls=wrap(o.p,W-2*M-14-(o.i||0)),h=ls.length*LH+(o.a||0);if(!dry&&y+h>BAS-4){L(M,y,W-M,y);page();L(M,y,W-M,y);bords(4);y+=4}bords(h);if(o.n)T(o.n,M+7+(o.i||0)-5-tw(F,o.n,Z),y+Z*.86);put(ls,M+7+(o.i||0),y);y+=h}bords(4);y+=4;L(M,y,W-M,y)},
+  /* un bloc reste entier sur une page quand il y tient */
+  bloc(fn){const y0=y;dry=true;y=0;fn();const h=y;dry=false;y=y0;if(h>reste()&&h<BAS-70)page();fn()},
+  fin(pied){rec.pages.forEach((p,i)=>{pg=p;const s=safe("Page "+(i+1)+" / "+rec.pages.length,F);T(safe(pied,F),M,H-18,7.8,F,hx("#666666"));T(s,W-M-tw(F,s,7.8),H-18,7.8,F,hx("#666666"))});return{pd,pages:rec.pages,B:Bo}}};
+ page();return api}
+const K=(v,o)=>o.flatMap((x,i)=>[(i?"    ":"")+x+" ",{k:v===x}]),b=x=>({b:String(x??"")});
+async function rapport(r){const s=secs(r),f=await feuille("Rapport d'exercice d'évacuation"+(r.site?", "+r.site:"")),t4=r.scen==="t4",RG="#c00000",vide=!deb(r),sg=r.sig?await f.pd.embedPng(r.sig):null;
+ f.titre("RAPPORT D'EXERCICE D'ÉVACUATION");
+ f.bloc(()=>{f.bande("RENSEIGNEMENTS GÉNÉRAUX","#7f7f7f");f.ligne([55,45],[["Nom du site : ",b(r.site)],["Responsable du site : ",b(r.resp)]]);f.ligne([55,45],[["Adresse : ",b(r.adr)],["Date de l'exercice : ",b(vide?"":fr(r.date))]]);f.ligne([55,45],[["Ville : ",b(r.ville)],["Présence des pompiers :  ",...K(vide?"":r.pomp,["Non","Oui"])]]);f.ligne([55,45],[["Capacité d'hébergement : ",b(r.log)," logements   ",b(r.cha)," chambres"],["Nombre d'employés de nuit : ",b(r.nuit)]]);f.ligne([55,45],[["Occupation actuelle du bâtiment : ",b(r.occ)],["Nombre de personnes lors de l'exercice : ",b(r.nb)]]);f.ligne([100],[["Type de personnes :  ",...TYP.flatMap((x,i)=>[(i?"    ":"")+x+" ",{k:r.typ.includes(x)}])]])});
+ f.bloc(()=>{f.bande("SCÉNARIO","#5b9a36");f.cadre([{p:b(t4?"Déclenchement alarme type 4":"Détection feu"),a:2},{p:[t4?"Déclenchement DM : ":"Départ de feu dans : ",b(r.dep)]},{p:r.feu,a:4},{p:b("Réaction théorique du personnel")},...theo(r).map((x,i)=>({p:x,i:20,n:(i+1)+"."})),...(r.reco?[{p:[b("Recommandations pour l'exercice : "),lig(r.reco).join(" ; ")]}]:[])])});
+ f.bloc(()=>{f.bande("SYSTÈME D'ALARME INCENDIE",RG);f.ligne([22,43,35],[["Type 4 ",{k:r.al==="Type 4"}],["Relié à un centre d'alarme :  ",...K(r.cen,["Oui","Non"])],["Modèle : ",b(r.mod)]]);f.ligne([22,43,35],[["SSI / CMSI ",{k:r.al==="SSI / CMSI"}],["Délai de temporisation :  ",...K(r.tem,["Oui","Non"])],["Signal audible :  ",...K(r.aud,["Oui","Non"])]])});
+ f.bloc(()=>{f.bande("ÉVACUATION",RG,"COMMENTAIRES",71);f.ligne([35,65],["Localisation de l'incendie simulé",["Étage : ",b(r.et),"     Aile : ",b(r.aile),"     Adresse SSI / DM : ",b(r.ad)]]);f.ligne([35,65],["Délai alloué",DEL.flatMap((x,i)=>[(i?"    ":"")+x+" min ",{k:r.delai===x}])]);f.ligne([35,65],["Type d'évacuation",K(r.evac,["Horizontale","Totale"])]);for(const[k,l,o]of EV)f.ligne([35,36,29],[l,K(r.ev[k],o.map(x=>x[0])),r.evc[k]||""])});
+ f.bloc(()=>{f.bande("MATÉRIEL INCENDIE",RG,"COMMENTAIRES",60);for(const[k,l]of MA)f.ligne([42,18,40],[l,K(r.mat[k],["Non","Oui"]),[r.mat[k]===NC?NC:"",r.matc[k]].filter(Boolean).join(". ")],0,1.7)});
+ f.bloc(()=>{f.bande("PERSONNES N'AYANT PAS ÉVACUÉ DANS LE DÉLAI ALLOUÉ","#7030a0");const w=[20,22,18,40];f.ligne(w,[b("Pièce"),b("Nom"),b("Service"),b("Raison du retard")]);if(r.ret.length)for(const x of r.ret)f.ligne(w,[x.p,x.n,x.s,x.r]);else if(vide)for(let i=0;i<3;i++)f.ligne(w,["","","",""]);else f.ligne([100],["Aucune"])});
+ const com=[{p:b("Points forts")},...(lig(r.fort).length?lig(r.fort).map(x=>({p:x,i:11,n:"•"})):[{p:vide?"":"–",a:vide?34:0}]),{p:b("À améliorer")},...(r.act.length?r.act.map(a=>({p:a.x+(a.q||a.d?" ("+[a.q,a.d&&"pour le "+fr(a.d)].filter(Boolean).join(", ")+")":""),i:11,n:"•"})):[{p:vide?"":"–",a:vide?34:0}]),...(r.rem.length?[{p:b("Remarques pendant l'exercice")},...r.rem.map(x=>({p:hms(x.t)+" : "+x.x,i:11,n:"•"}))]:[])];
+ f.bloc(()=>{f.bande("COMMENTAIRES (POINTS FORTS OU À AMÉLIORER)","#d97a12");f.cadre(com)});
+ f.bloc(()=>{f.bande("CHRONOMÉTRAGE","#d97a12",s>0?"Évacuation en "+mots(s)+" (délai alloué : "+r.delai+" min)":"",50);f.ligne([15,15,70],[b("Heure"),b("Temps"),b("Étape")]);for(const[k,l]of ST){if(k==="libre"&&!r.t.libre&&!vide)continue;const t=r.t[k];f.ligne([15,15,70],[t?hms(t):r.t.fin?"N/A":"",t&&r.t.decl?"+ "+ec(t-r.t.decl):"",l||r.libre||(vide?"":"Étape libre")],0,1.1)}});
+ f.bloc(()=>{f.bande("EN SUIVI DE L'EXERCICE",RG);SU.forEach(([k,l],i)=>f.ligne([60,40],[(i?"":"Rencontre en présence de : ")+l,K(r.sui[k],["Oui","Non"])],0,1.7));f.bande("ADMINISTRATIF","#7f7f7f");f.ligne([60,40],[[(r.form.length>1?"Formateurs : ":"Formateur : "),b(r.form.join(", "))],["Téléphone : ",b(r.tel)]]);const c=f.ligne([60,40],[["Signature : ",b(sg?"":r.sigt)],["Date du rapport : ",b(vide?"":fr(r.drap))]],46);if(sg)f.im(sg,r.sig,c.xs[0]+58,c.y0+3,40,200)});
+ return f.fin([r.site,vide?"":"exercice du "+fr(r.date)].filter(Boolean).join(", "))}
+async function recap(){const f=await feuille("Exercices d'évacuation, récapitulatif"),L=tri(),w=[27,13,14,18,14,14];f.titre("EXERCICES D'ÉVACUATION : RÉCAPITULATIF");
+ f.bande("ÉTAT DES SITES AU "+fr(auj()),"#1a3366");f.ligne(w,["Site","Dernier","Évacuation","Résultat","Prochain","À améliorer"].map(b));
+ for(const x of L){const l=der(x)[0],p=proch(x),n=ouv(x);f.ligne(w,[b(nom(x)),l?fr(l.r.date):"–",l&&l.s>0?mots(l.s):"–",l&&l.s>0?(l.s<=l.r.delai*60?"Délai tenu":"Délai dépassé")+(l.r.ev.oubli==="Oui"?", personne oubliée":""):l?.r.ev.oubli==="Oui"?"Personne oubliée":"–",p?fr(p.d)+(p.j<0?" (en retard)":""):"À programmer",n?pl(n,"point"):"–"])}
+ for(const x of L){const a=x.h.flatMap(r=>r.act.filter(q=>!q.ok).map(q=>({q,r})));if(!a.length)continue;f.bloc(()=>{f.bande("À AMÉLIORER : "+nom(x).toUpperCase(),"#c00000");f.cadre(a.map(({q,r})=>({p:q.x+(q.q||q.d?" ("+[q.q,q.d&&"pour le "+fr(q.d)].filter(Boolean).join(", ")+")":""),i:11,n:"•"})))})}
+ return f.fin("Exercices d'évacuation, édité le "+fr(auj()))}
+/* L'aperçu reste affiché jusqu'à « Fermer » : sur mobile, l'impression est capturée après coup. */
+let ferme=()=>{};
+async function planche(c,nomF,o={}){ferme();for(const s of[LOGO,o.r?.sig])if(s)try{const i=new Image();i.src=s;await i.decode()}catch{}
+ let box=$("printSheet");if(!box){box=document.createElement("div");box.id="printSheet";document.body.append(box)}
+ box.innerHTML=`<div class="pbar"><button class="btn pri" id="pbP">Imprimer</button>${DL?'<button class="btn" id="pbD">PDF</button>':""}${o.i==null?"":`<button class="btn" data-m="${o.i}">Modifier</button><button class="btn dng" data-sx="${o.i}">Supprimer</button>`}<button class="btn" id="pbF">Fermer</button></div>`+toSvg(c);
+ const st=document.createElement("style");st.textContent="@page{size:A4 portrait;margin:0}";document.head.append(st);box.classList.add("open");document.body.classList.add("printing");box.scrollTop=0;
+ const key=e=>{if(e.key==="Escape"&&!$("dlg").open)ferme()};document.addEventListener("keydown",key);ferme=()=>{document.removeEventListener("keydown",key);document.body.classList.remove("printing");box.classList.remove("open");box.innerHTML="";st.remove();ferme=()=>{}};
+ const run=async()=>{if(!LOCAL)return toast("L'impression se lancera sur votre appli, pas dans cet aperçu.");await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const t0=performance.now();window.print();if(!o.r0&&performance.now()-t0>1500)ferme()};
+ $("pbP").onclick=run;$("pbF").onclick=()=>ferme();if($("pbD"))$("pbD").onclick=e=>sortie(e.currentTarget,"pdf",()=>c,nomF);if(o.auto)await run()}
+const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"site",nomR=r=>"exercice-evacuation-"+slug(r.site)+(deb(r)?"-"+r.date:"-vierge");
+async function sortie(bt,mode,make,n,o){const t=bt.textContent;bt.disabled=true;bt.textContent=mode==="pdf"?"Création du PDF…":"Préparation…";let m=t;try{const c=await make();if(mode==="pdf"){const d=c.octets||(c.octets=await toPdf(c));await DL.save({filename:n+".pdf",data:d});m="PDF prêt ✓"}else await planche(c,n,{auto:1,...o})}catch(e){m=e&&e.code==="declined"?t:mode==="pdf"?"Export impossible":"Impression indisponible"}if(bt.isConnected){bt.textContent=m;setTimeout(()=>{bt.textContent=t;bt.disabled=false},m===t?0:1800)}}
+/* sans site : récapitulatif ; avec un site : exercice en cours, sinon le dernier enregistré, sinon une fiche vierge */
+const quoi=()=>{if(!X)return D.s.length?{f:recap,n:"exercices-evacuation-recapitulatif-"+auj()}:{f:()=>rapport(neuf()),n:"exercice-evacuation-vierge"};const r=deb(S)||!X.h.length?S:der(X)[0].r;return{f:()=>rapport(r),n:nomR(r),r}};
+/* ---------- sauvegarde ---------- */
+const FMT="exercices-evacuation",dump=()=>({format:FMT,version:1,date:new Date().toISOString(),f:D.f,s:D.s.map(x=>({id:x.id,ry:x.ry,h:x.h,c:inf(x)}))}),nb=d=>pl(d.s.length,"site")+", "+pl(d.s.reduce((n,x)=>n+x.h.length,0),"exercice");let imp=null,avant=null;
+const lit=t=>{let d;try{d=JSON.parse(t)}catch{throw Error("Ce fichier n'est pas une sauvegarde lisible.")}if(!d||d.format!==FMT||!Array.isArray(d.s))throw Error("Ce fichier n'est pas une sauvegarde de cette page.");return{...netD(d),date:isNaN(new Date(d.date))?new Date().toISOString():d.date}};
+const pose=(n,m,ret)=>{if(!ret)avant=clone(D);D=netD(n);D.cur="";ecrit();draw();imp=null;$("resP").hidden=true;$("fRes").value="";$("resM").textContent=m;$("bRet").hidden=!!ret};
+const fusion=d=>{const n=clone(D);for(const x of d.s){const y=n.s.find(z=>z.id===x.id)||n.s.find(z=>nom(z).toLowerCase()===nom(x).toLowerCase());if(!y){n.s.push(x);continue}const vu=new Set(y.h.map(r=>r.date+(r.t.decl||"")));for(const r of x.h)if(!vu.has(r.date+(r.t.decl||"")))y.h.push(r)}for(const x of d.f)if(!n.f.includes(x))n.f.push(x);return n};
+$("fRes").onchange=async()=>{const f=$("fRes").files[0];$("resP").hidden=true;$("resM").textContent="";delete $("bRep").dataset.ok;$("bRep").textContent="Tout remplacer";if(!f)return;try{imp=lit(await f.text());if(!D.s.length)return pose({...imp},"Sauvegarde importée : "+nb(imp)+".");$("resT").textContent=`Sauvegarde du ${quand(imp.date)} : ${nb(imp)}. Dans la page aujourd'hui : ${nb(D)}.`;$("resP").hidden=false}catch(e){imp=null;$("resM").textContent=e.message}};
+/* ---------- actions ---------- */
+const finEd=()=>{S=X.c=X.c0;delete X.c0;delete X.ed;va(X.id,false);O.hist=1;draw();vers("hist")};
+/* supprime un exercice enregistré, son rapport et ses points à suivre ; l'exercice en cours du site n'est pas touché */
+const supprime=i=>{const r=X.h[i],n=r.act.filter(a=>!a.ok).length;ask(`Supprimer l'exercice du ${fr(r.date)} ?${n?` Ses ${n>1?n+" points":"1 point"} à suivre ${n>1?"seront supprimés":"sera supprimé"} aussi.`:""}`,"Supprimer",()=>{ferme();X.h.splice(i,1);if(ed(X))finEd();else{save();["hist","pts","res"].forEach(maj);tete()}toast("Exercice du "+fr(r.date)+" supprimé")})};
+const A={
+nouv(){if(!X)return toast(D.s.length?"Choisissez d'abord le site.":"Ajoutez d'abord un site.");const f=()=>{S=X.c=neuf(S);va(X.id);vers("info");veille();toast("Nouvelle fiche prête pour "+nom(X))};deb(S)?ask("L'exercice non enregistré de ce site sera effacé. Les exercices déjà enregistrés sont gardés.","Effacer et recommencer",f):f()},
+pdf(bt){const q=quoi();sortie(bt,"pdf",q.f,q.n)},impr(bt){const q=quoi();sortie(bt,"print",q.f,q.n,{r:q.r})},
+plus(){const x={id:uid(),ry:6,h:[],c:neuf()};D.s.push(x);va(x.id);vers("site");$("b_site").querySelector("[data-k=site]").focus()},
+sup(){const n=X.h.length;ask(`Retirer « ${nom(X)} »${n?` et ses ${pl(n,"exercice enregistré","exercices enregistrés")}`:""} ?`,"Retirer",()=>{const n=nom(X);D.s.splice(D.s.indexOf(X),1);va("");veille();toast("Site retiré : "+n)})},
+go(){S.t={decl:Date.now()};edit=false;save();O.info=O.scen=O.site=0;O.chr=1;draw();$("d_chr").scrollIntoView({block:"start"});veille()},
+undo(){const k=Object.keys(S.t).sort((a,c)=>S.t[c]-S.t[a]||ST.findIndex(s=>s[0]===c)-ST.findIndex(s=>s[0]===a))[0];if(!k)return;const f=()=>{delete S.t[k];if(S.ev[k]==="Fait")delete S.ev[k];save();["chr","ev","res"].forEach(maj);bandeaux();veille()};k==="decl"?ask("Annuler le déclenchement remet le chronomètre à zéro.","Remettre à zéro",f):(f(),toast("Étape annulée : "+(ST.find(s=>s[0]===k)[1]||S.libre||"étape libre")))},
+edit(){edit=!edit;maj("chr");maj("res");bandeaux()},
+rem(){const x=$("rem").value.trim();if(!x)return toast("Écrivez d'abord la remarque.");S.rem.push({t:rt||Date.now(),x});rt=0;save();maj("chr")},
+com(bt){bt.hidden=true;const i=bt.closest(".q").querySelector("input");i.hidden=false;i.focus()},
+tous(){MA.forEach(m=>{if(!S.mat[m[0]])S.mat[m[0]]="Oui"});save();maj("mat");maj("res")},
+ret(){S.ret.push({p:"",n:"",s:"",r:""});save();maj("ret")},act(){S.act.push({x:"",q:"",d:"",ok:false,src:""});save();maj("com")},
+sigx(){S.sig=S.sigt="";save();sign();maj("res")},theo0(){S.theo="";save();maj("scen");$("b_scen").querySelector(".th").open=true},
+form(){const n=$("fnom").value.trim();if(!n)return toast("Écrivez d'abord le nom.");if(!D.f.includes(n))D.f.push(n);if(!S.form.includes(n))S.form.push(n);save();maj("info")},
+enr(){if(ed(X)){X.h[X.ed]=clone(S);finEd();return toast("Modifications enregistrées")}const f=()=>{X.h.push(clone(S));S=X.c=neuf(S);va(X.id,false);vers("hist");veille();toast("Exercice enregistré")};if(!deb(S))return toast("Cette fiche est encore vide.");const s=secs(S);s===null||s<0?ask(s===null?"Le temps d'évacuation n'est pas chronométré. Enregistrer quand même ?":"La fin de l'évacuation est notée avant le déclenchement. Enregistrer quand même ?","Enregistrer",f):f()},
+aband(){ask("Abandonner les modifications de cet exercice ?","Abandonner",finEd)},supx(){supprime(X.ed)},
+imp(){$("dSav").open=true;$("dSav").scrollIntoView();$("fRes").click()},
+async exp(bt){const t=bt.textContent,d=dump(),x=JSON.stringify(d,null,1),n="sauvegarde-evacuation-"+auj()+".json";bt.disabled=true;try{if(DL)await DL.save({filename:n,data:x});else{const u=URL.createObjectURL(new Blob([x],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4e3)}bt.textContent="Fichier prêt ✓";D.sav=d.date;save();tete()}catch(e){bt.textContent=e&&e.code==="declined"?t:"Export impossible"}setTimeout(()=>{bt.textContent=t;bt.disabled=false},1800)},
+fus(){imp&&pose(fusion(imp),"Sauvegarde ajoutée. "+nb(fusion(imp))+" dans la page.")},rep(bt){if(!bt.dataset.ok){bt.dataset.ok=1;bt.textContent="Toucher encore pour tout remplacer";return}imp&&pose({...imp},"Sauvegarde importée : "+nb(imp)+".")},ret0(){if(avant){pose(avant,"L'état d'avant l'import est rétabli.",1);avant=null}},
+non(){cb=null;$("dlg").close()},oui(){$("dlg").close();const f=cb;cb=null;f?.()}};
+document.addEventListener("click",e=>{const bt=e.target.closest("button");if(!bt)return;const d=bt.dataset;
+ if(d.vp)return bascule(d.vp==="1");if(d.a)return A[d.a](bt);if(d.f)return va(d.f);if(d.va)return vers(d.va);
+ if(d.s){S.t[d.s]=Date.now();if(["doute","grille","appel"].includes(d.s)&&!S.ev[d.s])S.ev[d.s]="Fait";save();if(d.s==="end"){O.ev=O.mat=O.com=O.sig=1;draw();vers("res");veille()}else{["chr","ev","res"].forEach(maj);bandeaux()}if(d.s==="fin")toast("Évacuation en "+mots(secs(S)));return}
+ if(d.x){S[d.x].splice(+d.i,1);save();maj(d.x==="rem"?"chr":d.x==="act"?"com":"ret");maj("res");return}
+ if(d.e){S.act.push({x:d.l,q:"",d:"",ok:false,src:d.e});save();maj("com");maj("res");return}
+ if(d.ry){X.ry=+d.ry;save();maj("hist");maj("res");tete();return}
+ if(d.sx)return supprime(+d.sx);
+ if(d.r){const r=X.h[+d.r];rapport(r).then(c=>planche(c,nomR(r),{i:+d.r,r})).catch(()=>toast("Le rapport n'a pas pu s'ouvrir."));return}
+ if(d.m){if(S.t.decl)return toast("Enregistrez d'abord l'exercice en cours de ce site.");ferme();X.c0=S;X.ed=+d.m;S=X.c=clone(X.h[X.ed]);va(X.id);return}
+ if("o"in d){const p=bt.parentElement,k=p.dataset.k;if(p.dataset.m){const a=get(k),i=a.indexOf(d.o);i<0?a.push(d.o):a.splice(i,1);save();bt.setAttribute("aria-pressed",i<0);return}
+  const fixe=["scen","delai","evac","pomp","feu"].includes(k),v=!fixe&&get(k)===d.o?"":k==="delai"?+d.o:d.o;put(k,v);p.querySelectorAll("[data-o]").forEach(x=>x.setAttribute("aria-pressed",v!==""&&x.dataset.o===String(v)));if(k==="scen"){S.theo="";save();maj("scen")}if(/^(ev|mat)\./.test(k))maj("com");maj("res");tic()}});
+document.addEventListener("input",e=>{const t=e.target,k=t.dataset.k;if(t.id==="rem"){if(!rt||!t.value)rt=t.value?Date.now():0;return}if(t.id==="theo"){S.theo=lig(t.value).join("\n")===THEO[S.scen].join("\n")?"":t.value;return save()}if(k){put(k,t.value);if(k==="site"&&!ed(X))tete()}});
+document.addEventListener("change",e=>{const t=e.target,d=t.dataset;if(t.id==="sel")return va(t.value,!!t.value);
+ if(d.h){if(!t.value)delete S.t[d.h];else{const[h,m,s=0]=t.value.split(":").map(Number),c=S.t.decl?new Date(S.t.decl):dt(S.date||auj());if(d.h==="decl"&&ed(X)){const z=dt(S.date||auj());c.setFullYear(z.getFullYear(),z.getMonth(),z.getDate())}c.setHours(h,m,s,0);let v=+c;if(d.h!=="decl"&&S.t.decl&&v<S.t.decl-432e5)v+=864e5;S.t[d.h]=v}save();tic();maj("res");return}
+ if(d.t){const[i,k]=d.t.split(".");X.h[i].act[k].ok=t.checked;save();maj("pts")}});
+/* même page ouverte dans un autre onglet */
+addEventListener("storage",e=>{if(e.key===CLE&&!tmr&&(document.hidden||!document.hasFocus())){const d=lire();if(d){const c=D.cur;D=d;D.cur=c;draw()}}});
+/* ---------- démarrage ---------- */
+async function demarre(){D=lire()||netD({});
+ const x=D.s.find(enc)||D.s.find(ed);va(x?x.id:"",false);veille()}
+function bascule(v){tout();X=S=null;VP=v;CLE=v?"evac_apercu_vierge":"evac_apercu_v3";LOGO=v?"":LOGO0;O={};D={f:[],s:[],cur:"",sav:""};derSt=0;$$("[data-vp]").forEach(x=>x.classList.toggle("pri",(x.dataset.vp==="1")===v));stat();demarre();scrollTo(0,0)}
+(async()=>{try{DL=window.claude?await claude.use("downloads"):null}catch{}if(DL)$("bPdf").hidden=false})();
+setInterval(tic,250);if(LOCAL)demarre();else bascule(false);
+}
+</script>
+</body>
+</html>
