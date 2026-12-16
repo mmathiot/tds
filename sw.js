@@ -1,4 +1,4 @@
-/* Fiches secouriste : fonctionnement hors connexion.
+/* Fiches pratiques : fonctionnement hors connexion.
    Réseau d'abord (3 s max) pour toujours avoir la dernière version quand il y a du réseau, sinon copie gardée sur le téléphone. */
 const V="fiches-v1",FILES=["./", "index.html", "bilan.html", "refus.html", "trousses.html", "inventaire.html", "formations.html", "formations-admin.html", "pdf-lib.min.js", "app.js", "manifest.json", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(FILES.map(f=>c.add(new Request(f,{cache:"reload"}))))).then(()=>self.skipWaiting()))});
