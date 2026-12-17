@@ -17,10 +17,14 @@
  if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
  /* 3. demander que le navigateur ne vide pas les données des fiches */
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
- /* 4. bandeau « Accueil » tout en haut des fiches (pas sur l'accueil) */
+ /* 4. bandeau de retour tout en haut des fiches (« Accueil », ou le nom de l'organisme d'où l'on vient ; les fiches protégées ramènent à « ccasrbx » ; pas sur l'accueil) */
  addEventListener("DOMContentLoaded",function(){if(document.documentElement.hasAttribute("data-hub"))return;
   var s=document.createElement("style");s.textContent="@media print{.fs-home{display:none!important}}";document.head.appendChild(s);
-  var a=document.createElement("a");a.href="./";a.className="fs-home";a.setAttribute("aria-label","Retour à l'accueil des fiches");a.textContent="‹ Accueil des fiches";
-  a.style.cssText="display:block;background:#1a3366;color:#fff;font:600 14px/20px system-ui,-apple-system,sans-serif;padding:9px 14px;margin-bottom:8px;border-radius:10px;text-decoration:none";
+  var adm=/(inventaire|formations-admin|evacuation-admin|controles-admin)\.html$/.test(location.pathname),org=adm?{id:"ccasrbx",name:"ccasrbx"}:null,a=document.createElement("a");
+  try{var oid=adm?"ccasrbx":sessionStorage.getItem("fs-org"),L=oid?JSON.parse(localStorage.getItem("fiches-organismes")||"[]"):[],f=null;
+   for(var i=0;i<L.length;i++)if(L[i]&&L[i].id===oid&&typeof L[i].name==="string"){f=L[i];break}
+   if(f)org=f;else if(adm&&localStorage.getItem("fiches-organismes-sans-ccas")==="1")org=null;else if(!adm)org=null}catch(e){}
+  a.href=org?"organisme.html?o="+encodeURIComponent(org.id):"./";a.className="fs-home";a.setAttribute("aria-label",org?"Retour à l'organisme "+org.name:"Retour à l'accueil des fiches");a.textContent=org?"‹ "+org.name:"‹ Accueil des fiches";
+  a.style.cssText="display:block;background:#1a3366;color:#fff;font:600 14px/20px system-ui,-apple-system,sans-serif;padding:9px 14px;margin-bottom:8px;border-radius:10px;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
   document.body.insertBefore(a,document.body.firstChild)});
 })();

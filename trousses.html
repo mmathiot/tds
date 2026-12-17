@@ -515,7 +515,7 @@ const lsPurge=el("button",{type:"button",id:"lsPurge",class:"dng"},"Supprimer d�
 const lsPurgeOff=()=>{clearTimeout(lsPT);delete lsPurge.dataset.ask;lsPurge.textContent="Supprimer définitivement"};
 const lsBackBox=el("div",{class:"ls",id:"lsBackBox",hidden:""},el("label",{class:"f"},"Trousses retirées de la liste"),lsBack,el("div",{class:"bk"},lsBackBtn,lsPurge));
 const lsPerso=n=>D.custom.find(c=>c.n===n&&c.k==="perso");
-const lsP=(l,ty)=>l[3]===0||l[3]===1?l[3]:(ty==="dae"&&catOf(l[2],ty)==="CONSOMMABLES"?1:0);   /* case « sans péremption » d'une ligne déjà enregistrée */
+const lsP=(l,ty)=>l[3]===0||l[3]===1?l[3]:1;   /* case « sans péremption » d'une ligne déjà enregistrée : décochée de base (seul un choix « sans péremption » fait avant reste coché) */
 /* inventaires déjà créés (trousses et appareils à lignes libres) : proposés avec les modèles lors de la création d'une nouvelle trousse (copie modifiable) */
 const CPY="persocopie:";let lsPrevMod="";
 const lsCopyOf=v=>typeof v==="string"&&v.startsWith(CPY)?lsPerso(v.slice(CPY.length)):null;
