@@ -1,5 +1,5 @@
-/* Fiches pratiques : organismes. Un organisme = un nom + les fiches choisies (+ un mot de passe facultatif) ; « ccasrbx » en est un aussi (ses fiches sont les
-   fiches protégées), modifiable et supprimable comme les autres (et rétablissable) ; il est gardé sur ce téléphone
+/* Fiches pratiques : organismes. Un organisme = un nom + les fiches choisies (+ un mot de passe facultatif) ; « ccasrbx » en est un aussi (ses fiches sont celles
+   du CCAS), modifiable et supprimable comme les autres (et rétablissable) ; il est gardé sur ce téléphone
    et ouvre son propre sous-menu. Le mot de passe protège l'ouverture de ce sous-menu : seule une empreinte est gardée (jamais le mot de passe),
    les saisies des fiches ne sont pas chiffrées et restent communes (un organisme n'est qu'un regroupement).
    Oubli : un code de secours (donné une fois, lui aussi gardé sous forme d'empreinte) permet de choisir un nouveau mot de passe. */
@@ -11,16 +11,24 @@
   {id:"formations",href:"formations.html",ic:"🎓",t:"Suivi des formations",d:"Programmer des formations et suivre leur validité"},
   {id:"evacuation",href:"evacuation.html",ic:"🚨",t:"Exercices d'évacuation",d:"Chronométrer un exercice et faire son rapport"},
   {id:"controles",href:"controles.html",ic:"📋",t:"Contrôles réglementaires",d:"Suivre les vérifications périodiques et leurs échéances"}];
- /* organisme « ccasrbx » : ses fiches sont les versions protégées par mot de passe (fichiers inchangés) */
+ /* organisme « ccasrbx » : il a ses propres fiches, séparées des fiches vierges ; les mots de passe et cadenas des fiches sont gérés par app.js.
+    Leurs fichiers sont chiffrés avec le code de l'organisme, demandé une première fois sur chaque appareil ; ensuite son mot de passe se change ou se retire comme pour un autre organisme. */
+ var CLE="fs-ccas-cle",TEM={"s":"OSPKSUnYNcvm9KajEvrBCw==","i":600000,"n":"LK+ypUzg9vAZ5CCL","c":"UqvfqXdx+8J5U68BqfdMJB6cetkI7Fs="};
  var BUILTIN="ccasrbx",GONE="fiches-organismes-sans-ccas",MINPW=4;
  var PROT=[
-  {id:"inventaire",href:"inventaire.html",ic:"🧰",t:"Inventaire - ccasrbx",d:"Contrôler les trousses et les défibrillateurs",lock:1},
-  {id:"formations",href:"formations-admin.html",ic:"🎓",t:"Formation - ccasrbx",d:"Suivi des formations et attestations",lock:1},
-  {id:"evacuation",href:"evacuation-admin.html",ic:"🚨",t:"Évacuation - ccasrbx",d:"Exercices d'évacuation et rapports",lock:1},
-  {id:"controles",href:"controles-admin.html",ic:"📋",t:"Contrôles - ccasrbx",d:"Contrôles réglementaires et échéances",lock:1}];
+  {id:"inventaire",href:"inventaire.html",ic:"🧰",t:"Inventaire - ccasrbx",d:"Contrôler les trousses et les défibrillateurs"},
+  {id:"formations",href:"formations-admin.html",ic:"🎓",t:"Formation - ccasrbx",d:"Suivi des formations et attestations"},
+  {id:"evacuation",href:"evacuation-admin.html",ic:"🚨",t:"Évacuation - ccasrbx",d:"Exercices d'évacuation et rapports"},
+  {id:"controles",href:"controles-admin.html",ic:"📋",t:"Contrôles - ccasrbx",d:"Contrôles réglementaires et échéances"}];
  function isBuiltin(o){return !!o&&o.id===BUILTIN}
  function cat(o){return isBuiltin(o)?PROT:FICHES}
  function known(o,id){return cat(o).some(function(f){return f.id===id})}
+ function cle(){try{return localStorage.getItem(CLE)}catch(e){return null}}
+ /* le code de l'organisme déchiffre-t-il ses fiches ? si oui, l'appareil garde la clé */
+ function codeOrg(t){var c=window.crypto&&window.crypto.subtle;if(!c)return Promise.reject(new Error("nocrypto"));
+  return c.importKey("raw",new TextEncoder().encode(t.normalize("NFKC")),"PBKDF2",false,["deriveKey"]).then(function(k){return c.deriveKey({name:"PBKDF2",salt:unb64(TEM.s),iterations:TEM.i,hash:"SHA-256"},k,{name:"AES-GCM",length:256},true,["decrypt"])}).then(function(k){
+   return c.decrypt({name:"AES-GCM",iv:unb64(TEM.n)},k,unb64(TEM.c)).then(function(){return c.exportKey("raw",k).then(function(r){localStorage.setItem(CLE,b64(new Uint8Array(r)));return true})},function(){return false})})}
+ function maj(t){return codeOrg(t).then(function(r){var u=t.trim().toUpperCase();return r||(u!==t?codeOrg(u):false)})}
  function gone(){try{return localStorage.getItem(GONE)==="1"}catch(e){return false}}
  function pwOk(p){return p&&typeof p.s==="string"&&typeof p.h==="string"&&typeof p.i==="number"}
  function stored(){try{var a=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
@@ -52,8 +60,8 @@
  function card(href,ic,t,d,lock){
   var i=el("span",{cls:"ic",text:ic});if(lock)i.appendChild(el("i",{"aria-hidden":"true",text:"🔒"}));
   return el("a",{cls:"card",href:href},[i,el("span",{},[el("b",{text:t}),el("span",{cls:"d",text:d})]),el("span",{cls:"go",text:"›"})])}
- function orgCard(o){var d=[count(o)];if(isBuiltin(o))d.push("accès protégé");if(o.pw)d.push(isBuiltin(o)?"menu avec mot de passe":"protégé par mot de passe");return card("organisme.html?o="+encodeURIComponent(o.id),"🏢",o.name,d.join(" · "),!!o.pw||isBuiltin(o))}
- function ficheCard(orgId,f){var a=card(f.href,f.ic,f.t,f.d,f.lock);a.addEventListener("click",function(){try{sessionStorage.setItem(SES,orgId)}catch(e){}});return a}
+ function orgCard(o){var d=[count(o)];var f=!!o.pw||(isBuiltin(o)&&!cle());if(f)d.push("protégé par mot de passe");return card("organisme.html?o="+encodeURIComponent(o.id),"🏢",o.name,d.join(" · "),f)}
+ function ficheCard(orgId,f){var a=card(f.href,f.ic,f.t,f.d);a.addEventListener("click",function(){try{sessionStorage.setItem(SES,orgId)}catch(e){}});return a}
  function css(){if(document.getElementById("fo-css"))return;var s=el("style",{id:"fo-css"});
   s.textContent="button.add{background:transparent;color:var(--navy);border:2px dashed var(--navy);margin:4px 0 0;padding:14px 16px;min-height:52px}button.add:active{background:#e9eef7}"
   +"button.ghost{background:#e9eef7;color:var(--navy)}button.danger{background:#b42318}button:disabled{opacity:.6}"
@@ -125,7 +133,7 @@
   setTimeout(function(){inp.focus()},30);
   return f}
  function remove(id){setOpen(id,false);
-  if(id===BUILTIN){try{localStorage.setItem(GONE,"1")}catch(e){return false}}
+  if(id===BUILTIN){try{localStorage.setItem(GONE,"1");localStorage.removeItem(CLE)}catch(e){return false}}
   return save(load().filter(function(x){return x.id!==id}))}
  function restore(){try{localStorage.removeItem(GONE)}catch(e){}}
  /* page d'un organisme : cadenas, liste des fiches, modification, suppression. Éléments attendus : t s list edit conf acts gate lock mod del */
@@ -133,20 +141,21 @@
   css();var $=function(i){return document.getElementById(i)};
   function title(t,s){document.title=t+" – Fiches pratiques";$("t").textContent=t;$("s").textContent=s}
   function confirmDel(o){$("acts").hidden=true;var c=$("conf");c.textContent="";
-   c.appendChild(el("div",{cls:"conf"},[el("p",{text:isBuiltin(o)?"Supprimer « "+o.name+" » du menu ? Les fiches protégées et leurs données ne sont pas touchées ; vous pourrez le rétablir en bas de l'accueil.":"Supprimer l'organisme « "+o.name+" » ? Les fiches et leurs saisies ne sont pas touchées : seul ce regroupement disparaît."}),
+   c.appendChild(el("div",{cls:"conf"},[el("p",{text:isBuiltin(o)?"Supprimer « "+o.name+" » du menu ? Les fiches et leurs données ne sont pas touchées ; vous pourrez le rétablir en bas de l'accueil, avec son code d'origine.":"Supprimer l'organisme « "+o.name+" » ? Les fiches et leurs saisies ne sont pas touchées : seul ce regroupement disparaît."}),
     el("button",{type:"button",cls:"danger",id:"del-ok",text:"Oui, supprimer"}),el("button",{type:"button",cls:"ghost",id:"del-no",text:"Annuler"})]));
    $("del-no").onclick=draw;
    $("del-ok").onclick=function(){if(remove(id))gone();else c.textContent="Impossible de supprimer (stockage du navigateur indisponible)."}}
   function forgot(o){var g=$("gate");g.textContent="";
    var kids=[el("div",{cls:"l",text:"Mot de passe oublié"})],err=el("p",{cls:"err",role:"alert",hidden:"hidden"}),rok=null,code=null,np=null;
-   if(o.rec){
+   if(o.rec&&!(isBuiltin(o)&&!cle())){
     code=el("input",{type:"text",id:"rcode",autocomplete:"off",autocapitalize:"characters",spellcheck:"false",placeholder:"XXXX-XXXX-XXXX"});
     np=el("input",{type:"password",id:"rnew",maxlength:"64",autocomplete:"new-password",autocapitalize:"off",placeholder:MINPW+" caractères minimum"});
     var see=el("input",{type:"checkbox",id:"rsee"});see.onchange=function(){np.type=see.checked?"text":"password"};
     rok=el("button",{type:"button",cls:"pri",id:"rok",text:"Choisir ce nouveau mot de passe"});
-    kids.push(el("p",{text:"Saisissez le code de secours donné à la création, puis choisissez un nouveau mot de passe."}),
+    kids.push(el("p",{text:"Saisissez le code de secours donné à la création, puis choisissez un nouveau mot de passe."+(isBuiltin(o)?" Le code d'origine de l'organisme fonctionne aussi, sur l'écran précédent.":"")}),
      el("label",{cls:"l","for":"rcode",text:"Code de secours"}),code,el("label",{cls:"l l2","for":"rnew",text:"Nouveau mot de passe"}),np,
      el("label",{cls:"chk first"},[see,el("span",{text:"Afficher le mot de passe"})]),err,el("div",{cls:"row"},[rok]))}
+   else if(isBuiltin(o))kids.push(el("p",{text:"Le code d'origine de l'organisme l'ouvre toujours, même si vous avez choisi un autre mot de passe ensuite."}));
    else kids.push(el("p",{text:"Cet organisme n'a pas de code de secours : son mot de passe ne peut pas être réinitialisé. Vous pouvez supprimer l'organisme (les saisies des fiches ne sont pas touchées) et le recréer."}));
    var del=el("button",{type:"button",cls:"ghost",id:"rdel",text:"Supprimer l'organisme"}),back=el("button",{type:"button",cls:"ghost",id:"rback",text:"Retour"});
    kids.push(el("div",{cls:"row l2"},[del,back]));
@@ -169,17 +178,22 @@
    if(rok){rok.onclick=go;[code,np].forEach(function(i){i.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();go()}}});setTimeout(function(){code.focus()},30)}}
   function gate(o){var g=$("gate");g.textContent="";
    var inp=el("input",{type:"password",id:"gpw",autocomplete:"current-password",autocapitalize:"off",placeholder:"Mot de passe"}),err=el("p",{cls:"err",role:"alert",hidden:"hidden"}),ok=el("button",{type:"button",cls:"pri",id:"gok",text:"Ouvrir"}),fg=el("button",{type:"button",cls:"ghost",id:"gforgot",text:"Mot de passe oublié ?"});
-   g.appendChild(el("div",{cls:"orgform"},[el("label",{cls:"l","for":"gpw",text:"🔒 Cet organisme est protégé"}),inp,err,el("div",{cls:"row"},[ok]),el("div",{cls:"row"},[fg])]));
+   g.appendChild(el("div",{cls:"orgform"},[el("label",{cls:"l","for":"gpw",text:isBuiltin(o)&&!cle()?"🔒 Code de l'organisme (première ouverture sur cet appareil)":"🔒 Cet organisme est protégé"}),inp,err,el("div",{cls:"row"},[ok]),el("div",{cls:"row"},[fg])]));
    function go(){if(ok.disabled)return;if(!inp.value){err.textContent="Saisissez le mot de passe.";err.hidden=false;return}
     ok.disabled=true;err.hidden=true;
-    checkPw(o,inp.value).then(function(r){if(r){setOpen(id,true);draw()}else{err.textContent="Mot de passe incorrect.";err.hidden=false;inp.value="";ok.disabled=false;inp.focus()}},function(){err.textContent=NOCRYPTO;err.hidden=false;ok.disabled=false})}
+    var t=inp.value,neuf=isBuiltin(o)&&!cle();
+    (neuf?maj(t):checkPw(o,t).then(function(r){return r||(isBuiltin(o)?maj(t):false)})).then(function(r){
+     /* première ouverture sur cet appareil : le code devient le mot de passe de l'organisme, à changer ou à retirer ensuite */
+     if(!r||!neuf||o.pw)return r;return makePw(t).then(function(p){var a=load().map(function(x){return x.id===id?{id:x.id,name:x.name,fiches:x.fiches,pw:p}:x});save(a);return true})}).then(function(r){if(r){setOpen(id,true);
+     var f=new URLSearchParams(location.search).get("f"),c=f&&get(id).fiches.indexOf(f)>=0&&cat(o).filter(function(x){return x.id===f})[0];
+     if(c){try{sessionStorage.setItem(SES,id)}catch(e){}location.replace(c.href)}else draw()}else{err.textContent="Mot de passe incorrect.";err.hidden=false;inp.value="";ok.disabled=false;inp.focus()}},function(){err.textContent=NOCRYPTO;err.hidden=false;ok.disabled=false})}
    ok.onclick=go;inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();go()}};
    fg.onclick=function(){forgot(o)};
    setTimeout(function(){inp.focus()},30)}
   function draw(){var o=get(id),l=$("list");l.textContent="";$("edit").textContent="";$("conf").textContent="";$("gate").textContent="";
    if(!o){title("Organisme introuvable","Il a peut-être été supprimé sur ce téléphone.");$("acts").hidden=true;return}
-   if(o.pw&&!isOpen(id)){title(o.name,"Protégé par mot de passe");$("acts").hidden=true;gate(o);return}
-   title(o.name,count(o)+" · fiches de l'organisme");$("acts").hidden=false;$("lock").hidden=!o.pw;
+   if((o.pw&&!isOpen(id))||(isBuiltin(o)&&!cle())){title(o.name,"Protégé par mot de passe");$("acts").hidden=true;gate(o);return}
+   title(o.name,count(o)+" · fiches de l'organisme");$("acts").hidden=false;$("lock").hidden=!o.pw;$("mod").textContent=o.pw?"Modifier l'organisme, changer ou retirer son mot de passe":"Modifier l'organisme ou mettre un mot de passe";
    o.fiches.forEach(function(fid){cat(o).forEach(function(f){if(f.id===fid)l.appendChild(ficheCard(id,f))})})}
   $("lock").onclick=function(){setOpen(id,false);draw()};
   $("mod").onclick=function(){var o=get(id);if(!o)return;$("acts").hidden=true;$("conf").textContent="";$("edit").appendChild(form(o,draw,draw))};

@@ -17,7 +17,7 @@
  if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
  /* 3. demander que le navigateur ne vide pas les données des fiches */
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
- /* 4. bandeau de retour tout en haut des fiches (« Accueil », ou le nom de l'organisme d'où l'on vient ; les fiches protégées ramènent à « ccasrbx » ; pas sur l'accueil) */
+ /* 4. bandeau de retour tout en haut des fiches (« Accueil », ou le nom de l'organisme d'où l'on vient ; ses fiches ramènent à « ccasrbx » ; pas sur l'accueil) */
  addEventListener("DOMContentLoaded",function(){if(document.documentElement.hasAttribute("data-hub"))return;
   var s=document.createElement("style");s.textContent="@media print{.fs-home{display:none!important}}";document.head.appendChild(s);
   var adm=/(inventaire|formations-admin|evacuation-admin|controles-admin)\.html$/.test(location.pathname),org=adm?{id:"ccasrbx",name:"ccasrbx"}:null,a=document.createElement("a");
@@ -28,14 +28,12 @@
   a.style.cssText="display:block;background:#1a3366;color:#fff;font:600 14px/20px system-ui,-apple-system,sans-serif;padding:9px 14px;margin-bottom:8px;border-radius:10px;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
   document.body.insertBefore(a,document.body.firstChild)});
  /* 5. mot de passe facultatif de chaque fiche, propre à cet appareil. On ne garde que des empreintes (PBKDF2 et sel aléatoire), jamais le mot de passe.
-    Il empêche l'ouverture de la fiche ; les saisies ne sont pas chiffrées. Les fiches de « ccasrbx » gardent en plus leur code d'origine :
-    le retirer ici revient à rester connecté sur cet appareil, le remettre à oublier l'appareil. */
+    Il empêche l'ouverture de la fiche ; les saisies ne sont pas chiffrées. */
  (function(){
-  var D=document,H=D.documentElement,MIN=4,ITER=150000,KEY="fs-mdp",SES="fs-mdp-ok-",RET="fs-mdp-retirer";
+  var D=document,H=D.documentElement,MIN=4,ITER=150000,KEY="fs-mdp",SES="fs-mdp-ok-";
   var P=window.FS_PAGE||(location.pathname.split("/").pop()||"index").replace(/\.html?$/,"");
-  var KN={inventaire:"inv_admin_k","formations-admin":"form_admin_k","evacuation-admin":"evac_admin_k","controles-admin":"ctrl_admin_k"}[P]||"";
-  /* données d'une fiche sans code d'origine, pour pouvoir la vider si tout est perdu */
-  var DON={bilan:["fb"],refus:["fr"],trousses:["flc_vierge","flc_vierge_corrompu","flc_vierge_sauv","flc_vierge_sync"],formations:["fs_formations","fs_formations_corrompu"],evacuation:["fs_evacuation","fs_evacuation_corrompu"],controles:["fs_controles","fs_controles_corrompu"]}[P]||[];
+  /* données de chaque fiche, pour pouvoir la vider si mot de passe et code de secours sont perdus */
+  var DON={bilan:["fb"],refus:["fr"],trousses:["flc_vierge","flc_vierge_corrompu","flc_vierge_sauv","flc_vierge_sync"],formations:["fs_formations","fs_formations_corrompu"],evacuation:["fs_evacuation","fs_evacuation_corrompu"],controles:["fs_controles","fs_controles_corrompu"],inventaire:["flc","flc_corrompu","flc_sauv","flc_sync"],"formations-admin":["fs_formations_admin","fs_formations_admin_corrompu"],"evacuation-admin":["fs_evacuation_admin","fs_evacuation_admin_corrompu"],"controles-admin":["fs_controles_admin","fs_controles_admin_corrompu"]}[P]||[];
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);return true}catch(e){return v===undefined?null:false}}
   function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return null}}
   function bon(x){return !!x&&typeof x.s==="string"&&typeof x.h==="string"&&typeof x.i==="number"}
@@ -44,6 +42,8 @@
   function ecrit(v){var o=tous();if(v)o[P]=v;else delete o[P];return ls(KEY,JSON.stringify(o))}
   function ouvert(){var m=lu(P);return !m||ss(SES+P)===m.p.h}
   function style(id,t){if(D.getElementById(id))return;var s=D.createElement("style");s.id=id;s.textContent=t;D.head.appendChild(s)}
+  /* une seule fois : tous les anciens codes et mots de passe de fiches sont retirés de l'appareil */
+  if(ls("fs-mdp-raz")!=="1"){[KEY,"inv_admin_k","form_admin_k","evac_admin_k","ctrl_admin_k"].forEach(function(k){ls(k,null)});ls("fs-mdp-raz","1")}
   /* accueil et organismes : un cadenas sur les fiches qui ont un mot de passe sur cet appareil */
   if(H.hasAttribute("data-hub")){var marque=function(){var o=tous();[].forEach.call(D.querySelectorAll("a.card[href]"),function(a){var p=a.getAttribute("href").replace(/\.html?$/,""),ic=a.querySelector(".ic");
     if(!ic||/\?/.test(p))return;var i=ic.querySelector("i"),m=o[p]&&bon(o[p].p);if(m&&!i){i=D.createElement("i");i.setAttribute("aria-hidden","true");i.className="fs-cad";i.textContent="🔒";ic.appendChild(i)}else if(!m&&i&&i.className==="fs-cad")i.remove()})};
@@ -82,10 +82,9 @@
    DET=true;pose(porte,[el("h2",{t:"🔑 Code de secours"}),el("p",{t:intro+" Notez ce code et gardez-le à part : il permet de choisir un nouveau mot de passe en cas d'oubli. Il ne sera plus affiché."}),el("div",{c:"c",id:"code",t:c}),cp,el("button",{c:"p",id:"note",t:"J'ai noté le code",f:apres})])})}
   function ouvre(){H.classList.remove("fs-ferme");if(hote){hote.remove();hote=null;DET=false}bloc();scrollTo(0,0)}
   /* ---- bloc en bas de la fiche ---- */
-  function bloc(msg){var m=lu(P),k=KN&&ls(KN),K=[];if(msg)K.push(el("p",{role:"status",id:"dit",t:msg}));
-   if(KN&&!k&&!m){K.push(el("p",{t:"Cette fiche demande son code à chaque ouverture."}),el("button",{id:"ret",t:"Retirer le mot de passe sur cet appareil",f:function(){ss(RET,P);location.reload()}}),el("p",{c:"m",t:"Le code sera demandé une dernière fois. Vous pourrez ensuite le remettre, ou choisir votre propre mot de passe."}))}
-   else if(m)K.push(el("p",{t:"Un mot de passe est demandé à l'ouverture de cette fiche, sur cet appareil."}),el("button",{c:"p",id:"verr",t:"🔒 Verrouiller maintenant",f:function(){ss(SES+P,null);H.classList.add("fs-ferme");porte();scrollTo(0,0)}}),el("button",{id:"chg",t:"Changer le mot de passe",f:changer}),el("button",{c:"r",id:"ret",t:"Retirer le mot de passe",f:retirer}));
-   else K.push(el("p",{t:KN?"Aucun mot de passe n'est demandé sur cet appareil.":"Cette fiche s'ouvre sans mot de passe."}),el("button",{c:"p",id:"met",t:KN?"Choisir mon propre mot de passe":"Mettre un mot de passe",f:mettre}),KN?el("button",{id:"rem",t:"Remettre le code de la fiche",f:function(){ls(KN,null);location.reload()}}):null);
+  function bloc(msg){var m=lu(P),K=[];if(msg)K.push(el("p",{role:"status",id:"dit",t:msg}));
+   if(m)K.push(el("p",{t:"Un mot de passe est demandé à l'ouverture de cette fiche, sur cet appareil."}),el("button",{c:"p",id:"verr",t:"🔒 Verrouiller maintenant",f:function(){ss(SES+P,null);H.classList.add("fs-ferme");porte();scrollTo(0,0)}}),el("button",{id:"chg",t:"Changer le mot de passe",f:changer}),el("button",{c:"r",id:"ret",t:"Retirer le mot de passe",f:retirer}));
+   else K.push(el("p",{t:"Cette fiche s'ouvre sans mot de passe."}),el("button",{c:"p",id:"met",t:"Mettre un mot de passe",f:mettre}));
    K.push(el("p",{c:"m",style:"margin-top:12px",t:"Ce réglage vaut pour cette fiche, sur cet appareil seulement. Le mot de passe empêche de l'ouvrir ; les saisies ne sont pas chiffrées."}));pose(false,K)}
   function retour(){return el("button",{id:"ann",t:"Annuler",f:function(){bloc()}})}
   function mettre(){DET=true;var a=champ("nv","Nouveau mot de passe ("+MIN+" caractères minimum)"),e=err(),b=el("button",{c:"p",id:"okb",t:"Enregistrer"}),f=suite(b,e,function(non){if(a.i.value.length<MIN)return non("Il faut au moins "+MIN+" caractères.");return garde(false,a.i.value,function(){bloc("Mot de passe enregistré.")},"Mot de passe enregistré.")});
@@ -101,12 +100,11 @@
     f=suite(b,e,function(non){if(!norme(c.value))return non("Saisissez le code de secours.");if(a.i.value.length<MIN)return non("Il faut au moins "+MIN+" caractères.");return(bon(m.r)?ok(m.r,norme(c.value)):Promise.resolve(false)).then(function(g){if(!g)return non("Code de secours incorrect.");return garde(true,a.i.value,ouvre,"Mot de passe changé, l'ancien code de secours ne fonctionne plus.")})});
    b.onclick=f;entree([c,a],f);
    pose(true,[el("h2",{t:"Mot de passe oublié"}),el("p",{t:"Saisissez le code de secours reçu avec le mot de passe, puis choisissez un nouveau mot de passe."}),el("label",{"for":"sec",t:"Code de secours"}),c].concat(a.k,[voir([a]),e,b,
-    KN?el("button",{id:"orig",t:"Utiliser le code d'origine de la fiche",f:function(){ecrit(null);ls(KN,null);ss(SES+P,null);location.reload()}}):DON.length?el("button",{id:"perdu",t:"J'ai aussi perdu le code de secours",f:perdu}):null,el("button",{id:"ann",t:"Retour",f:function(){porte()}})]));c.focus()}
+    DON.length?el("button",{id:"perdu",t:"J'ai aussi perdu le code de secours",f:perdu}):null,el("button",{id:"ann",t:"Retour",f:function(){porte()}})]));c.focus()}
   function perdu(){var b=el("button",{c:"r",id:"vide",t:"Vider cette fiche et retirer le mot de passe"});b.onclick=function(){if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore pour tout effacer";return}DON.forEach(function(k){ls(k,null)});ecrit(null);ss(SES+P,null);location.reload()};
    pose(true,[el("h2",{t:"Code de secours perdu"}),el("p",{t:"Sans mot de passe ni code de secours, la fiche ne peut être rouverte que vide. Tout ce qui y est saisi sur cet appareil sera effacé, sans retour possible. Vos autres fiches ne sont pas touchées."}),el("p",{t:"Si vous avez exporté une sauvegarde, vous pourrez l'importer ensuite."}),b,el("button",{id:"ann",t:"Retour",f:oubli})])}
   /* ---- démarrage ---- */
   addEventListener("DOMContentLoaded",function(){
-   if(KN&&D.getElementById("d")&&D.getElementById("pw")){/* écran du code d'origine */H.classList.remove("fs-ferme");window.fsRet=ss(RET)===P;ss(RET,null);if(window.fsRet&&D.getElementById("rm")){D.getElementById("rm").checked=true;var q=D.querySelector("#box p");if(q)q.textContent="Tapez le code une dernière fois : il ne sera plus demandé sur cet appareil."}return}
-   var r=window.fsRet;window.fsRet=0;if(!ouvert())porte();else{DET=r;bloc(r&&KN&&ls(KN)?"C'est fait.":"");if(r&&hote)hote.scrollIntoView({block:"center"})}});
+   if(!ouvert())porte();else bloc()});
  })();
 })();
