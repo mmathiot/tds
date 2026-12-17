@@ -1,4 +1,4 @@
-/* Fiches pratiques (hors de Claude) : mêmes fonctions que dans Claude pour l'enregistrement des fichiers, mode hors connexion, bouton Accueil. */
+/* Fiches pratiques (hors de Claude) : mêmes fonctions que dans Claude pour l'enregistrement des fichiers, mode hors connexion, bouton Accueil, mot de passe par fiche. */
 (function(){
  /* 1. « claude.use("downloads").save({filename,data}) » : les fiches l'utilisent pour exporter PDF et sauvegardes.
     Téléphone : feuille de partage (enregistrer dans Fichiers, envoyer…). Sinon : téléchargement normal. */
@@ -27,4 +27,86 @@
   a.href=org?"organisme.html?o="+encodeURIComponent(org.id):"./";a.className="fs-home";a.setAttribute("aria-label",org?"Retour à l'organisme "+org.name:"Retour à l'accueil des fiches");a.textContent=org?"‹ "+org.name:"‹ Accueil des fiches";
   a.style.cssText="display:block;background:#1a3366;color:#fff;font:600 14px/20px system-ui,-apple-system,sans-serif;padding:9px 14px;margin-bottom:8px;border-radius:10px;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
   document.body.insertBefore(a,document.body.firstChild)});
+ /* 5. mot de passe facultatif de chaque fiche, propre à cet appareil. On ne garde que des empreintes (PBKDF2 et sel aléatoire), jamais le mot de passe.
+    Il empêche l'ouverture de la fiche ; les saisies ne sont pas chiffrées. Les fiches de « ccasrbx » gardent en plus leur code d'origine :
+    le retirer ici revient à rester connecté sur cet appareil, le remettre à oublier l'appareil. */
+ (function(){
+  var D=document,H=D.documentElement,MIN=4,ITER=150000,KEY="fs-mdp",SES="fs-mdp-ok-",RET="fs-mdp-retirer";
+  var P=window.FS_PAGE||(location.pathname.split("/").pop()||"index").replace(/\.html?$/,"");
+  var KN={inventaire:"inv_admin_k","formations-admin":"form_admin_k","evacuation-admin":"evac_admin_k","controles-admin":"ctrl_admin_k"}[P]||"";
+  /* données d'une fiche sans code d'origine, pour pouvoir la vider si tout est perdu */
+  var DON={bilan:["fb"],refus:["fr"],trousses:["flc_vierge","flc_vierge_corrompu","flc_vierge_sauv","flc_vierge_sync"],formations:["fs_formations","fs_formations_corrompu"],evacuation:["fs_evacuation","fs_evacuation_corrompu"],controles:["fs_controles","fs_controles_corrompu"]}[P]||[];
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);return true}catch(e){return v===undefined?null:false}}
+  function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return null}}
+  function bon(x){return !!x&&typeof x.s==="string"&&typeof x.h==="string"&&typeof x.i==="number"}
+  function tous(){try{var o=JSON.parse(ls(KEY)||"{}");return o&&typeof o==="object"&&!Array.isArray(o)?o:{}}catch(e){return {}}}
+  function lu(p){var o=tous()[p];return o&&bon(o.p)?o:null}
+  function ecrit(v){var o=tous();if(v)o[P]=v;else delete o[P];return ls(KEY,JSON.stringify(o))}
+  function ouvert(){var m=lu(P);return !m||ss(SES+P)===m.p.h}
+  function style(id,t){if(D.getElementById(id))return;var s=D.createElement("style");s.id=id;s.textContent=t;D.head.appendChild(s)}
+  /* accueil et organismes : un cadenas sur les fiches qui ont un mot de passe sur cet appareil */
+  if(H.hasAttribute("data-hub")){var marque=function(){var o=tous();[].forEach.call(D.querySelectorAll("a.card[href]"),function(a){var p=a.getAttribute("href").replace(/\.html?$/,""),ic=a.querySelector(".ic");
+    if(!ic||/\?/.test(p))return;var i=ic.querySelector("i"),m=o[p]&&bon(o[p].p);if(m&&!i){i=D.createElement("i");i.setAttribute("aria-hidden","true");i.className="fs-cad";i.textContent="🔒";ic.appendChild(i)}else if(!m&&i&&i.className==="fs-cad")i.remove()})};
+   addEventListener("DOMContentLoaded",function(){marque();var l=D.getElementById("list");if(l&&window.MutationObserver)new MutationObserver(marque).observe(l,{childList:true})});addEventListener("pageshow",marque);return}
+  style("fs-mdp-css","html.fs-ferme body>*:not(.fs-mdp):not(.fs-home){display:none!important}@media print{.fs-mdp{display:none!important}}");
+  if(!ouvert())H.classList.add("fs-ferme");
+  /* ---- empreintes ---- */
+  function b64(u){var s="",i;for(i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
+  function unb(s){var b=atob(s),u=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+  function der(t,s,n){var c=window.crypto&&crypto.subtle;if(!c)return Promise.reject(new Error("nocrypto"));
+   return c.importKey("raw",new TextEncoder().encode(t.normalize("NFKC")),"PBKDF2",false,["deriveBits"]).then(function(k){return c.deriveBits({name:"PBKDF2",salt:s,iterations:n,hash:"SHA-256"},k,256)}).then(function(b){return b64(new Uint8Array(b))})}
+  function emp(t){var s=crypto.getRandomValues(new Uint8Array(16));return der(t,s,ITER).then(function(h){return{s:b64(s),h:h,i:ITER}})}
+  function ok(x,t){return der(t,unb(x.s),x.i).then(function(h){return h===x.h})}
+  var AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  function code(){var u=crypto.getRandomValues(new Uint8Array(12)),s="",i;for(i=0;i<12;i++){s+=AL.charAt(u[i]&31);if(i%4===3&&i<11)s+="-"}return s}
+  function norme(c){return String(c).toUpperCase().replace(/[^A-Z0-9]/g,"")}
+  /* ---- affichage, isolé du style de la fiche ---- */
+  var CSS=":host{display:block;font:16px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink,#14202e);margin:10px 0}*{box-sizing:border-box}"
+   +"details,.b0{background:var(--card,#fff);border:1px solid var(--line,#cdd5e1);border-radius:12px;overflow:hidden}summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:10px 14px;background:#1a3366;color:#fff;font-weight:700;font-size:15px;letter-spacing:.02em}summary::-webkit-details-marker{display:none}summary:after{content:'▼';font-size:12px}details[open] summary:after{content:'▲'}"
+   +".b{padding:12px}.b0{padding:18px 14px;margin-top:8px}p{margin:0 0 10px}.m{color:var(--mut,#5b6878);font-size:14px}h2{font-size:19px;margin:0 0 10px;color:var(--ink,#14202e)}label{display:block;font-size:14px;font-weight:600;color:var(--mut,#5b6878);margin:10px 0 4px}"
+   +"input[type=text],input[type=password]{width:100%;min-height:46px;padding:10px 12px;font:inherit;font-size:16px;border:1px solid var(--line,#cdd5e1);border-radius:10px;background:var(--bg,#f4f6fa);color:inherit}label.v{display:flex;gap:10px;align-items:center;min-height:44px;margin:4px 0;font-size:15px;font-weight:400;color:inherit}label.v input{width:22px;height:22px;margin:0;accent-color:#1a3366}"
+   +"button{display:block;width:100%;min-height:46px;margin:8px 0 0;padding:10px 12px;font:inherit;font-weight:600;border:1px solid var(--line,#cdd5e1);border-radius:10px;background:var(--card,#fff);color:inherit;cursor:pointer}button.p{background:#1a3366;border-color:#1a3366;color:#fff}button.r{border-color:#c71414;color:var(--red,#c71414)}button:disabled{opacity:.55}:focus-visible{outline:3px solid #e0a21b;outline-offset:2px}"
+   +"@media(prefers-color-scheme:dark){summary,button.p{background:var(--navy,#6f93e0);border-color:transparent;color:#0c1220}}.e{color:var(--red,#c71414);font-weight:600;font-size:15px;margin:10px 0 0}.c{font:700 23px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:center;border:1px dashed var(--mut,#5b6878);border-radius:10px;padding:14px 6px;margin:10px 0;user-select:all;-webkit-user-select:all}";
+  var hote,R,DET=false;
+  function el(t,p,k){var e=D.createElement(t),n;for(n in p||{}){if(n==="t")e.textContent=p[n];else if(n==="c")e.className=p[n];else if(n==="f")e.onclick=p[n];else e.setAttribute(n,p[n])}(k||[]).forEach(function(x){x&&e.appendChild(x)});return e}
+  function pose(porte,kids){if(!hote){hote=el("div",{c:"fs-mdp"});R=hote.attachShadow({mode:"open"});D.body.appendChild(hote)}R.textContent="";R.appendChild(el("style",{t:CSS}));
+   if(porte)R.appendChild(el("div",{c:"b0"},kids));else{var d=el("details",{},[el("summary",{t:"MOT DE PASSE DE LA FICHE"}),el("div",{c:"b"},kids)]);d.open=DET;d.ontoggle=function(){DET=d.open};R.appendChild(d)}}
+  function champ(id,l,ac){var i=el("input",{type:"password",id:id,maxlength:"64",autocomplete:ac||"new-password",autocapitalize:"off",spellcheck:"false"});return{i:i,k:[el("label",{"for":id,t:l}),i]}}
+  function voir(a){var c=el("input",{type:"checkbox",id:"voir"});c.onchange=function(){a.forEach(function(x){x.i.type=c.checked?"text":"password"})};return el("label",{c:"v"},[c,el("span",{t:a.length>1?"Afficher les mots de passe":"Afficher le mot de passe"})])}
+  function suite(b,er,f){/* un seul envoi à la fois, message en cas d'erreur */return function(){if(b.disabled)return;er.hidden=true;b.disabled=true;var non=function(m){er.textContent=m;er.hidden=false;b.disabled=false};
+   try{var r=f(non);if(r&&r.then)r.then(null,function(e){non(e&&e.message==="nocrypto"?"Mot de passe indisponible : ouvrez la fiche par son adresse en https.":"Enregistrement impossible sur cet appareil.")})}catch(e){non("Enregistrement impossible sur cet appareil.")}}}
+  function entree(a,f){a.forEach(function(x){(x.i||x).onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();f()}}})}
+  function err(){var e=el("p",{c:"e",role:"alert"});e.hidden=true;return e}
+  function garde(porte,nv,apres,intro){var c=code();return Promise.all([emp(nv),emp(norme(c))]).then(function(v){if(!ecrit({p:v[0],r:v[1]}))throw new Error("plein");ss(SES+P,v[0].h);
+   var cp=el("button",{t:"Copier le code",f:function(){try{navigator.clipboard.writeText(c).then(function(){cp.textContent="Code copié ✓"},function(){cp.textContent="Copie impossible : recopiez-le"})}catch(e){cp.textContent="Copie impossible : recopiez-le"}}});
+   DET=true;pose(porte,[el("h2",{t:"🔑 Code de secours"}),el("p",{t:intro+" Notez ce code et gardez-le à part : il permet de choisir un nouveau mot de passe en cas d'oubli. Il ne sera plus affiché."}),el("div",{c:"c",id:"code",t:c}),cp,el("button",{c:"p",id:"note",t:"J'ai noté le code",f:apres})])})}
+  function ouvre(){H.classList.remove("fs-ferme");if(hote){hote.remove();hote=null;DET=false}bloc();scrollTo(0,0)}
+  /* ---- bloc en bas de la fiche ---- */
+  function bloc(msg){var m=lu(P),k=KN&&ls(KN),K=[];if(msg)K.push(el("p",{role:"status",id:"dit",t:msg}));
+   if(KN&&!k&&!m){K.push(el("p",{t:"Cette fiche demande son code à chaque ouverture."}),el("button",{id:"ret",t:"Retirer le mot de passe sur cet appareil",f:function(){ss(RET,P);location.reload()}}),el("p",{c:"m",t:"Le code sera demandé une dernière fois. Vous pourrez ensuite le remettre, ou choisir votre propre mot de passe."}))}
+   else if(m)K.push(el("p",{t:"Un mot de passe est demandé à l'ouverture de cette fiche, sur cet appareil."}),el("button",{c:"p",id:"verr",t:"🔒 Verrouiller maintenant",f:function(){ss(SES+P,null);H.classList.add("fs-ferme");porte();scrollTo(0,0)}}),el("button",{id:"chg",t:"Changer le mot de passe",f:changer}),el("button",{c:"r",id:"ret",t:"Retirer le mot de passe",f:retirer}));
+   else K.push(el("p",{t:KN?"Aucun mot de passe n'est demandé sur cet appareil.":"Cette fiche s'ouvre sans mot de passe."}),el("button",{c:"p",id:"met",t:KN?"Choisir mon propre mot de passe":"Mettre un mot de passe",f:mettre}),KN?el("button",{id:"rem",t:"Remettre le code de la fiche",f:function(){ls(KN,null);location.reload()}}):null);
+   K.push(el("p",{c:"m",style:"margin-top:12px",t:"Ce réglage vaut pour cette fiche, sur cet appareil seulement. Le mot de passe empêche de l'ouvrir ; les saisies ne sont pas chiffrées."}));pose(false,K)}
+  function retour(){return el("button",{id:"ann",t:"Annuler",f:function(){bloc()}})}
+  function mettre(){DET=true;var a=champ("nv","Nouveau mot de passe ("+MIN+" caractères minimum)"),e=err(),b=el("button",{c:"p",id:"okb",t:"Enregistrer"}),f=suite(b,e,function(non){if(a.i.value.length<MIN)return non("Il faut au moins "+MIN+" caractères.");return garde(false,a.i.value,function(){bloc("Mot de passe enregistré.")},"Mot de passe enregistré.")});
+   b.onclick=f;entree([a],f);pose(false,a.k.concat([voir([a]),e,b,retour()]));a.i.focus()}
+  function changer(){DET=true;var v=champ("ac","Mot de passe actuel","current-password"),a=champ("nv","Nouveau mot de passe ("+MIN+" caractères minimum)"),e=err(),b=el("button",{c:"p",id:"okb",t:"Enregistrer"}),f=suite(b,e,function(non){if(!v.i.value)return non("Saisissez le mot de passe actuel.");if(a.i.value.length<MIN)return non("Il faut au moins "+MIN+" caractères.");return ok(lu(P).p,v.i.value).then(function(g){if(!g)return non("Mot de passe actuel incorrect.");return garde(false,a.i.value,function(){bloc("Mot de passe changé.")},"Mot de passe changé, l'ancien code de secours ne fonctionne plus.")})});
+   b.onclick=f;entree([v,a],f);pose(false,v.k.concat(a.k,[voir([v,a]),e,b,retour()]));v.i.focus()}
+  function retirer(){DET=true;var v=champ("ac","Mot de passe actuel","current-password"),e=err(),b=el("button",{c:"p",id:"okb",t:"Retirer le mot de passe"}),f=suite(b,e,function(non){if(!v.i.value)return non("Saisissez le mot de passe actuel.");return ok(lu(P).p,v.i.value).then(function(g){if(!g)return non("Mot de passe actuel incorrect.");if(!ecrit(null))throw new Error("plein");ss(SES+P,null);bloc("Mot de passe retiré.")})});
+   b.onclick=f;entree([v],f);pose(false,v.k.concat([voir([v]),e,b,retour()]));v.i.focus()}
+  /* ---- fiche fermée ---- */
+  function porte(msg){var v=champ("pw","Mot de passe","current-password"),e=err(),b=el("button",{c:"p",id:"okb",t:"Ouvrir"}),f=suite(b,e,function(non){if(!v.i.value)return non("Saisissez le mot de passe.");return ok(lu(P).p,v.i.value).then(function(g){if(!g){v.i.value="";v.i.focus();return non("Mot de passe incorrect.")}ss(SES+P,lu(P).p.h);ouvre()})});
+   b.onclick=f;entree([v],f);pose(true,[el("h2",{t:"🔒 "+(D.title||"Cette fiche")}),el("p",{c:"m",t:"Cette fiche est protégée par un mot de passe sur cet appareil."})].concat(v.k,[e,b,el("button",{id:"oubli",t:"Mot de passe oublié ?",f:oubli})]));setTimeout(function(){v.i.focus()},30)}
+  function oubli(){var m=lu(P),e=err(),b=el("button",{c:"p",id:"okb",t:"Enregistrer ce mot de passe"}),c=el("input",{type:"text",id:"sec",autocomplete:"off",autocapitalize:"characters",spellcheck:"false",placeholder:"XXXX-XXXX-XXXX"}),a=champ("nv","Nouveau mot de passe ("+MIN+" caractères minimum)"),
+    f=suite(b,e,function(non){if(!norme(c.value))return non("Saisissez le code de secours.");if(a.i.value.length<MIN)return non("Il faut au moins "+MIN+" caractères.");return(bon(m.r)?ok(m.r,norme(c.value)):Promise.resolve(false)).then(function(g){if(!g)return non("Code de secours incorrect.");return garde(true,a.i.value,ouvre,"Mot de passe changé, l'ancien code de secours ne fonctionne plus.")})});
+   b.onclick=f;entree([c,a],f);
+   pose(true,[el("h2",{t:"Mot de passe oublié"}),el("p",{t:"Saisissez le code de secours reçu avec le mot de passe, puis choisissez un nouveau mot de passe."}),el("label",{"for":"sec",t:"Code de secours"}),c].concat(a.k,[voir([a]),e,b,
+    KN?el("button",{id:"orig",t:"Utiliser le code d'origine de la fiche",f:function(){ecrit(null);ls(KN,null);ss(SES+P,null);location.reload()}}):DON.length?el("button",{id:"perdu",t:"J'ai aussi perdu le code de secours",f:perdu}):null,el("button",{id:"ann",t:"Retour",f:function(){porte()}})]));c.focus()}
+  function perdu(){var b=el("button",{c:"r",id:"vide",t:"Vider cette fiche et retirer le mot de passe"});b.onclick=function(){if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore pour tout effacer";return}DON.forEach(function(k){ls(k,null)});ecrit(null);ss(SES+P,null);location.reload()};
+   pose(true,[el("h2",{t:"Code de secours perdu"}),el("p",{t:"Sans mot de passe ni code de secours, la fiche ne peut être rouverte que vide. Tout ce qui y est saisi sur cet appareil sera effacé, sans retour possible. Vos autres fiches ne sont pas touchées."}),el("p",{t:"Si vous avez exporté une sauvegarde, vous pourrez l'importer ensuite."}),b,el("button",{id:"ann",t:"Retour",f:oubli})])}
+  /* ---- démarrage ---- */
+  addEventListener("DOMContentLoaded",function(){
+   if(KN&&D.getElementById("d")&&D.getElementById("pw")){/* écran du code d'origine */H.classList.remove("fs-ferme");window.fsRet=ss(RET)===P;ss(RET,null);if(window.fsRet&&D.getElementById("rm")){D.getElementById("rm").checked=true;var q=D.querySelector("#box p");if(q)q.textContent="Tapez le code une dernière fois : il ne sera plus demandé sur cet appareil."}return}
+   var r=window.fsRet;window.fsRet=0;if(!ouvert())porte();else{DET=r;bloc(r&&KN&&ls(KN)?"C'est fait.":"");if(r&&hote)hote.scrollIntoView({block:"center"})}});
+ })();
 })();
