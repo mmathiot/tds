@@ -113,13 +113,12 @@ input[type=file]{width:100%;min-height:46px;padding:9px;border:1px dashed var(--
  <div class="stack"><button class="btn" id="bType" type="button">+ Ajouter une formation</button><button class="btn pri" id="bCfg" type="button" disabled>Enregistrer les réglages</button><button class="btn" id="bUnd" type="button" hidden>Annuler les modifications</button></div>
  <p class="hint" id="cfgM" role="status"></p>
 </div></details>
-<details id="dSav"><summary>SAUVEGARDE</summary><div class="b">
+<details id="dSav"><summary>SAUVEGARDE DES FICHES</summary><div class="b">
  <p class="hint" id="savT" style="margin-top:0">Vos données sont déjà enregistrées sur votre compte. Ce fichier est une copie de secours : formations, sessions programmées, sites, formateurs et réglages.</p>
- <button class="btn pri" id="bSav" type="button" style="width:100%" disabled>Sauvegarder tout</button><p class="hint" id="savI"></p>
+ <button class="btn pri" id="bSav" type="button" style="width:100%" disabled>Exporter les fiches</button><p class="hint" id="savI"></p>
  <label class="f" for="fRes">Importer une sauvegarde</label><input type="file" id="fRes" accept=".json,application/json">
  <div id="resP" class="box" hidden><p id="resT" style="margin:0 0 10px;font-size:15px"></p><div class="stack"><button class="btn pri" id="bMer" type="button">Ajouter seulement ce qui manque</button><button class="btn dng" id="bRep" type="button">Tout remplacer</button></div></div>
- <p class="hint" id="resM" role="status"></p><button class="btn" id="bBack" type="button" style="width:100%" hidden>Annuler (revenir à l'état d'avant)</button>
- <div id="csvB" hidden><label class="f" style="margin-top:18px">Liste pour Excel</label><button class="btn" id="bCsv" type="button" style="width:100%">Exporter la liste</button></div></div></details>
+ <p class="hint" id="resM" role="status"></p><button class="btn" id="bBack" type="button" style="width:100%" hidden>Annuler (revenir à l'état d'avant)</button></div></details>
 
 <style>
 dialog{width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card);color:var(--ink)}
@@ -568,9 +567,7 @@ async function report(){await lib();const{PDFDocument,StandardFonts,rgb}=PDFLib,
   for(const[n2,l]of L){put(n2,M+6,9.5,B,INK,108);FT.forEach((t,i)=>{const g=l.filter(r=>fam(r.type)===t.id).map(stOf),k=g.filter(v=>v==="ok"||v==="soon").length,z=g.filter(v=>v==="exp").length;put(String(k)+(z?"  ("+z+" expirée"+(z>1?"s":"")+")":""),M+120+i*cw,9.5,k?B:F,k?INK:GR,cw-6)});y+=15}}
  pages.forEach((p,i)=>{pg=p;y=H-24;const s="Page "+(i+1)+" / "+pages.length;put(s,W-M-F.widthOfTextAtSize(s,8),8,F,GR)});
  return{pd,pages:doc.pages,B}}
-const csv=()=>"﻿"+[["Nom","Prénom","Site","Formation","Date de la formation","Date de validité","État"]].concat([...rows].sort((a,b)=>cmp(a.type,b.type)||cmp(a.date,b.date)||cmp(key(a),key(b))).map(r=>[r.nom,r.prenom,siteN(r),T(r.type).nom,fr(r.date),fr(end(r)),LAB[stOf(r)]])).map(l=>l.map(v=>'"'+String(v).replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"').join(";")).join("\r\n");
 $("bPdf").onclick=e=>output(e.currentTarget,"pdf",report,"suivi-formations-"+today());$("bPrint").onclick=e=>output(e.currentTarget,"print",report);
-$("bCsv").onclick=async e=>{const b=e.currentTarget,o=b.textContent;b.disabled=true;try{await DL.save({filename:"suivi-formations-"+today()+".csv",data:new TextEncoder().encode(csv())});b.textContent="Fichier prêt ✓"}catch(x){b.textContent=x&&x.code==="declined"?o:"Export impossible"}setTimeout(()=>{b.textContent=o;b.disabled=false},1800)};
 /* ---------- sauvegarde complète et restauration ---------- */
 const FMT="suivi-formations",obj=e=>Object.fromEntries(e),stb=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?obj(Object.entries(v).sort((a,b)=>cmp(a[0],b[0]))):v);
 const dump=()=>({format:FMT,version:1,date:new Date().toISOString(),reglages:cfg,organisme:org,sites:{liste:sites},formations:obj(rows.map(r=>[r.id,clean(r)])),sessions:obj(sess.map(x=>[x.id,sData(x)])),agents:obj([...ag]),distincts:{paires:[...dist]}});
@@ -611,7 +608,7 @@ $("bSav").onclick=async()=>{const b=$("bSav"),o=b.textContent,d=dump(),txt=JSON.
 /* ---------- démarrage ---------- */
 render();
 const use=async n=>{try{return window.claude?await claude.use(n):null}catch(e){return null}};
-use("downloads").then(d=>{if(d){DL=d;$("bPdf").hidden=$("csvB").hidden=false;sesList()}});
+use("downloads").then(d=>{if(d){DL=d;$("bPdf").hidden=false;sesList()}});
 (async()=>{const slow=setTimeout(()=>status("Les données ne répondent pas encore. Vérifiez la connexion.",true),10000);
  try{const F=LOCAL.key+"_nt",k=LOCAL.key;if(!localStorage.getItem(F)){const o=JSON.parse(localStorage.getItem(k)||"null");if(o&&typeof o==="object"){const A=[["ext","Manipulation d'extincteurs",24],["gfsf","Guide-file / Serre-file",36],["sst","S.S.T. Initial",24],["sstm","S.S.T. MAC",24,"sst"],["prap","P.R.A.P. Initial",24],["prapr","P.R.A.P. Recyclage",24,"prap"],["afg1","A.F.G.S.U. 1 Initial",48],["afg1r","A.F.G.S.U. 1 Recyclage",48,"afg1"],["afg2","A.F.G.S.U. 2 Initial",48],["afg2r","A.F.G.S.U. 2 Recyclage",48,"afg2"]],u=new Set(Object.values(o).filter(v=>v&&typeof v==="object"&&typeof v.type==="string").map(v=>v.type)),C="config/reglages",c=o[C],T0=c&&Array.isArray(c.types)?c.types:A.filter(a=>u.has(a[0])).map(a=>({id:a[0],nom:a[1],mois:a[2],rec:a[3]||"",objectifs:[],contenu:"",attest:a[0]==="ext"||a[0]==="gfsf"})),types=T0.filter(t=>u.has(t.id)||T0.some(z=>z.rec===t.id&&u.has(z.id))||!A.some(a=>a[0]===t.id&&a[1]===t.nom));if(c||types.length){o[C]={alerte:6,...c,types};localStorage.setItem(k,JSON.stringify(o))}}localStorage.setItem(F,"1")}}catch(e){}
  let db=null;if(LOCAL){try{db=localDb(LOCAL.key)}catch(e){}$("savT").textContent="Vos données restent sur cet appareil et ne sont envoyées nulle part. Faites une sauvegarde après chaque changement important : elle sert aussi à retrouver la liste sur un autre appareil."}else db=await use("db");
