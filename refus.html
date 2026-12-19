@@ -61,6 +61,8 @@ h1{font-size:19px;line-height:1.25}
 <div class="bar">
  <button id="bNew">Nouvelle fiche</button><button id="bCopy">Copier le résumé</button><button id="bSave">Enregistrer (.txt)</button><button id="bPdf" class="pri" hidden>Exporter en PDF</button><button id="bPrint" class="w">Imprimer</button>
 </div>
+<div class="bar"><button id="bBil" type="button">Reprendre depuis la fiche bilan</button></div>
+<p id="bilM" class="leg" role="status" aria-live="polite" hidden></p>
 <div id="app"></div>
 <p class="note">Fiche à agrafer à la fiche bilan et ensemble des documents à conserver par une personne compétente.</p>
 <script>
@@ -70,16 +72,29 @@ let tmr;const save=()=>{clearTimeout(tmr);tmr=setTimeout(()=>{try{localStorage.s
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x==="class"?e.className=a[x]:e.setAttribute(x,a[x]);k.flat().forEach(c=>e.append(c));return e};
 const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const LAB={};
-function T(key,label,type="text",ph=""){LAB[key]=label;const i=el("input",{type,placeholder:ph});i.value=D[key]||"";i.oninput=()=>{D[key]=i.value;save()};return el("div",{},el("label",{class:"f"},label),i)}
-function A(key,label,ph=""){LAB[key]=label;const i=el("textarea",{placeholder:ph});i.value=D[key]||"";i.oninput=()=>{D[key]=i.value;save()};return el("div",{},el("label",{class:"f"},label),i)}
-function N(key,label){LAB[key]=label;const i=el("input",{type:"time"});i.value=D[key]||"";i.oninput=()=>{D[key]=i.value;save()};const b=el("button",{type:"button"},"Maintenant");b.onclick=()=>{i.value=D[key]=now();save()};return el("div",{},el("label",{class:"f"},label),el("div",{class:"tm"},i,b))}
+const LAB={},REG={};
+function T(key,label,type="text",ph=""){LAB[key]=label;const i=el("input",{type,placeholder:ph});REG[key]=i;i.value=D[key]||"";i.oninput=()=>{D[key]=i.value;save()};return el("div",{},el("label",{class:"f"},label),i)}
+function A(key,label,ph=""){LAB[key]=label;const i=el("textarea",{placeholder:ph});REG[key]=i;i.value=D[key]||"";i.oninput=()=>{D[key]=i.value;save()};return el("div",{},el("label",{class:"f"},label),i)}
+function N(key,label){LAB[key]=label;const i=el("input",{type:"time"});REG[key]=i;i.value=D[key]||"";i.oninput=()=>{D[key]=i.value;save()};const b=el("button",{type:"button"},"Maintenant");b.onclick=()=>{i.value=D[key]=now();save()};return el("div",{},el("label",{class:"f"},label),el("div",{class:"tm"},i,b))}
 function C(key,label,opts,o={}){LAB[key]=label;const sel=o.one?(D[key]||""):(D[key]||[]);const w=el("div",{class:"ch"+(o.cls?" "+o.cls:"")});
  opts.forEach(op=>{const b=el("button",{type:"button","aria-pressed":o.one?sel===op:sel.includes(op)},op);
   b.onclick=()=>{if(o.one){D[key]=D[key]===op?"":op;[...w.children].forEach(x=>x.setAttribute("aria-pressed",x.textContent===D[key]))}else{const a=D[key]||[];D[key]=a.includes(op)?a.filter(x=>x!==op):[...a,op];b.setAttribute("aria-pressed",D[key].includes(op))}save()};w.append(b)});
  return el("div",{},label?el("label",{class:"f"},label):"",w)}
 const sec=(title,body,red,open=true)=>el("details",open?{open:""}:{},el("summary",{class:red?"r":""},title),el("div",{class:"b"},body));
 const app=document.getElementById("app");
+/* reprise des informations de la fiche bilan en cours (même appareil) : seuls les champs vides sont remplis, sauf la date */
+document.getElementById("bBil").onclick=()=>{
+ const m=document.getElementById("bilM");m.hidden=false;
+ let B=null;try{B=JSON.parse(localStorage.getItem("fb")||"null")}catch(e){}
+ if(!B||typeof B!=="object"||!Object.keys(B).length){m.textContent="Aucune fiche bilan en cours sur cet appareil.";return}
+ const s=x=>typeof x==="string"?x.trim():"",pris=[],gardes=[];
+ const mets=(k,v,lab,force)=>{v=s(v);if(!v||!REG[k])return;const a=s(D[k]);if(a===v)return;if(a&&!force){gardes.push(lab);return}REG[k].value=D[k]=v;pris.push(lab)};
+ mets("date",/^\d{4}-\d\d-\d\d$/.test(s(B.date))?B.date:"","date",true);mets("sec",B.sec,"secouriste");mets("serv",B.serv,"service");mets("lieu",B.ent,"lieu");mets("tem",B.tem,"témoin");
+ mets("nom",[s(B.nom),s(B.pre)].filter(Boolean).join(" "),"victime");
+ save();
+ const dB=/^\d{4}-\d\d-\d\d$/.test(s(B.date))?" du "+s(B.date).split("-").reverse().join("/"):"";
+ m.textContent="Fiche bilan"+dB+" : "+(pris.length?"repris : "+pris.join(", ")+".":"rien de nouveau à reprendre.")+(gardes.length?" Déjà remplis, non modifiés : "+gardes.join(", ")+".":"")
+};
 
 /* signature au doigt */
 const SIGL={};

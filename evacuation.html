@@ -3,6 +3,27 @@
 <head><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1a3366"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fiches pratiques"><script src="app.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Alerte de sauvegarde : après 30 jours sans export (ou sans export du tout), un bandeau invite à exporter les fiches ; « Plus tard » le masque 7 jours. */
+(function(){var JOURS=30,PAUSE=7,CLE="fs-rappel-sav-",J=864e5;
+ var st=document.createElement("style");st.textContent="#bkRap{margin:0 0 12px;padding:10px 12px;border:1px solid #e0b84a;background:#fff4dc;color:#14202e;border-radius:10px;font:14px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}#bkRap b{display:block;margin-bottom:2px}#bkRap .r{display:flex;gap:6px;margin-top:8px}#bkRap button{flex:1;min-height:42px;padding:8px;border:1px solid #cdd5e1;border-radius:9px;background:#fff;color:#14202e;font:600 14px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}#bkRap button.p{background:#1a3366;color:#fff;border-color:#1a3366}@media(prefers-color-scheme:dark){#bkRap{background:#3a2f10;border-color:#7a6320;color:#f3e7c2}#bkRap button{background:#1b2230;color:#e8edf5;border-color:#3a4558}#bkRap button.p{background:#6f93e0;color:#0b1220;border-color:#6f93e0}}@media print{#bkRap{display:none!important}}";
+ document.head.appendChild(st);
+ window.fsRappel=function(o){
+  var id=(window.FS_FORM&&window.FS_FORM.key)||o.id,el=document.getElementById("bkRap"),t=o.derniere?new Date(o.derniere):null,n=-1,p=0;
+  if(t&&!isNaN(t.getTime()))n=Math.floor((Date.now()-t.getTime())/J);else t=null;
+  try{p=+localStorage.getItem(CLE+id)||0}catch(e){}
+  var pause=p>0&&Date.now()>=p&&Date.now()-p<PAUSE*J;
+  if(!o.donnees||(t&&n<JOURS)||pause){if(el)el.hidden=true;return}
+  if(!el){var bar=document.querySelector(".bar");if(!bar||!bar.parentNode)return;el=document.createElement("div");el.id="bkRap";el.setAttribute("role","status");bar.parentNode.insertBefore(el,bar.nextSibling)}
+  var b=document.createElement("b"),d=document.createElement("div"),r=document.createElement("div"),go=document.createElement("button"),lt=document.createElement("button");
+  b.textContent="Sauvegarde conseillée";
+  d.textContent=t?"Dernière sauvegarde : le "+("0"+t.getDate()).slice(-2)+"/"+("0"+(t.getMonth()+1)).slice(-2)+"/"+t.getFullYear()+" (il y a "+n+" jours). Le fichier d'export sert de copie de secours.":"Aucune sauvegarde exportée depuis cet appareil. Le fichier d'export sert de copie de secours.";
+  r.className="r";go.type=lt.type="button";go.className="p";go.textContent="Exporter maintenant";lt.textContent="Plus tard";
+  go.onclick=function(){if(o.ouvrir)return o.ouvrir();var s=document.getElementById("dSav");if(s){s.open=true;s.scrollIntoView({block:"start"});var x=document.getElementById("bExp")||document.getElementById("bSav");if(x&&x.focus)x.focus({preventScroll:true})}};
+  lt.onclick=function(){try{localStorage.setItem(CLE+id,String(Date.now()))}catch(e){}el.hidden=true};
+  r.append(go,lt);el.textContent="";el.append(b,d,r);el.hidden=false};
+})();
+</script>
 <title>Exercices d'évacuation</title>
 <style>
 /* même apparence que la page « Liste inventaire » */
@@ -192,7 +213,7 @@ const ouvDef=()=>{const c=S.t.decl,v=!X.h.length&&!S.adr;O=ed(X)?{ev:1,mat:1,com
 /* ---------- affichage ---------- */
 function tete(){const L=tri(),c={ok:0,soon:0,late:0,none:0};$("sel").innerHTML=`<option value="">Choisir le site…</option>`+L.map(x=>`<option value="${x.id}" ${x===X?"selected":""}>${enc(x)?"● ":""}${esc(nom(x))}</option>`).join("");
  $("pgs").innerHTML=L.map(x=>{const e=etat(x);c[e]++;return`<span class="sg ${x===X?"cur":""}" data-st="${e}" title="${esc(nom(x))}"></span>`}).join("");$("pgs").hidden=!L.length;$("pgT").textContent=(c.ok+c.soon)+" / "+L.length;
- $("pgk").innerHTML=[["ok","À jour"],["soon","Dans moins de 2 mois"],["late","En retard"],["none","À programmer"]].map(([k,l])=>`<span><i data-st="${k}"></i>${l} <b>${c[k]}</b></span>`).join("");$("bSup").disabled=!X||ed(X);$("bNew").disabled=!!X&&ed(X);$("savI").textContent=D.sav?"Dernier export : "+quand(D.sav)+".":"Aucun export fait depuis cet appareil.";
+ $("pgk").innerHTML=[["ok","À jour"],["soon","Dans moins de 2 mois"],["late","En retard"],["none","À programmer"]].map(([k,l])=>`<span><i data-st="${k}"></i>${l} <b>${c[k]}</b></span>`).join("");$("bSup").disabled=!X||ed(X);$("bNew").disabled=!!X&&ed(X);$("savI").textContent=D.sav?"Dernier export : "+quand(D.sav)+".":"Aucun export fait depuis cet appareil.";window.fsRappel&&fsRappel({id:"evacuation",derniere:D.sav,donnees:D.s.length>0});(()=>{try{window.fsEch&&fsEch(D.s.map(x=>({x,p:proch(x)})).filter(o=>o.p).map(o=>({d:o.p.d,l:60,g:nom(o.x)})))}catch(e){}})();
  const st=$("start");st.hidden=!!D.s.length;if(!D.s.length)st.innerHTML=LOCAL?.admin?`<h2>Première ouverture sur cet appareil</h2><p>Importez votre fichier de sauvegarde (sauvegarde-evacuation….json) pour retrouver vos sites et vos rapports.</p><button class="btn pri w" data-a="imp">Importer une sauvegarde</button>`:`<h2>Pour commencer</h2><p>Ajoutez votre premier site, puis préparez son exercice. Si vous avez déjà une sauvegarde, importez-la.</p><button class="btn pri w" data-a="plus">Ajouter un site</button><button class="btn w" data-a="imp">Importer une sauvegarde</button>`}
 function bandeaux(){const o=D.s.find(enc),l=$("live");l.hidden=!o||(X&&ed(X));if(!l.hidden){const k=suiv(o.c);l.innerHTML=o===X?`<b id="lt"></b><span>Étape suivante<br><strong>${k?esc(ST.find(s=>s[0]===k)[1]):""}</strong></span><button class="btn" data-s="${k}">Fait</button>`:`<b id="lt"></b><span>Exercice en cours<br><strong>${esc(nom(o))}</strong></span><button class="btn" data-f="${o.id}">Ouvrir</button>`}
  const b=$("ban");b.hidden=!(X&&ed(X));if(!b.hidden)b.innerHTML=`<span>Vous modifiez l'exercice du ${fr(X.h[X.ed].date)}</span><button class="btn pri" data-a="enr">Enregistrer</button><button class="btn" data-a="aband">Abandonner</button>`;tic()}

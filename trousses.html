@@ -3,6 +3,27 @@
 <head><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1a3366"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fiches pratiques"><script src="app.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Alerte de sauvegarde : après 30 jours sans export (ou sans export du tout), un bandeau invite à exporter les fiches ; « Plus tard » le masque 7 jours. */
+(function(){var JOURS=30,PAUSE=7,CLE="fs-rappel-sav-",J=864e5;
+ var st=document.createElement("style");st.textContent="#bkRap{margin:0 0 12px;padding:10px 12px;border:1px solid #e0b84a;background:#fff4dc;color:#14202e;border-radius:10px;font:14px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}#bkRap b{display:block;margin-bottom:2px}#bkRap .r{display:flex;gap:6px;margin-top:8px}#bkRap button{flex:1;min-height:42px;padding:8px;border:1px solid #cdd5e1;border-radius:9px;background:#fff;color:#14202e;font:600 14px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}#bkRap button.p{background:#1a3366;color:#fff;border-color:#1a3366}@media(prefers-color-scheme:dark){#bkRap{background:#3a2f10;border-color:#7a6320;color:#f3e7c2}#bkRap button{background:#1b2230;color:#e8edf5;border-color:#3a4558}#bkRap button.p{background:#6f93e0;color:#0b1220;border-color:#6f93e0}}@media print{#bkRap{display:none!important}}";
+ document.head.appendChild(st);
+ window.fsRappel=function(o){
+  var id=(window.FS_FORM&&window.FS_FORM.key)||o.id,el=document.getElementById("bkRap"),t=o.derniere?new Date(o.derniere):null,n=-1,p=0;
+  if(t&&!isNaN(t.getTime()))n=Math.floor((Date.now()-t.getTime())/J);else t=null;
+  try{p=+localStorage.getItem(CLE+id)||0}catch(e){}
+  var pause=p>0&&Date.now()>=p&&Date.now()-p<PAUSE*J;
+  if(!o.donnees||(t&&n<JOURS)||pause){if(el)el.hidden=true;return}
+  if(!el){var bar=document.querySelector(".bar");if(!bar||!bar.parentNode)return;el=document.createElement("div");el.id="bkRap";el.setAttribute("role","status");bar.parentNode.insertBefore(el,bar.nextSibling)}
+  var b=document.createElement("b"),d=document.createElement("div"),r=document.createElement("div"),go=document.createElement("button"),lt=document.createElement("button");
+  b.textContent="Sauvegarde conseillée";
+  d.textContent=t?"Dernière sauvegarde : le "+("0"+t.getDate()).slice(-2)+"/"+("0"+(t.getMonth()+1)).slice(-2)+"/"+t.getFullYear()+" (il y a "+n+" jours). Le fichier d'export sert de copie de secours.":"Aucune sauvegarde exportée depuis cet appareil. Le fichier d'export sert de copie de secours.";
+  r.className="r";go.type=lt.type="button";go.className="p";go.textContent="Exporter maintenant";lt.textContent="Plus tard";
+  go.onclick=function(){if(o.ouvrir)return o.ouvrir();var s=document.getElementById("dSav");if(s){s.open=true;s.scrollIntoView({block:"start"});var x=document.getElementById("bExp")||document.getElementById("bSav");if(x&&x.focus)x.focus({preventScroll:true})}};
+  lt.onclick=function(){try{localStorage.setItem(CLE+id,String(Date.now()))}catch(e){}el.hidden=true};
+  r.append(go,lt);el.textContent="";el.append(b,d,r);el.hidden=false};
+})();
+</script>
 <title>Inventaire des trousses</title>
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--ink:#14202e;--mut:#5b6878;--navy:#1a3366;--red:#c71414;--tint:#fde8e8;--line:#cdd5e1;--chip:#e6ebf4;--on:#1a3366;--onink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -466,7 +487,7 @@ function stats(){return TROUSSES.map(n=>{const b=D.t[n],k=ASSIGN[n]||"trousse",P
   if(!gone&&b&&b.q&&b.v)P.forEach((r,i)=>r.forEach((p,j)=>{const key=i+"-"+j,q=b.q[key];if(typeof q!=="number")return;started++;if(b.v[key]===true)ok++;if(lowQ(q,p,b.e&&b.e[key]))low++}));
   const last=lastCheck(n),due=addM(last,PERIODE_MOIS);   /* échéance dépassée = « à revérifier » (pas pour une trousse manquante : déjà signalée) */
   return{n,app:isApp(n),ok:gone?tot:ok,tot,low,gone,started:gone||started>0,state:gone?"gone":!started?"none":low?"low":ok<tot?"pend":"ok",last,due,late:!gone&&!!due&&today()>due}})}
-function noteLast(){stats().forEach(x=>{const b=D.t[x.n];if(!x.gone&&x.tot&&x.ok>=x.tot&&b&&ISO.test(b.date||""))D.last[x.n]=b.date})}
+function noteLast(){stats().forEach(x=>{const b=D.t[x.n];if(!x.gone&&x.tot&&x.ok>=x.tot&&b&&ISO.test(b.date||""))D.last[x.n]=b.date});try{window.fsEch&&fsEch(stats().filter(x=>!x.gone&&x.tot&&x.due).map(x=>({d:x.due,l:30,g:x.n})))}catch(e){}}
 noteLast();   /* fiches terminées avant cette mise à jour : leur date compte comme dernière vérification */
 const dot=(st,t)=>el("span",{class:"lg"},el("i",{class:"dt","data-st":st}),t+" ",el("b",{id:"lg_"+st},"0"));
 /* barre d'avancement : une ligne (ou plusieurs) pour les trousses, puis une ligne pour les appareils (DAE / DSA) : jamais mélangés */
@@ -676,7 +697,7 @@ function loadState(o){D=o;normalize();fillTr();buildSeg();noteLast();selectBank(
 let PEND=null,PREV=null;
 const bkM=el("p",{class:"bkm",role:"status","aria-live":"polite"}),bkE=el("p",{class:"bkm"}),bkP=el("div",{class:"bkp"});
 const bkMsg=(t,k)=>{bkM.textContent=t||"";bkM.className="bkm"+(k?" "+k:"")};
-const bkExp=()=>{bkE.textContent="Dernière sauvegarde exportée : "+(D.exp?fdate(D.exp):"jamais")};
+const bkExp=()=>{bkE.textContent="Dernière sauvegarde exportée : "+(D.exp?fdate(D.exp):"jamais");window.fsRappel&&fsRappel({id:"trousses",derniere:D.exp,donnees:Object.keys(D.last||{}).length>0||nStarted(stateObj())>0,ouvrir:()=>{const d=bkExpBtn.closest("details");if(d){d.open=true;d.scrollIntoView({block:"start"});bkExpBtn.focus({preventScroll:true})}}})};
 const markExp=()=>{D.exp=today();persist();bkExp()};
 const bkTxt=()=>JSON.stringify(backupObj()),bkName=()=>"sauvegarde-trousses-"+today()+".json";
 const bkExpBtn=el("button",{type:"button",class:"pri",id:"bkExport"},"Exporter les fiches");

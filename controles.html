@@ -3,6 +3,27 @@
 <head><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1a3366"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fiches pratiques"><script src="app.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Alerte de sauvegarde : après 30 jours sans export (ou sans export du tout), un bandeau invite à exporter les fiches ; « Plus tard » le masque 7 jours. */
+(function(){var JOURS=30,PAUSE=7,CLE="fs-rappel-sav-",J=864e5;
+ var st=document.createElement("style");st.textContent="#bkRap{margin:0 0 12px;padding:10px 12px;border:1px solid #e0b84a;background:#fff4dc;color:#14202e;border-radius:10px;font:14px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}#bkRap b{display:block;margin-bottom:2px}#bkRap .r{display:flex;gap:6px;margin-top:8px}#bkRap button{flex:1;min-height:42px;padding:8px;border:1px solid #cdd5e1;border-radius:9px;background:#fff;color:#14202e;font:600 14px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}#bkRap button.p{background:#1a3366;color:#fff;border-color:#1a3366}@media(prefers-color-scheme:dark){#bkRap{background:#3a2f10;border-color:#7a6320;color:#f3e7c2}#bkRap button{background:#1b2230;color:#e8edf5;border-color:#3a4558}#bkRap button.p{background:#6f93e0;color:#0b1220;border-color:#6f93e0}}@media print{#bkRap{display:none!important}}";
+ document.head.appendChild(st);
+ window.fsRappel=function(o){
+  var id=(window.FS_FORM&&window.FS_FORM.key)||o.id,el=document.getElementById("bkRap"),t=o.derniere?new Date(o.derniere):null,n=-1,p=0;
+  if(t&&!isNaN(t.getTime()))n=Math.floor((Date.now()-t.getTime())/J);else t=null;
+  try{p=+localStorage.getItem(CLE+id)||0}catch(e){}
+  var pause=p>0&&Date.now()>=p&&Date.now()-p<PAUSE*J;
+  if(!o.donnees||(t&&n<JOURS)||pause){if(el)el.hidden=true;return}
+  if(!el){var bar=document.querySelector(".bar");if(!bar||!bar.parentNode)return;el=document.createElement("div");el.id="bkRap";el.setAttribute("role","status");bar.parentNode.insertBefore(el,bar.nextSibling)}
+  var b=document.createElement("b"),d=document.createElement("div"),r=document.createElement("div"),go=document.createElement("button"),lt=document.createElement("button");
+  b.textContent="Sauvegarde conseillée";
+  d.textContent=t?"Dernière sauvegarde : le "+("0"+t.getDate()).slice(-2)+"/"+("0"+(t.getMonth()+1)).slice(-2)+"/"+t.getFullYear()+" (il y a "+n+" jours). Le fichier d'export sert de copie de secours.":"Aucune sauvegarde exportée depuis cet appareil. Le fichier d'export sert de copie de secours.";
+  r.className="r";go.type=lt.type="button";go.className="p";go.textContent="Exporter maintenant";lt.textContent="Plus tard";
+  go.onclick=function(){if(o.ouvrir)return o.ouvrir();var s=document.getElementById("dSav");if(s){s.open=true;s.scrollIntoView({block:"start"});var x=document.getElementById("bExp")||document.getElementById("bSav");if(x&&x.focus)x.focus({preventScroll:true})}};
+  lt.onclick=function(){try{localStorage.setItem(CLE+id,String(Date.now()))}catch(e){}el.hidden=true};
+  r.append(go,lt);el.textContent="";el.append(b,d,r);el.hidden=false};
+})();
+</script>
 <title>Contrôles réglementaires</title>
 <style>
 /* même apparence que la page « Liste inventaire » */
@@ -201,7 +222,7 @@ function draw(){index();if(cs&&!D.sites.some(s=>s.id===cs))cs="";if(cc&&!D.ctl.s
  $("selS").innerHTML='<option value="">Tous les sites</option>'+opt(D.sites.map(s=>[s.id,s.n||"Site sans nom"]),cs);$("selC").innerHTML='<option value="">Tous les contrôles</option>'+opt(D.ctl.map(c=>[c.id,c.n||"Contrôle sans nom"]),cc);$("selP").innerHTML='<option value="">Tous les prestataires</option>'+opt(D.pr.filter(p=>p===cp||D.ctl.some(c=>c.l.some(l=>l.q===p))).sort((a,b)=>a.localeCompare(b,"fr")).map(p=>[p,p]),cp);
  const nb={faire:n.late+n.soon,comp:n.none+rapL().length,obs:obsL().length,liste:a.length,nc:ncL().length};
  $("app").innerHTML=D.sites.length?BL().map(([k,t,r,o])=>{const id=(cs||cc||cp?"s_":"t_")+k;return`<details class="bl" data-ok="${id}" ${(O[id]??o)?"open":""}><summary ${r?'class="r"':""}><span>${t}</span><em class="bd">${nb[k]||""}</em></summary><div class="b">${B[k]()}</div></details>`}).join(""):"";
- $("reg").innerHTML=regl();$("savI").textContent=D.sav?"Dernier export : "+quand(D.sav)+".":"Aucun export fait depuis cet appareil.";
+ $("reg").innerHTML=regl();$("savI").textContent=D.sav?"Dernier export : "+quand(D.sav)+".":"Aucun export fait depuis cet appareil.";window.fsRappel&&fsRappel({id:"controles",derniere:D.sav,donnees:D.sites.length>0});(()=>{try{window.fsEch&&fsEch(tous("","","").filter(o=>o.k!=="none"&&o.nx).map(o=>{const x=LI[o.l];return{d:o.nx,l:D.al,g:x.c.n+(x.l.q?" · "+x.l.q:"")+" — "+snom(o.s)}}))}catch(e){}})();
  const st=$("start");st.hidden=!!D.sites.length;if(!D.sites.length)st.innerHTML=LOCAL?.admin?`<h2>Première ouverture sur cet appareil</h2><p>Importez votre fichier de sauvegarde (sauvegarde-controles….json) pour retrouver vos sites et vos contrôles.</p><button class="btn pri w" data-a="imp">Importer une sauvegarde</button>`:`<h2>Pour commencer</h2><p>La fiche est vide : ajoutez votre premier site, puis notez vos contrôles avec « Contrôle fait » ou « Prochain contrôle ».</p><button class="btn pri w" data-a="plusS">Ajouter un site</button><button class="btn w" data-a="imp">Importer une sauvegarde</button>`;
  form();scrollTo(0,y)}
 document.addEventListener("toggle",e=>{const k=e.target.dataset?.ok;if(k)O[k]=e.target.open},true);
@@ -288,7 +309,7 @@ plusS(){const s={id:uid(),n:""};D.sites.push(s);O.s_conc=1;O.r_site=1;save();$("
 plusC(){const c={id:uid(),n:"",ref:"",l:[{id:uid(),q:AP,per:"0",w:""}]};if(!D.pr.includes(AP))D.pr.push(AP);D.ctl.push(c);O["r_"+c.id]=1;save();draw();$$("[data-c$='.n']").at(-1).focus()},plusL(bt){const c=D.ctl[+bt.dataset.i],l={id:uid(),q:AP,per:"0",w:""};for(const s of D.sites)if(c.l.some(k=>conc(s.id,k.id)))D.x[cle(s.id,l.id)]={h:[]};if(!D.pr.includes(AP))D.pr.push(AP);c.l.push(l);save();draw()},
 undo(){const f=undo;undo=null;f?.()},
 imp(){$("dSav").open=true;$("dSav").scrollIntoView();$("fRes").click()},
-async exp(bt){const t=bt.textContent,q=new Date().toISOString(),{sav,...r}=D,x=JSON.stringify({format:FMT,version:1,date:q,...r},null,1),n="sauvegarde-controles-"+auj()+".json";bt.disabled=true;try{if(DL)await DL.save({filename:n,data:x});else{const u=URL.createObjectURL(new Blob([x],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4e3)}bt.textContent="Fichier prêt ✓";D.sav=q;save();$("savI").textContent="Dernier export : "+quand(q)+"."}catch(e){bt.textContent=e&&e.code==="declined"?t:"Export impossible"}setTimeout(()=>{bt.textContent=t;bt.disabled=false},1800)},
+async exp(bt){const t=bt.textContent,q=new Date().toISOString(),{sav,...r}=D,x=JSON.stringify({format:FMT,version:1,date:q,...r},null,1),n="sauvegarde-controles-"+auj()+".json";bt.disabled=true;try{if(DL)await DL.save({filename:n,data:x});else{const u=URL.createObjectURL(new Blob([x],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4e3)}bt.textContent="Fichier prêt ✓";D.sav=q;save();$("savI").textContent="Dernier export : "+quand(q)+".";window.fsRappel&&fsRappel({id:"controles",derniere:D.sav,donnees:D.sites.length>0})}catch(e){bt.textContent=e&&e.code==="declined"?t:"Export impossible"}setTimeout(()=>{bt.textContent=t;bt.disabled=false},1800)},
 rep(bt){if(!bt.dataset.ok){bt.dataset.ok=1;bt.textContent="Toucher encore pour tout remplacer";return}imp&&pose(imp.d,"Sauvegarde importée : "+nbD(imp.d)+".")},ret0(){if(avant){pose(avant,"L'état d'avant l'import est rétabli.",1);avant=null}},
 non(){cb=null;$("dlg").close()},oui(){$("dlg").close();const f=cb;cb=null;f?.()}};
 const ote={p(d){const p=D.pr[+d.i],u=D.ctl.filter(c=>c.l.some(l=>l.q===p)).map(c=>c.n);if(u.length)return toast("Encore utilisé pour : "+u.join(", ")+". Changez d'abord le prestataire de ces contrôles.");avecRetour("Prestataire retiré",()=>D.pr.splice(+d.i,1))},

@@ -3,6 +3,27 @@
 <head><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1a3366"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fiches pratiques"><script src="app.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Alerte de sauvegarde : après 30 jours sans export (ou sans export du tout), un bandeau invite à exporter les fiches ; « Plus tard » le masque 7 jours. */
+(function(){var JOURS=30,PAUSE=7,CLE="fs-rappel-sav-",J=864e5;
+ var st=document.createElement("style");st.textContent="#bkRap{margin:0 0 12px;padding:10px 12px;border:1px solid #e0b84a;background:#fff4dc;color:#14202e;border-radius:10px;font:14px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}#bkRap b{display:block;margin-bottom:2px}#bkRap .r{display:flex;gap:6px;margin-top:8px}#bkRap button{flex:1;min-height:42px;padding:8px;border:1px solid #cdd5e1;border-radius:9px;background:#fff;color:#14202e;font:600 14px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}#bkRap button.p{background:#1a3366;color:#fff;border-color:#1a3366}@media(prefers-color-scheme:dark){#bkRap{background:#3a2f10;border-color:#7a6320;color:#f3e7c2}#bkRap button{background:#1b2230;color:#e8edf5;border-color:#3a4558}#bkRap button.p{background:#6f93e0;color:#0b1220;border-color:#6f93e0}}@media print{#bkRap{display:none!important}}";
+ document.head.appendChild(st);
+ window.fsRappel=function(o){
+  var id=(window.FS_FORM&&window.FS_FORM.key)||o.id,el=document.getElementById("bkRap"),t=o.derniere?new Date(o.derniere):null,n=-1,p=0;
+  if(t&&!isNaN(t.getTime()))n=Math.floor((Date.now()-t.getTime())/J);else t=null;
+  try{p=+localStorage.getItem(CLE+id)||0}catch(e){}
+  var pause=p>0&&Date.now()>=p&&Date.now()-p<PAUSE*J;
+  if(!o.donnees||(t&&n<JOURS)||pause){if(el)el.hidden=true;return}
+  if(!el){var bar=document.querySelector(".bar");if(!bar||!bar.parentNode)return;el=document.createElement("div");el.id="bkRap";el.setAttribute("role","status");bar.parentNode.insertBefore(el,bar.nextSibling)}
+  var b=document.createElement("b"),d=document.createElement("div"),r=document.createElement("div"),go=document.createElement("button"),lt=document.createElement("button");
+  b.textContent="Sauvegarde conseillée";
+  d.textContent=t?"Dernière sauvegarde : le "+("0"+t.getDate()).slice(-2)+"/"+("0"+(t.getMonth()+1)).slice(-2)+"/"+t.getFullYear()+" (il y a "+n+" jours). Le fichier d'export sert de copie de secours.":"Aucune sauvegarde exportée depuis cet appareil. Le fichier d'export sert de copie de secours.";
+  r.className="r";go.type=lt.type="button";go.className="p";go.textContent="Exporter maintenant";lt.textContent="Plus tard";
+  go.onclick=function(){if(o.ouvrir)return o.ouvrir();var s=document.getElementById("dSav");if(s){s.open=true;s.scrollIntoView({block:"start"});var x=document.getElementById("bExp")||document.getElementById("bSav");if(x&&x.focus)x.focus({preventScroll:true})}};
+  lt.onclick=function(){try{localStorage.setItem(CLE+id,String(Date.now()))}catch(e){}el.hidden=true};
+  r.append(go,lt);el.textContent="";el.append(b,d,r);el.hidden=false};
+})();
+</script>
 <title>Suivi des formations</title>
 <style>
 /* même apparence que la page « Liste inventaire » : titre rouge, blocs bleus repliables, segments colorés */
@@ -215,7 +236,7 @@ const DEF={types:[],alerte:6},TXT={};
 /* attest = false : le document officiel est remis par un organisme habilité, la page n'en imprime pas */
 const withTxt=t=>({...t,attest:t.attest===undefined?!!TXT[t.id]:!!t.attest,rec:String(t.rec||""),objectifs:Array.isArray(t.objectifs)?t.objectifs.map(String):(TXT[t.id]||{}).objectifs||[],contenu:t.contenu!=null?String(t.contenu):(TXT[t.id]||{}).contenu||""});
 DEF.types=DEF.types.map(withTxt);
-let sess=[],sesCol=null,orgDoc=null,sites=[],ag=new Map(),agCol=null,sitDoc=null,savDoc=null;
+let sess=[],sesCol=null,orgDoc=null,sites=[],ag=new Map(),agCol=null,sitDoc=null,savDoc=null,savD="",savK=false;const rap=()=>savK&&window.fsRappel&&fsRappel({id:"formations",derniere:savD,donnees:rows.length+sess.length>0});
 /* un recyclage (rec = identifiant de la formation initiale) prolonge la formation initiale : les deux forment une même famille */
 const fam=id=>{const t=T(id);return t.rec&&t.rec!==id&&cfg.types.some(b=>b.id===t.rec&&!b.rec)?t.rec:id};
 const bases=()=>cfg.types.filter(t=>fam(t.id)===t.id),famNom=t=>cfg.types.some(o=>o.id!==t.id&&fam(o.id)===t.id)?t.nom.replace(/\s+initiale?$/i,""):t.nom;
@@ -258,8 +279,8 @@ const badge=s=>`<span class="s" data-s="${s}">${LAB[s]}</span>`;
 const current=()=>{const m=new Map(),t=today();for(const r of rows){const k=fam(r.type)+"|"+key(r),o=m.get(k);if(!o||(r.date<=t)>(o.date<=t)||((r.date<=t)===(o.date<=t)&&r.date>o.date))m.set(k,r)}
  const c=[...m.values()],ids=new Set(c.map(r=>r.id));old=new Set(rows.filter(r=>r.date<=t&&!ids.has(r.id)).map(r=>r.id));return c};
 /* ---------- affichage ---------- */
-function render(){
- const cur=current(),n={ok:0,soon:0,exp:0,plan:0};cur.forEach(r=>n[stOf(r)]++);
+function render(){rap();
+ const cur=current(),n={ok:0,soon:0,exp:0,plan:0};cur.forEach(r=>n[stOf(r)]++);try{ready&&window.fsEch&&fsEch(cur.filter(r=>{const s=stOf(r);return s==="ok"||s==="soon"||s==="exp"}).map(r=>({d:end(r),lm:cfg.alerte,g:T(r.type).nom})))}catch(e){}
  if(ui.type&&!bases().some(t=>t.id===ui.type))ui.type="";
  /* état */
  let h="";
@@ -686,7 +707,7 @@ use("downloads").then(d=>{if(d){DL=d;$("bPdf").hidden=false;sesList()}});
  distDoc.onSnapshot(s=>{const d=s.exists&&s.data();dist=new Set(d&&Array.isArray(d.paires)?d.paires.map(String):[]);render()},()=>{});
  sitDoc.onSnapshot(s=>{sites=normSites(s.exists&&s.data());if(!siteD)siteForm();render()},lost);
  agCol.onSnapshot(s=>{ag=new Map(s.docs.map(d=>{const a=d.data();return[d.id,{nom:String(a.nom||""),prenom:String(a.prenom||""),site:String(a.site||"")}]}));render()},lost);
- savDoc.onSnapshot(s=>{const d=s.exists&&s.data();$("savI").textContent=d&&d.date?"Dernière sauvegarde : "+quand(d.date)+" ("+d.contenu+").":"Aucune sauvegarde faite pour l'instant."},()=>{});
+ savDoc.onSnapshot(s=>{const d=s.exists&&s.data();$("savI").textContent=d&&d.date?"Dernière sauvegarde : "+quand(d.date)+" ("+d.contenu+").":"Aucune sauvegarde faite pour l'instant.";savD=d&&d.date||"";savK=true;rap()},()=>{});
  orgDoc.onSnapshot(s=>{org=normOrg(s.exists?s.data():{});if(!orgD)orgForm();sesList()},lost);
  sesCol.onSnapshot(s=>{sess=s.docs.map(d=>normSess(d.id,d.data())).filter(Boolean);render()},lost);
  cfgDoc.onSnapshot(s=>{const d=s.exists&&s.data();cfg=normCfg(d);if(!draft||$("bCfg").disabled){draft=null;cfgForm()}render()},lost);
