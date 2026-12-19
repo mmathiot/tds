@@ -10,7 +10,8 @@
   {id:"trousses",href:"trousses.html",ic:"🧰",t:"Inventaire des trousses",d:"Créer ses trousses et contrôler leur contenu"},
   {id:"formations",href:"formations.html",ic:"🎓",t:"Suivi des formations",d:"Programmer des formations et suivre leur validité"},
   {id:"evacuation",href:"evacuation.html",ic:"🚨",t:"Exercices d'évacuation",d:"Chronométrer un exercice et faire son rapport"},
-  {id:"controles",href:"controles.html",ic:"📋",t:"Contrôles réglementaires",d:"Suivre les vérifications périodiques et leurs échéances"}];
+  {id:"controles",href:"controles.html",ic:"📋",t:"Contrôles réglementaires",d:"Suivre les vérifications périodiques et leurs échéances"},
+  {id:"materiel",href:"materiel.html",ic:"🧯",t:"Matériel incendie",d:"Vérifier chaque équipement et suivre ses échéances"}];
  /* organisme « ccasrbx » : il a ses propres fiches, séparées des fiches vierges ; les mots de passe et cadenas des fiches sont gérés par app.js.
     Leurs fichiers sont chiffrés avec le code de l'organisme, demandé une première fois sur chaque appareil ; ensuite son mot de passe se change ou se retire comme pour un autre organisme. */
  var CLE="fs-ccas-cle",TEM={"s":"OSPKSUnYNcvm9KajEvrBCw==","i":600000,"n":"LK+ypUzg9vAZ5CCL","c":"UqvfqXdx+8J5U68BqfdMJB6cetkI7Fs="};

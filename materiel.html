@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1a3366"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fiches pratiques"><script src="app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Alerte de sauvegarde : après 30 jours sans export (ou sans export du tout), un bandeau invite à exporter les fiches ; « Plus tard » le masque 7 jours. */
+(function(){var JOURS=30,PAUSE=7,CLE="fs-rappel-sav-",J=864e5;
+ var st=document.createElement("style");st.textContent="#bkRap{margin:0 0 12px;padding:10px 12px;border:1px solid #e0b84a;background:#fff4dc;color:#14202e;border-radius:10px;font:14px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}#bkRap b{display:block;margin-bottom:2px}#bkRap .r{display:flex;gap:6px;margin-top:8px}#bkRap button{flex:1;min-height:42px;padding:8px;border:1px solid #cdd5e1;border-radius:9px;background:#fff;color:#14202e;font:600 14px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}#bkRap button.p{background:#1a3366;color:#fff;border-color:#1a3366}@media(prefers-color-scheme:dark){#bkRap{background:#3a2f10;border-color:#7a6320;color:#f3e7c2}#bkRap button{background:#1b2230;color:#e8edf5;border-color:#3a4558}#bkRap button.p{background:#6f93e0;color:#0b1220;border-color:#6f93e0}}@media print{#bkRap{display:none!important}}";
+ document.head.appendChild(st);
+ window.fsRappel=function(o){
+  var id=(window.FS_FORM&&window.FS_FORM.key)||o.id,el=document.getElementById("bkRap"),t=o.derniere?new Date(o.derniere):null,n=-1,p=0;
+  if(t&&!isNaN(t.getTime()))n=Math.floor((Date.now()-t.getTime())/J);else t=null;
+  try{p=+localStorage.getItem(CLE+id)||0}catch(e){}
+  var pause=p>0&&Date.now()>=p&&Date.now()-p<PAUSE*J;
+  if(!o.donnees||(t&&n<JOURS)||pause){if(el)el.hidden=true;return}
+  if(!el){var bar=document.querySelector(".bar");if(!bar||!bar.parentNode)return;el=document.createElement("div");el.id="bkRap";el.setAttribute("role","status");bar.parentNode.insertBefore(el,bar.nextSibling)}
+  var b=document.createElement("b"),d=document.createElement("div"),r=document.createElement("div"),go=document.createElement("button"),lt=document.createElement("button");
+  b.textContent="Sauvegarde conseillée";
+  d.textContent=t?"Dernière sauvegarde : le "+("0"+t.getDate()).slice(-2)+"/"+("0"+(t.getMonth()+1)).slice(-2)+"/"+t.getFullYear()+" (il y a "+n+" jours). Le fichier d'export sert de copie de secours.":"Aucune sauvegarde exportée depuis cet appareil. Le fichier d'export sert de copie de secours.";
+  r.className="r";go.type=lt.type="button";go.className="p";go.textContent="Exporter maintenant";lt.textContent="Plus tard";
+  go.onclick=function(){if(o.ouvrir)return o.ouvrir();var s=document.getElementById("dSav");if(s){s.open=true;s.scrollIntoView({block:"start"});var x=document.getElementById("bExp")||document.getElementById("bSav");if(x&&x.focus)x.focus({preventScroll:true})}};
+  lt.onclick=function(){try{localStorage.setItem(CLE+id,String(Date.now()))}catch(e){}el.hidden=true};
+  r.append(go,lt);el.textContent="";el.append(b,d,r);el.hidden=false};
+})();
+</script>
+<title>Matériel incendie</title>
+<style>
+/* même apparence que la page « Liste inventaire » */
+:root{--bg:#f4f6fa;--card:#fff;--ink:#14202e;--mut:#556273;--navy:#1a3366;--red:#c71414;--tint:#fde8e8;--line:#cdd5e1;--chip:#e6ebf4;--on:#1a3366;--onink:#fff;--okbg:#e9f6ed;--amb:#fff4dc;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151d;--card:#1a212c;--ink:#e8edf4;--mut:#a3afc0;--navy:#6f93e0;--red:#ff6b6b;--tint:#3a1d22;--line:#34404f;--chip:#273142;--on:#6f93e0;--onink:#0c1220;--okbg:#17301f;--amb:#3a2f14;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151d;--card:#1a212c;--ink:#e8edf4;--mut:#a3afc0;--navy:#6f93e0;--red:#ff6b6b;--tint:#3a1d22;--line:#34404f;--chip:#273142;--on:#6f93e0;--onink:#0c1220;--okbg:#17301f;--amb:#3a2f14;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;scroll-padding-top:84px}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 10px 70px;max-width:640px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #e0a21b;outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+h1{font-size:21px;line-height:1.25;color:var(--red);text-align:center;margin:14px 0 2px;letter-spacing:.3px}
+.sub{text-align:center;color:var(--mut);font-size:13px;margin:0 0 10px}.sub .warn{color:var(--red);font-weight:700}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.btn{flex:1 1 38%;min-height:44px;padding:10px 8px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:14.5px;font-weight:600}
+.pri{background:var(--on);color:var(--onink);border-color:var(--on)}.go{background:#c71414;border-color:#c71414;color:#fff}.w{display:block;width:100%;flex:1 1 100%;margin-top:8px}.bar .w{margin-top:0}.dng{color:var(--red);border-color:var(--red)}
+details.bl{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 10px;overflow:hidden}
+details.bl>summary{list-style:none;cursor:pointer;background:var(--navy);color:var(--onink);padding:11px 14px;font-weight:700;font-size:14.5px;letter-spacing:.3px;display:flex;align-items:center;gap:8px;min-height:44px}
+summary::-webkit-details-marker{display:none}details.bl>summary::after{content:"▾"}details.bl[open]>summary::after{content:"▴"}details.bl>summary>span{flex:1;overflow-wrap:anywhere}
+.bd{flex:none;font-style:normal;font-weight:600;font-size:13px;background:rgba(255,255,255,.22);padding:2px 9px;border-radius:10px;font-variant-numeric:tabular-nums}.bd:empty{display:none}.bd.r{background:#c71414;color:#fff}.bd.o{background:#e0a21b;color:#14202e}
+.b{padding:10px 12px 12px}
+details.sg>summary{background:var(--chip);color:var(--ink);font-size:15px}details.sg>summary .bd:not(.r):not(.o){background:var(--line);color:var(--ink)}details.sg[open]>summary{border-bottom:1px solid var(--line)}
+.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px;font-weight:600}.b>.f:first-child,.row .f{margin-top:0}
+.g{font-size:13px;font-weight:700;color:var(--navy);margin:16px 0 0;text-transform:uppercase;letter-spacing:.4px}.g:first-child{margin-top:0}
+input,textarea,select{width:100%;min-height:44px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:16px}input[type=file]{padding:9px;border-style:dashed;font-size:15px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;margin-top:10px;align-items:end}
+.aj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}.aj .btn{flex:none;padding-inline:12px}
+.cnt{margin:8px 2px;font-size:14px;color:var(--mut)}.cnt:first-child{margin-top:0}
+.box{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px;margin:0 0 12px}.box h2{margin:0 0 6px;font-size:16px}.box p{margin:0 0 10px;font-size:15px}.box .f{margin-top:12px}
+[data-st=ok]{--c:#2e9e4f}[data-st=soon]{--c:#e0a21b}[data-st=late]{--c:#c71414}
+.sts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.tl{display:block;width:100%;min-height:64px;padding:8px 4px;border:1px solid var(--line);border-top:5px solid var(--c,var(--line));border-radius:10px;background:var(--card);text-align:center;font-size:13px;color:var(--mut)}
+.tl b{display:block;font-size:24px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}.tl[aria-pressed=true]{background:var(--chip);outline:2px solid var(--ink);outline-offset:-2px}
+.flt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 8px}
+#fQ{margin:0 0 10px}
+.eq{border:1px solid var(--line);border-left:5px solid var(--c,var(--line));border-radius:10px;padding:10px 12px;margin:8px 0 0;background:var(--card)}
+.sg .eq{background:var(--bg)}.sg .eq .btn{background:var(--card)}.sg .eq .btn.pri{background:var(--on)}
+.eq .t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.eq .t b{font-size:16.5px;line-height:1.3;overflow-wrap:anywhere}.eq .t span{color:var(--mut);font-size:14px}
+.eq p{margin:3px 0 0;font-size:15px;overflow-wrap:anywhere}.eq small{display:block;color:var(--mut);font-size:14px;margin-top:3px;overflow-wrap:anywhere}.eq small b{color:var(--ink)}
+.tag{display:inline-block;font-weight:700;font-size:13.5px;border-radius:20px;padding:3px 10px;color:#fff;background:var(--c,#55627a);margin:6px 6px 0 0}[data-st=soon] .tag{color:#14202e}.tag.o{background:#e0a21b;color:#14202e}
+.eq .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.eq .acts .btn{flex:none}
+.tr{display:flex;gap:12px;align-items:center;min-height:46px;border-top:1px dashed var(--line);padding:6px 0;font-size:15px;cursor:pointer}.tr:first-of-type{border-top:0}.tr input{width:24px;height:24px;min-height:0;flex:none;accent-color:#237a3d}.tr span{flex:1}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:#14202e;color:#fff;border-radius:12px;padding:11px 16px;font-size:15px;z-index:120;width:max-content;max-width:calc(100% - 24px)}
+dialog{border:0;border-radius:14px;padding:18px;max-width:380px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}dialog::backdrop{background:#000a}dialog p{margin:0 0 14px}dialog .bar{margin:0}
+.po{display:none}
+@media print{:root,:root:not([data-theme="light"]){--bg:#fff;--card:#fff;--ink:#000;--mut:#333;--line:#888;--chip:#eee;--navy:#1a3366;color-scheme:light}
+ body{background:#fff;max-width:none;padding:0}.bar,#form,#chk,#dSav,#dSit,#toast,dialog,.flt,#fQ,.eq .acts,#stSt{display:none!important}.po{display:block;text-align:center;font-size:13px;color:#333;margin:0 0 10px}
+ .sts{display:flex;gap:16px;justify-content:center;margin:0 0 8px;font-size:13px}.sts .tl{display:block!important;border:0;min-height:0;width:auto;padding:0;background:none}.eq{break-inside:avoid;border:1px solid #888;border-left:5px solid var(--c,#888)}.tag{border:1px solid #555;background:#fff!important;color:#000!important}
+ details.bl>summary{background:#fff!important;color:#000!important;border-bottom:2px solid #000}details.bl>summary::after{display:none}.bd{background:#fff!important;color:#000!important;border:1px solid #555}.g{color:#000}.sg .eq{background:#fff}}
+</style>
+</head>
+<body>
+<h1>MATÉRIEL INCENDIE</h1>
+<p class="sub"><span>Vérification et contrôle visuel de chaque équipement</span><br><span id="stSt">Enregistré automatiquement sur cet appareil</span></p>
+<p class="po" id="pDate"></p>
+<div class="bar"><button class="btn go" data-a="add">＋ Ajouter un équipement</button><button class="btn" data-a="impr">Imprimer</button></div>
+<div class="box" id="form" hidden></div>
+<div class="box" id="chk" hidden></div>
+<div class="sts" id="sts"></div>
+<div class="flt"><select id="fSite" aria-label="Site" hidden></select><select id="fTy" aria-label="Type d'équipement"></select></div>
+<input id="fQ" type="search" placeholder="Numéro, lieu…" aria-label="Rechercher" autocomplete="off">
+<div id="list"></div>
+<details class="bl" id="dSit" style="margin-top:14px"><summary><span>SITES</span><i class="bd" id="nbS"></i></summary><div class="b" id="sit"></div></details>
+<details class="bl" id="dSav"><summary><span>SAUVEGARDE DES FICHES</span></summary><div class="b">
+<p class="cnt">Le matériel et les sites restent sur cet appareil et ne sont envoyés nulle part. Exporter les fiches après chaque mise à jour : le fichier sert aussi à les retrouver sur un autre appareil. Une ancienne sauvegarde de l'appli « Sécurité incendie » peut aussi être importée : seul le matériel est repris.</p>
+<button class="btn pri w" data-a="exp" id="bExp">Exporter les fiches</button><p class="cnt" id="savI"></p>
+<label class="f" for="fRes">Importer une sauvegarde</label><input type="file" id="fRes" accept=".json,application/json">
+<div id="resP" hidden><p class="cnt" id="resT" style="color:var(--ink)"></p><button class="btn w dng" data-a="rep" id="bRep">Tout remplacer par la sauvegarde</button></div>
+<p class="cnt" id="resM" role="status"></p><button class="btn w" data-a="ret0" id="bRet" hidden>Revenir à l'état d'avant l'import</button>
+</div></details>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"><p id="dm"></p><div class="bar"><button class="btn" data-a="non">Annuler</button><button class="btn go" data-a="oui">Continuer</button></div></dialog>
+<script>window.FS_FORM=window.FS_FORM||{key:"fs_materiel"}</script>
+<script>
+{
+const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CLE=window.FS_FORM.key;
+/* ---------- types d'équipement : périodicité proposée (en mois, modifiable) et points du contrôle visuel ---------- */
+const TYPES={
+ "Extincteur":{p:12,c:["Présent à sa place","Accessible, rien devant","Signalé (panneau visible)","Goupille et plomb en place","Manomètre dans le vert (si équipé)","Étiquette de vérification à jour","Pas de choc, de rouille ni de fuite","Mode d’emploi lisible"]},
+ "RIA":{p:12,c:["Accessible","Signalé","Tuyau bien enroulé, sans fuite","Robinet et lance en bon état","Étiquette de vérification à jour"]},
+ "Éclairage de sécurité (BAES)":{p:12,c:["Voyant de charge allumé","Pictogramme lisible","Fixation correcte","Pas de dégât","Étiquette de vérification à jour"]},
+ "Alarme / déclencheur manuel":{p:6,c:["Déclencheur accessible et signalé","Vitre ou membrane intacte","Clé de réarmement disponible","Alarme entendue partout au dernier essai"]},
+ "Porte coupe-feu":{p:12,c:["Se ferme seule complètement","Ni calée ni bloquée ouverte","Joints et ferme-porte en bon état","Pas de dégradation"]},
+ "Désenfumage":{p:12,c:["Commande accessible et signalée","Ouvrants non obstrués","Pas de dégradation visible"]},
+ "Plan d’évacuation / consigne":{p:12,c:["Affiché et lisible","À jour (locaux, issues)","Repère « Vous êtes ici » juste","Numéros d’urgence affichés"]},
+ "Issue de secours":{p:1,c:["Passage libre sur toute la largeur","Porte qui s’ouvre facilement vers la sortie","Signalisation et éclairage de sécurité visibles"]},
+ "Autre":{p:12,c:["Présent","Accessible","En bon état"]}},STA=["OK","Anomalie","Hors service"];
+/* ---------- dates ---------- */
+const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),auj=()=>iso(new Date()),fr=s=>s?s.split("-").reverse().join("/"):"",dt=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)},ecart=s=>Math.round((dt(s)-dt(auj()))/864e5);
+const addM=(s,n)=>{const[y,m,d]=s.split("-").map(Number),t=new Date(y,m-1+n,1);t.setDate(Math.min(d,new Date(t.getFullYear(),t.getMonth()+1,0).getDate()));return iso(t)};
+const hms=t=>{const d=new Date(t);return p2(d.getHours())+":"+p2(d.getMinutes())},quand=i=>{const d=new Date(i);return fr(iso(d))+" à "+d.getHours()+" h "+p2(d.getMinutes())},pl=(n,a)=>n+" "+a+(n>1?"s":""),uid=()=>"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),clone=o=>JSON.parse(JSON.stringify(o));
+const dans=j=>j<0?"en retard de "+pl(-j,"jour"):j===0?"aujourd'hui":"dans "+pl(j,"jour"),norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+/* ---------- données ; relecture (appareil ou fichier) : seuls les éléments bien formés sont gardés ---------- */
+const ISO=/^\d{4}-\d\d-\d\d$/,IDS=/^[\w-]{1,40}$/,tx=(v,n=300)=>v==null||typeof v==="object"?"":String(v).trim().slice(0,n),jr=v=>typeof v==="string"&&ISO.test(v)&&v>="2000"&&v<"2100"&&iso(dt(v))===v?v:"";
+const ids=()=>{const vu=new Set();return v=>{const i=typeof v==="string"&&IDS.test(v)&&!vu.has(v)?v:uid();vu.add(i);return i}};
+const netD=o=>{o=o&&typeof o==="object"?o:{};const is=ids(),im=ids(),
+ sites=(Array.isArray(o.sites)?o.sites:[]).slice(0,200).filter(s=>s&&typeof s==="object").map(s=>({id:is(s.id),n:tx(s.n,120)})).filter(s=>s.n),S=new Set(sites.map(s=>s.id));
+ const materiel=(Array.isArray(o.materiel)?o.materiel:[]).slice(0,1000).filter(m=>m&&typeof m==="object").map(m=>{const t=Object.hasOwn(TYPES,m.type)?m.type:"Autre",p=Math.round(+m.periode);
+  return{id:im(m.id),num:tx(m.num,40),type:t,site:S.has(m.site)?m.site:"",lieu:tx(m.lieu,160),detail:tx(m.detail,160),derniere:jr(m.derniere),periode:p>=1&&p<=120?p:TYPES[t].p,statut:STA.includes(m.statut)?m.statut:"OK",remarque:tx(m.remarque,300),
+   controles:(Array.isArray(m.controles)?m.controles:[]).filter(c=>c&&typeof c==="object").map(c=>{const d=(Array.isArray(c.defauts)?c.defauts:[]).slice(0,12).map(x=>tx(x,120)).filter(Boolean);return{date:jr(c.date),ok:c.ok===true&&!d.length,defauts:d,note:tx(c.note)}}).filter(c=>c.date).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).slice(-200)}});
+ return{materiel,sites,sav:tx(o.sav,40)}};
+let D={materiel:[],sites:[],sav:""},FT="",FS="",FSite="",OP={},errSt=false,derSt=0,DL=null,imp=null,prev=null;
+const stat=()=>{const e=$("stSt");e.className=errSt?"warn":"";e.textContent=errSt?"Enregistrement impossible sur cet appareil : exporter les fiches (bloc « Sauvegarde des fiches »).":"Enregistré automatiquement sur cet appareil"+(derSt?" à "+hms(derSt):"")};
+const save=()=>{try{localStorage.setItem(CLE,JSON.stringify(D));errSt=false;derSt=Date.now()}catch{errSt=true}stat()};
+const lire=()=>{let raw=null;try{raw=localStorage.getItem(CLE);return raw?netD(JSON.parse(raw)):null}catch{try{raw&&localStorage.setItem(CLE+"_corrompu",raw)}catch{}return null}};
+/* ---------- état d'un équipement ---------- */
+const et=m=>{const next=m.derniere?addM(m.derniere,m.periode):"",j=next?ecart(next):null;
+ if(m.statut==="Hors service")return{k:"late",t:"Hors service",next,j};
+ if(!m.derniere)return{k:"soon",t:"Date de vérification inconnue",next,j};
+ if(j<0)return{k:"late",t:"Vérification en retard",next,j};
+ if(m.statut==="Anomalie")return{k:"soon",t:"Anomalie signalée",next,j};
+ if(j<=30)return{k:"soon",t:"À vérifier bientôt",next,j};
+ return{k:"ok",t:"À jour",next,j}};
+const sNom=id=>D.sites.find(s=>s.id===id)?.n||"",parSite=(a,b)=>a.n.localeCompare(b.n,"fr"),sorted=()=>[...D.sites].sort(parSite);
+/* ---------- petits éléments ---------- */
+let tT,cb=null;const toast=m=>{$("toast").textContent=m;$("toast").hidden=false;clearTimeout(tT);tT=setTimeout(()=>$("toast").hidden=true,4200)},ask=(m,l,f)=>{$("dm").textContent=m;$("dlg").querySelector("[data-a=oui]").textContent=l;cb=f;$("dlg").showModal()};
+const opt=(l,v)=>l.map(k=>`<option ${k===v?"selected":""}>${esc(k)}</option>`).join("");
+/* ---------- affichage ---------- */
+const carte=({m,s})=>{const c=m.controles.at(-1);
+ return`<div class="eq" data-st="${s.k}"><div class="t"><b>${esc(m.num||"Sans numéro")}</b><span>${esc(m.type)}</span></div>`
+ +(m.lieu||m.detail?`<p>${esc(m.lieu)}${m.lieu&&m.detail?" · ":""}${m.detail?`<span style="color:var(--mut)">${esc(m.detail)}</span>`:""}</p>`:"")
+ +`<span class="tag">${esc(s.t)}</span>${m.statut==="Anomalie"&&s.t!=="Anomalie signalée"?'<span class="tag o">Anomalie</span>':""}`
+ +(s.next&&m.statut!=="Hors service"?`<small>Dernière vérification : <b>${fr(m.derniere)}</b> · échéance le <b>${fr(s.next)}</b> (${dans(s.j)})</small>`:"")
+ +(c?`<small>Dernier contrôle visuel : <b>${fr(c.date)}</b>${c.ok?" · conforme":" · à revoir : "+esc(c.defauts.join(", "))}</small>`:"")+(m.remarque?`<small>Remarque : ${esc(m.remarque)}</small>`:"")
+ +`<div class="acts"><button class="btn pri" data-a="chk" data-id="${esc(m.id)}">Contrôle visuel</button><button class="btn" data-a="edit" data-id="${esc(m.id)}">Modifier</button></div></div>`};
+function draw(){const L=D.materiel,S=new Map(L.map(m=>[m.id,et(m)])),q=norm($("fQ").value.trim()),sans=L.some(m=>!m.site);
+ if(FSite&&FSite!=="-"&&!D.sites.some(s=>s.id===FSite)||FSite==="-"&&(!sans||!D.sites.length))FSite="";
+ $("fSite").hidden=!D.sites.length;$("fSite").innerHTML=`<option value="">Tous les sites</option>`+sorted().map(s=>`<option value="${esc(s.id)}">${esc(s.n)}</option>`).join("")+(sans?`<option value="-">Sans site</option>`:"");$("fSite").value=FSite;
+ /* ce qui correspond au site, au type et à la recherche ; le filtre d'état ne joue que sur la liste */
+ const base=L.filter(m=>(!FT||m.type===FT)&&(!FSite||(FSite==="-"?!m.site:m.site===FSite))&&(!q||norm([m.num,m.lieu,m.detail,m.type,sNom(m.site)].join(" ")).includes(q))),n=k=>base.filter(m=>S.get(m.id).k===k).length;
+ $("sts").innerHTML=[["","Total",base.length],["late","En retard",n("late")],["soon","À suivre",n("soon")],["ok","À jour",n("ok")]].map(([k,t,c])=>`<button class="tl" ${k?`data-st="${k}"`:""} data-a="fs" data-v="${k}" aria-pressed="${FS===k&&k!==""}"><b>${c}</b>${t}</button>`).join("");
+ const RG={late:0,soon:1,ok:2},tri=(a,b)=>RG[a.s.k]-RG[b.s.k]||(a.s.next<b.s.next?-1:a.s.next>b.s.next?1:0)||a.m.lieu.localeCompare(b.m.lieu,"fr"),
+  it=base.filter(m=>!FS||S.get(m.id).k===FS).map(m=>({m,s:S.get(m.id)}));
+ /* par type, dans l'ordre de la liste des types */
+ const parType=a=>Object.keys(TYPES).filter(t=>a.some(x=>x.m.type===t)).map(t=>{const z=a.filter(x=>x.m.type===t).sort(tri);return`<div class="g">${esc(t)} · ${z.length}</div>`+z.map(carte).join("")}).join("");
+ let h;
+ if(!it.length)h=`<p class="cnt">${L.length?"Aucun équipement ne correspond.":"Aucun équipement pour le moment. Ajouter les extincteurs, BAES, portes coupe-feu… site par site, pour suivre leurs vérifications."}</p>`;
+ else if(!D.sites.length)h=parType(it);
+ else{/* par site, puis par type */
+  const g=new Map();for(const x of it){const k=x.m.site||"";(g.get(k)||g.set(k,[]).get(k)).push(x)}
+  const ordre=[...sorted().map(s=>s.id),""].filter(k=>g.has(k)),filtre=!!(FT||FS||FSite||q);
+  h=ordre.map(k=>{const a=g.get(k),late=a.filter(x=>x.s.k==="late").length,soon=a.filter(x=>x.s.k==="soon").length,ouvert=OP[k]??(filtre||ordre.length===1);
+   return`<details class="bl sg" data-sid="${esc(k)}" ${ouvert?"open":""}><summary data-sid="${esc(k)}"><span>${esc(k?sNom(k):"Sans site")}</span><i class="bd" title="équipements">${a.length}</i>${late?`<i class="bd r" aria-label="${pl(late,"équipement")} en retard" title="en retard">${late}</i>`:""}${soon?`<i class="bd o" aria-label="${pl(soon,"équipement")} à suivre" title="à suivre">${soon}</i>`:""}</summary><div class="b">${parType(a)}</div></details>`}).join("")}
+ $("list").innerHTML=h;
+ $("pDate").textContent="État au "+fr(auj())+" · "+pl(L.length,"équipement");
+ $("savI").textContent=D.sav?"Dernier export : "+quand(D.sav)+".":"Aucun export fait depuis cet appareil.";
+ window.fsRappel&&fsRappel({id:"materiel",derniere:D.sav,donnees:L.length>0});
+ /* échéances pour l'accueil (pastille de couleur sur la carte de la fiche) : une par équipement vérifié */
+ try{window.fsEch&&fsEch(L.filter(m=>S.get(m.id).next&&m.statut!=="Hors service").map(m=>({d:S.get(m.id).next,l:30,g:m.type})))}catch(e){}}
+/* bloc « Sites » : liste, renommer, supprimer, ajouter */
+function drawSit(){const L=sorted(),n=id=>D.materiel.filter(m=>m.site===id).length;
+ $("sit").innerHTML=`<p class="cnt">Un site regroupe ses équipements dans la liste (bâtiment, antenne, résidence…). Renommer un site le renomme partout.</p>`
+ +L.map(s=>`<div class="aj"><input data-sn="${esc(s.id)}" value="${esc(s.n)}" maxlength="120" aria-label="Nom du site"><button class="btn dng" data-a="sdel" data-id="${esc(s.id)}">Supprimer</button></div><p class="cnt" style="margin:2px 2px 0">${pl(n(s.id),"équipement")}</p>`).join("")
+ +`<label class="f" for="sNew">Nouveau site</label><div class="aj" style="margin-top:0"><input id="sNew" maxlength="120" placeholder="Nom du site" autocomplete="off"><button class="btn pri" data-a="sadd">Ajouter</button></div>`;
+ $("nbS").textContent=D.sites.length||""}
+const dejaSite=(n,sauf)=>D.sites.some(s=>s.id!==sauf&&norm(s.n)===norm(n));
+function ferme(){$("form").hidden=true;$("chk").hidden=true}
+function form(id){const m=id?D.materiel.find(x=>x.id===id):null,v=m||{type:"Extincteur",periode:TYPES.Extincteur.p,statut:"OK",site:D.sites.some(s=>s.id===FSite)?FSite:""};ferme();const f=$("form");f.dataset.id=id||"";
+ f.innerHTML=`<h2>${m?"Modifier l'équipement":"Nouvel équipement"}</h2>
+ <label class="f" for="fSiF" style="margin-top:0">Site</label><select id="fSiF"><option value="">— Aucun site —</option>${sorted().map(s=>`<option value="${esc(s.id)}" ${s.id===v.site?"selected":""}>${esc(s.n)}</option>`).join("")}<option value="+">＋ Nouveau site…</option></select>
+ <div id="fSiW" hidden><label class="f" for="fSiN">Nom du nouveau site</label><input id="fSiN" maxlength="120" autocomplete="off"></div>
+ <div class="row"><div><label class="f" for="fNum">Numéro</label><input id="fNum" maxlength="40" value="${esc(v.num)}" placeholder="EXT-01" autocomplete="off"></div><div><label class="f" for="fTyp">Type</label><select id="fTyp">${opt(Object.keys(TYPES),v.type)}</select></div></div>
+ <label class="f" for="fLieu">Emplacement</label><input id="fLieu" maxlength="160" value="${esc(v.lieu)}" placeholder="RDC · couloir accueil" autocomplete="off">
+ <label class="f" for="fDet">Détail</label><input id="fDet" maxlength="160" value="${esc(v.detail)}" placeholder="Eau pulvérisée + additif 6 L" autocomplete="off">
+ <div class="row"><div><label class="f" for="fDer">Dernière vérification (prestataire)</label><input id="fDer" type="date" min="2000-01-01" max="2099-12-31" value="${esc(v.derniere)}"></div><div><label class="f" for="fPer">Périodicité (mois)</label><input id="fPer" type="number" min="1" max="120" inputmode="numeric" value="${v.periode}"></div></div>
+ <label class="f" for="fSta">État</label><select id="fSta">${opt(STA,v.statut)}</select>
+ <label class="f" for="fRem">Remarque</label><input id="fRem" maxlength="300" value="${esc(v.remarque)}" autocomplete="off">
+ <div class="bar" style="margin-top:14px"><button class="btn go" data-a="fsave">Enregistrer</button><button class="btn" data-a="fno">Annuler</button></div>`+(m?`<button class="btn w dng" data-a="fdel">Supprimer cet équipement</button>`:"");
+ $("fTyp").dataset.p=v.periode;f.hidden=false;f.scrollIntoView({block:"start"});if(!m)$("fNum").focus()}
+function controle(id){const m=D.materiel.find(x=>x.id===id);if(!m)return;ferme();const c=$("chk"),L=TYPES[m.type].c;c.dataset.id=id;
+ c.innerHTML=`<h2>Contrôle visuel · ${esc(m.num||m.type)}</h2><p class="cnt" style="margin-bottom:6px">${esc(m.type)}${m.site?" · "+esc(sNom(m.site)):""}${m.lieu?" · "+esc(m.lieu):""}. Cocher ce qui est conforme.</p>`
+ +L.map((x,i)=>`<label class="tr"><input type="checkbox" data-c="${i}"><span>${esc(x)}</span></label>`).join("")
+ +`<label class="f" for="cNote">Note</label><input id="cNote" maxlength="300" autocomplete="off"><div class="bar" style="margin-top:14px"><button class="btn go" data-a="cok">Valider le contrôle</button><button class="btn" data-a="cno">Annuler</button></div>`;
+ c.hidden=false;c.scrollIntoView({block:"start"})}
+/* ---------- actions ---------- */
+const A={
+add(){form("")},edit(b){form(b.dataset.id)},chk(b){controle(b.dataset.id)},fno:ferme,cno:ferme,impr(){window.print()},
+fs(b){FS=FS===b.dataset.v?"":b.dataset.v;draw()},
+fsave(){const id=$("form").dataset.id,v=$("fDer").value,der=jr(v),num=$("fNum").value.trim(),lieu=$("fLieu").value.trim();
+ if(!num&&!lieu)return toast("Indiquer au moins un numéro ou un emplacement.");
+ if(v&&!der||$("fDer").validity.badInput)return toast("La date de vérification n'est pas complète.");
+ const t=$("fTyp").value,p=Math.round(+$("fPer").value);if(!(p>=1&&p<=120))return toast("La périodicité va de 1 à 120 mois.");
+ let site=$("fSiF").value;
+ if(site==="+"){const nom=$("fSiN").value.trim();if(!nom)return toast("Écrire le nom du nouveau site.");const ex=D.sites.find(s=>norm(s.n)===norm(nom));
+  if(ex)site=ex.id;else{if(D.sites.length>=200)return toast("Le nombre de sites est limité à 200.");site=uid();D.sites.push({id:site,n:nom.slice(0,120)})}}
+ const m=id?D.materiel.find(x=>x.id===id):{id:uid(),controles:[]};if(!m)return;
+ Object.assign(m,{num,type:t,site,lieu,detail:$("fDet").value.trim(),derniere:der,periode:p,statut:$("fSta").value,remarque:$("fRem").value.trim()});
+ if(!id)D.materiel.push(m);save();ferme();drawSit();draw();toast(id?"Équipement modifié":"Équipement ajouté")},
+fdel(){const id=$("form").dataset.id;ask("Supprimer cet équipement et son historique ? Cette action est définitive.","Supprimer",()=>{D.materiel=D.materiel.filter(x=>x.id!==id);save();ferme();drawSit();draw();toast("Équipement supprimé")})},
+sadd(){const i=$("sNew"),n=i.value.trim();if(!n)return toast("Écrire le nom du site.");if(dejaSite(n))return toast("Ce site existe déjà.");if(D.sites.length>=200)return toast("Le nombre de sites est limité à 200.");
+ D.sites.push({id:uid(),n:n.slice(0,120)});save();drawSit();draw();toast("Site ajouté");$("sNew").focus()},
+sdel(b){const s=D.sites.find(x=>x.id===b.dataset.id);if(!s)return;const k=D.materiel.filter(m=>m.site===s.id).length;
+ ask(`Supprimer le site « ${s.n} » ?${k?` Ses ${pl(k,"équipement")} ne sont pas supprimés : ils passent dans « Sans site ».`:""}`,"Supprimer",()=>{D.sites=D.sites.filter(x=>x.id!==s.id);for(const m of D.materiel)if(m.site===s.id)m.site="";if(FSite===s.id)FSite="";save();drawSit();draw();toast("Site supprimé")})},
+cok(){const m=D.materiel.find(x=>x.id===$("chk").dataset.id);if(!m)return;const L=TYPES[m.type].c,def=L.filter((x,i)=>!$$("#chk input[data-c]")[i].checked);
+ m.controles.push({date:auj(),ok:!def.length,defauts:def,note:$("cNote").value.trim().slice(0,300)});m.controles=m.controles.slice(-200);
+ const bas=def.length&&m.statut==="OK";if(bas)m.statut="Anomalie";save();ferme();draw();
+ toast(def.length?`Contrôle enregistré : ${pl(def.length,"point")} non conforme${def.length>1?"s":""}${bas?", l'équipement passe en « Anomalie »":""}.`:"Contrôle enregistré : tout est conforme.")},
+non(){$("dlg").close();cb=null},oui(){const f=cb;cb=null;$("dlg").close();f&&f()},
+async exp(bt){const t=bt.textContent,q=new Date().toISOString(),x=JSON.stringify({format:"materiel-incendie",version:2,date:q,sites:D.sites,materiel:D.materiel},null,1),n="sauvegarde-materiel-"+auj()+".json";bt.disabled=true;
+ try{if(DL)await DL.save({filename:n,data:x});else{const u=URL.createObjectURL(new Blob([x],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4e3)}
+  bt.textContent="Fichier prêt ✓";D.sav=q;save();draw()}catch(e){bt.textContent=e&&e.code==="declined"?t:"Export impossible"}setTimeout(()=>{bt.textContent=t;bt.disabled=false},1800)},
+rep(bt){if(!bt.dataset.ok){bt.dataset.ok=1;bt.textContent="Toucher encore pour tout remplacer";return}if(!imp)return;prev=clone(D);D={materiel:imp.materiel,sites:imp.sites,sav:D.sav};imp=null;OP={};save();ferme();drawSit();draw();
+ $("resP").hidden=true;$("fRes").value="";bt.removeAttribute("data-ok");bt.textContent="Tout remplacer par la sauvegarde";$("resM").textContent="Sauvegarde importée : "+pl(D.materiel.length,"équipement")+(D.sites.length?" sur "+pl(D.sites.length,"site"):"")+".";$("bRet").hidden=false},
+ret0(){if(!prev)return;D=prev;prev=null;OP={};save();drawSit();draw();$("bRet").hidden=true;$("resM").textContent="État d'avant l'import rétabli."}};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&A[b.dataset.a]){A[b.dataset.a](b);return}
+ /* un site ouvert ou fermé à la main le reste quand la liste est redessinée */
+ const s=e.target.closest("summary[data-sid]");if(s){const d=s.parentNode;setTimeout(()=>{OP[s.dataset.sid]=d.open},0)}});
+$("fQ").addEventListener("input",draw);$("fTy").addEventListener("change",()=>{FT=$("fTy").value;draw()});$("fSite").addEventListener("change",()=>{FSite=$("fSite").value;draw()});
+$("sit").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="sNew"){e.preventDefault();A.sadd()}});
+/* au changement de type, la périodicité proposée suit, sauf si elle a été modifiée à la main */
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="fTyp"){const p=$("fPer");if(+p.value===+t.dataset.p)p.value=TYPES[t.value].p;t.dataset.p=TYPES[t.value].p}
+ if(t.id==="fSiF"){$("fSiW").hidden=t.value!=="+";if(t.value==="+")$("fSiN").focus()}
+ if(t.dataset&&t.dataset.sn){const s=D.sites.find(x=>x.id===t.dataset.sn),n=t.value.trim();if(!s)return;
+  if(!n||n===s.n){t.value=s.n;return}if(dejaSite(n,s.id)){toast("Ce site existe déjà.");t.value=s.n;return}s.n=n.slice(0,120);save();drawSit();draw();toast("Site renommé")}
+ if(t.id==="fRes"){const f=t.files[0],g=$("bRep");g.removeAttribute("data-ok");g.textContent="Tout remplacer par la sauvegarde";$("resP").hidden=true;$("resM").textContent="";imp=null;if(!f)return;
+  const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.materiel))throw 0;imp=netD(o);
+   $("resT").textContent=`Ce fichier contient ${pl(imp.materiel.length,"équipement")}${imp.sites.length?" sur "+pl(imp.sites.length,"site"):""}${o.date&&!isNaN(new Date(o.date))?", sauvegardés le "+fr(iso(new Date(o.date))):""}. Il remplacera les ${pl(D.materiel.length,"équipement")} de cet appareil.`;$("resP").hidden=false}
+   catch{imp=null;$("resM").textContent="Ce fichier n'est pas une sauvegarde valide du matériel."}};r.onerror=()=>{$("resM").textContent="Lecture du fichier impossible."};r.readAsText(f)}});
+/* à l'impression, tous les sites sont dépliés */
+addEventListener("beforeprint",()=>$$("#list details").forEach(d=>{d.dataset.o=d.open?"1":"0";d.open=true}));addEventListener("afterprint",()=>$$("#list details").forEach(d=>{d.open=d.dataset.o==="1"}));
+addEventListener("storage",e=>{if(e.key===CLE&&document.hidden){const d=lire();if(d){D=d;drawSit();draw()}}});
+/* ---------- démarrage ---------- */
+$("fTy").innerHTML=`<option value="">Tous les types</option>`+Object.keys(TYPES).map(k=>`<option>${esc(k)}</option>`).join("");
+D=lire()||D;drawSit();draw();
+(async()=>{try{DL=window.claude?await claude.use("downloads"):null}catch{}})();
+}
+</script>
+</body>
+</html>
