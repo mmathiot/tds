@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr" data-hub><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Fiches pratiques</title>
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1a3366"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fiches pratiques"><script src="app.js"></script><script src="organismes.js"></script>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1a3366"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fiches pratiques"><script src="app.js"></script>
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--ink:#14202e;--mut:#5b6878;--navy:#1a3366;--line:#cdd5e1}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -15,9 +15,9 @@ a.card .go{margin-left:auto;font-size:26px;color:var(--navy);flex:none}
 .note p{margin:6px 0}.ok{color:#1e7b34;font-weight:600}.warn{color:#b45309;font-weight:600}
 button{font:inherit;font-weight:600;border:0;border-radius:10px;background:var(--navy);color:#fff;padding:12px 16px;width:100%;margin-top:8px}
 </style></head><body>
-<header><h1>Fiches pratiques</h1><p>Fiches vierges et organismes</p></header>
+<header><h1>Fiches pratiques</h1></header>
 <main>
-<h2 class="sec">Fiches vierges</h2>
+<h2 class="sec">Fiches</h2>
 <a class="card" href="bilan.html"><span class="ic">🩺</span><span><b>Fiche bilan secouriste</b><span class="d">Remplir la fiche et l'exporter en PDF</span></span><span class="go">›</span></a>
 <a class="card" href="refus.html"><span class="ic">📝</span><span><b>Fiche refus de prise en charge</b><span class="d">Remplir la fiche et l'exporter en PDF</span></span><span class="go">›</span></a>
 <a class="card" href="trousses.html"><span class="ic">🧰</span><span><b>Inventaire des trousses</b><span class="d">Créer ses trousses et contrôler leur contenu</span></span><span class="go">›</span></a>
@@ -25,11 +25,6 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;background:var(-
 <a class="card" href="evacuation.html"><span class="ic">🚨</span><span><b>Exercices d'évacuation</b><span class="d">Chronométrer un exercice et faire son rapport</span></span><span class="go">›</span></a>
 <a class="card" href="controles.html"><span class="ic">📋</span><span><b>Contrôles réglementaires</b><span class="d">Suivre les vérifications périodiques et leurs échéances</span></span><span class="go">›</span></a>
 <a class="card" href="materiel.html"><span class="ic">🧯</span><span><b>Matériel incendie</b><span class="d">Vérifier chaque équipement et suivre ses échéances</span></span><span class="go">›</span></a>
-<h2 class="sec">Organismes</h2>
-<div id="orgs"></div>
-<div id="orgnew"></div>
-<button type="button" class="add" id="addorg">＋ Créer un organisme</button>
-<button type="button" class="ghost" id="restore" hidden>Rétablir « ccasrbx »</button>
 <div class="note">
 <p id="off">Mode hors connexion : vérification…</p>
 <p id="sto"></p>
@@ -39,19 +34,10 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;background:var(-
 </div>
 </main>
 <script>
-(function(){FO.clearOrigin();FO.css();var $=function(i){return document.getElementById(i)};
- function draw(){var z=$("orgs");z.textContent="";FO.load().forEach(function(o){z.appendChild(FO.orgCard(o))});$("restore").hidden=!FO.gone()}
- $("restore").onclick=function(){FO.restore();draw()};
- function close(){$("orgnew").textContent="";$("addorg").hidden=false}
- $("addorg").onclick=function(){$("addorg").hidden=true;var f=FO.form(null,function(){close();draw()},close);$("orgnew").appendChild(f);f.scrollIntoView({block:"center"})};
- draw();
-})();
-</script>
-<script>
 (function(){var $=function(i){return document.getElementById(i)};
- var FILES=["index.html","bilan.html","refus.html","trousses.html","organisme.html","organismes.js","inventaire.html","formations.html","formations-admin.html","evacuation.html","evacuation-admin.html","controles.html","materiel.html","controles-admin.html","pdf-lib.min.js","app.js","manifest.json"];
+ var FILES=["index.html","bilan.html","refus.html","trousses.html","formations.html","evacuation.html","controles.html","materiel.html","pdf-lib.min.js","app.js","manifest.json"];
  function off(){if(!("caches" in window)||!navigator.serviceWorker){$("off").textContent="Mode hors connexion : non disponible sur ce navigateur.";return}
-  caches.open("fiches-v1").then(function(c){return Promise.all(FILES.map(function(f){return c.match(f)}))}).then(function(r){
+  caches.open("fiches-v2").then(function(c){return Promise.all(FILES.map(function(f){return c.match(f)}))}).then(function(r){
    if(r.every(Boolean)){$("off").innerHTML='<span class="ok">✓ Disponible sans réseau.</span> Les fiches fonctionnent même sans connexion.'}
    else{$("off").textContent="Préparation du mode hors connexion… (laissez la page ouverte quelques secondes)";setTimeout(off,1500)}}).catch(function(){})}
  if(navigator.serviceWorker)navigator.serviceWorker.ready.then(off);else off();

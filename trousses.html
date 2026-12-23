@@ -130,7 +130,7 @@ button.mq{display:block;width:100%;text-align:left;font:inherit;color:var(--ink)
 .gonep{color:var(--red);font-weight:700}
 .bk{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.bk button,.bkundo{flex:1 1 auto;padding:10px 8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 13px inherit;font-family:inherit;cursor:pointer}.bkundo[hidden]{display:none}
 .bk .pri{background:var(--on);color:var(--onink);border-color:var(--on)}.bkundo{display:block;width:100%;margin-top:6px}
-.ls{margin:8px 0;padding:2px 10px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.ls input[type=text],.ls select{width:100%}.ls .f{margin-top:8px}.bk button:disabled{opacity:.45;cursor:default}.lrow{display:grid;grid-template-columns:1fr 54px;gap:6px;align-items:center;margin-top:8px;padding:8px;border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px}.ls .lrow input[type=text]{grid-column:1;grid-row:1;min-width:0;width:100%;margin:0}.ls .lrow input[type=number]{grid-column:2;grid-row:2;width:100%;margin:0;padding-left:2px;padding-right:2px;text-align:center}.ls .lrow select{grid-column:1;grid-row:2;min-width:0;width:100%;margin:0}.lrow .lx{grid-column:2;grid-row:1;height:40px;padding:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 14px inherit;font-family:inherit;cursor:pointer}.bkm{margin:6px 2px;font-size:13px;color:var(--mut)}.bkm.err{color:var(--red);font-weight:700}.bkm.ok{color:#1e7b34;font-weight:700}.exr .nx{display:flex;align-items:center;gap:6px;margin-left:auto;white-space:nowrap;cursor:pointer}.exr .nx input{flex:0 0 auto;width:20px;height:20px;margin:0;padding:0}.ls .lrow .lnx{grid-column:1/-1;grid-row:3;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}.ls .lrow .lnx[hidden]{display:none}.ls .lrow .lnx input{flex:0 0 auto;width:20px;height:20px;margin:0;padding:0}.bk button.dng{color:var(--red);border-color:var(--red)}
+.ls{margin:8px 0;padding:2px 10px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.ls input[type=text],.ls select{width:100%}.ls .f{margin-top:8px}.bk button:disabled{opacity:.45;cursor:default}.lrow{display:grid;grid-template-columns:1fr 54px;gap:6px;align-items:center;margin-top:8px;padding:8px;border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px}.ls .lrow input[type=text]{grid-column:1;grid-row:1;min-width:0;width:100%;margin:0}.ls .lrow input[type=number]{grid-column:2;grid-row:2;width:100%;margin:0;padding-left:2px;padding-right:2px;text-align:center}.ls .lrow select{grid-column:1;grid-row:3;min-width:0;width:100%;margin:0}.ls .lrow input.lpr{grid-column:1;grid-row:2;min-width:0;width:100%;margin:0}.lrow .lx{grid-column:2;grid-row:1;height:40px;padding:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 14px inherit;font-family:inherit;cursor:pointer}.bkm{margin:6px 2px;font-size:13px;color:var(--mut)}.bkm.err{color:var(--red);font-weight:700}.bkm.ok{color:#1e7b34;font-weight:700}.exr .nx{display:flex;align-items:center;gap:6px;margin-left:auto;white-space:nowrap;cursor:pointer}.exr .nx input{flex:0 0 auto;width:20px;height:20px;margin:0;padding:0}.ls .lrow .lnx{grid-column:1/-1;grid-row:4;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}.ls .lrow .lnx[hidden]{display:none}.ls .lrow .lnx input{flex:0 0 auto;width:20px;height:20px;margin:0;padding:0}.bk button.dng{color:var(--red);border-color:var(--red)}
 .bkp{border:1px solid var(--line);border-left:5px solid var(--on);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--chip)}.bkp:empty{display:none}.bkp b{display:block;font-size:14px}.bkp small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
 .it{flex-wrap:wrap}.it .exr{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--mut);font-weight:600;border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
 .exr input[type=month]{flex:0 1 170px;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:15px inherit;font-family:inherit}
@@ -171,7 +171,7 @@ const sigq=s=>typeof s!=="string"?"":s.split("#").map(c=>{const i=c.indexOf("/")
 const sameInv=x=>!!x&&sigq(x.sig)===SIGQ;
 function useInv(k){const o=INVS[k];INVK=k;ITEMS=o.items;GEO=o.geo;TPL_B64=o.tpl;TPL_SVG=o.svg;TITLE=o.title;NOTE=o.note;
  /* lignes : catégorie reportée sur les lignes qui la prolongent, quantité prévue lue comme un nombre */
- ROWS=ITEMS.map(s=>{let last="";return s.r.map(([c,d,p,x])=>{if(c)last=c;return{cat:last,des:d,ps:p,pv:pv(p),exp:!!x}})});   /* 4e élément = 1 : ligne avec date de péremption */
+ ROWS=ITEMS.map(s=>{let last="";return s.r.map(([c,d,p,x,pr])=>{if(c)last=c;return{cat:last,des:pr||d,ps:p,pv:pv(p),exp:!!x}})});   /* 4e élément = 1 : ligne avec date de péremption */
  TOTAL=ROWS.reduce((n,r)=>n+r.length,0);
  /* signature de la liste : si les lignes changent (pas leurs quantités prévues), les quantités enregistrées (indexées par ligne) ne correspondent plus et sont écartées */
  SIG=ITEMS.map(s=>s.t+"/"+s.r.map(r=>r[0]+"|"+r[1]+"|"+r[2]).join(";")).join("#");SIGQ=sigq(SIG)}
@@ -208,7 +208,7 @@ const catOf=(k,ty)=>catsOf(ty).some(c=>c[0]===k)?k:(ty==="dae"?"ACCESSOIRES":"DI
 /* date de péremption d'une ligne libre : applicable à tout objet d'une trousse, aux consommables et accessoires d'un appareil (pas à l'état ni à la signalétique) ; 4e élément de la ligne : 1 = avec date, 0 = « sans péremption », absent = comportement d'avant (appareil : consommables à date ; trousse : sans date) */
 const peApp=(k,ty)=>ty!=="dae"||k==="CONSOMMABLES"||k==="ACCESSOIRES",lineDated=(p,k,ty)=>peApp(k,ty)&&(p===1||(p!==0&&ty==="dae"&&k==="CONSOMMABLES"));
 /* lignes d'un inventaire libre : [[objet, quantité prévue 1–999, catégorie], …] (donnée non fiable : nettoyée ; catégorie inconnue ou absente = DIVERS) */
-const cleanLines=(a,ty)=>(Array.isArray(a)?a.slice(0,LIGNES_MAX):[]).map(x=>{if(!Array.isArray(x))return null;const o=nm0(String(x[0]==null?"":x[0]).replace(WIN_OK,"")).slice(0,OBJ_MAX),q=Number(x[1]);const k=catOf(x[2],ty),p=(x[3]===0||x[3]===1)&&peApp(k,ty)?x[3]:null,n=ty==="dae"&&DCF.includes(k)?1:(isFinite(q)?Math.max(1,Math.min(999,Math.round(q))):1);return o?(p===null?[o,n,k]:[o,n,k,p]):null}).filter(Boolean);
+const cleanLines=(a,ty)=>(Array.isArray(a)?a.slice(0,LIGNES_MAX):[]).map(x=>{if(!Array.isArray(x))return null;const o=nm0(String(x[0]==null?"":x[0]).replace(WIN_OK,"")).slice(0,OBJ_MAX),q=Number(x[1]);const k=catOf(x[2],ty),p=(x[3]===0||x[3]===1)&&peApp(k,ty)?x[3]:null,n=ty==="dae"&&DCF.includes(k)?1:(isFinite(q)?Math.max(1,Math.min(999,Math.round(q))):1);const d=nm0(String(x[4]==null?"":x[4]).replace(WIN_OK,"")).slice(0,OBJ_MAX);return o?(d?[o,n,k,p,d]:p===null?[o,n,k]:[o,n,k,p]):null}).filter(Boolean);
 function cleanCustom(a){const out=[],seen=new Set(BASE_TR.map(x=>x.toLowerCase()));
  (Array.isArray(a)?a:[]).forEach(c=>{const o=!!c&&typeof c==="object",n=o&&typeof c.n==="string"?nm0(c.n):"",k=o&&typeof c.k==="string"?c.k:"";
   if(out.length>=LISTE_MAX||!nameOk(n)||seen.has(n.toLowerCase()))return;
@@ -227,7 +227,7 @@ const CVS=(()=>{try{return document.createElement("canvas").getContext("2d")}cat
 const tw=(t,z,b)=>{if(!CVS)return String(t).length*z*.55;CVS.font=(b?"bold ":"")+z+"px Helvetica,Arial,'Liberation Sans',sans-serif";return CVS.measureText(t).width*1.03};
 const fitTxt=(t,w,z,b)=>{while(z>6&&tw(t,z,b)>w)z-=.25;if(tw(t,z,b)>w){while(t.length>1&&tw(t+"…",z,b)>w)t=t.slice(0,-1);t+="…"}return[t,z]};
 const persoGroups=(lines,ty)=>catsOf(ty).map(([t,lab,c,pc])=>({t,c,pc,L:lines.filter(l=>catOf(l[2],ty)===t)})).filter(g=>g.L.length);
-const persoItems=(lines,ty)=>persoGroups(lines,ty).map(g=>({t:g.t,c:g.c,r:g.L.map(([o,q,,p])=>lineDated(p,g.t,ty)?[o,"",String(q),1]:[o,"",String(q)])}));
+const persoItems=(lines,ty)=>persoGroups(lines,ty).map(g=>({t:g.t,c:g.c,r:g.L.map(([o,q,,p,d])=>{const x=lineDated(p,g.t,ty);return d?[o,"",String(q),x?1:0,d]:x?[o,"",String(q),1]:[o,"",String(q)]})}));
 const sigOf=it=>it.map(x=>x.t+"/"+x.r.map(r=>r[0]+"|"+r[1]+"|"+r[2]).join(";")).join("#");
 /* range les rubriques l'une après l'autre dans 2 colonnes (une rubrique trop longue continue dans la colonne suivante : « … (suite) ») ; null si ça ne tient pas à ce pas de ligne */
 function packCustom(G,P,LIM){const out=[];let c=0,y=70;
@@ -247,8 +247,11 @@ function customInv(lines,ty){
  const band=(x,w,title,c,labs,yH)=>{ops.push({k:"r",x,y:H-(yH+20),w,h:20,c});const[tt,tz]=fitTxt(title,w-90,9,1);T(tt,x+3,yH+13,tz,WH,1);labs.forEach(([a,b,cx])=>{TC(a,cx,yH+7,5.6,WH,0);TC(b,cx,yH+14,5.6,WH,0)})};
  pl.forEach(({g,c,yH,i,take,cont})=>{const gi=G.indexOf(g),x0=X[c],R=x0+CW;
   const cf=dae&&DCF.includes(g.t);band(x0,CW,g.t+(cont?" (suite)":""),g.pc,[["Quantité","prévue",R-60],cf?["Conforme","ou / non",R-20]:["Quantité","présente",R-20]],yH);
-  for(let k=0;k<take;k++){const idx=i+k,yt=yH+20+.75*P+k*P,[o,q,,p]=g.L[idx],ex=lineDated(p,g.t,ty),[t,zz]=fitTxt(o,R-80-x0-6-(ex?40:0),z,1);
-   T(t,x0+3,yt,zz,BK,1);TC(String(q),R-60,yt,z,BK,1);
+  const P2=g.L.some(l=>l[4]),OW=P2?Math.min(Math.round((R-80-x0-6)*.42),Math.max(40,Math.ceil(Math.max(...g.L.filter(l=>l[4]).map(l=>tw(l[0],z,1))))+8)):0;
+  for(let k=0;k<take;k++){const idx=i+k,yt=yH+20+.75*P+k*P,[o,q,,p,d]=g.L[idx],ex=lineDated(p,g.t,ty),Wt=R-80-x0-6-(ex?40:0);
+   if(P2&&d){const suite=k>0&&g.L[idx-1][0].toLowerCase()===o.toLowerCase();if(!suite){const[t,zz]=fitTxt(o,OW-4,z,1);T(t,x0+3,yt,zz,BK,1)}const[t2,z2]=fitTxt(d,Wt-OW,z,0);T(t2,x0+3+OW,yt,z2,BK,0)}
+   else{const[t,zz]=fitTxt(o,Wt,z,1);T(t,x0+3,yt,zz,BK,1)}
+   TC(String(q),R-60,yt,z,BK,1);
    ops.push({k:"l",x1:x0,y1:H-(yt+.31*P),x2:R,y2:H-(yt+.31*P),w:.5,c:HAIR});
    rows[gi][idx]=H-yt;cxr[gi][idx]=R-20;pxr[gi][idx]=R-77.5}});
  const MN=24;band(561.2,260.7,dae?"MANQUES ET NON-CONFORMITÉS":"QUANTITÉS MANQUANTES",TEAL,[["Présent /","prévu",(MA[0]+MA[1])/2],dae?["Manque /","constat",(MM[0]+MM[1])/2]:["Quantité","manquante",(MM[0]+MM[1])/2]],70);
@@ -559,14 +562,15 @@ lsUp=()=>{lsDel.disabled=!D.trousse;lsEditBtn.hidden=!(D.trousse&&lsPerso(D.trou
 function lsDelOff(){clearTimeout(lsT);delete lsDel.dataset.ask;lsUp()}
 /* lignes de l'inventaire libre */
 function lsCntUp(){const n=[...lsRows.children].filter(r=>nm0(r.children[0].value)!=="").length;lsCnt.textContent=n+" ligne"+(n>1?"s":"")+" · "+LIGNES_MAX+" au maximum";lsMore.disabled=lsRows.children.length>=LIGNES_MAX}
-function lsRowAdd(o,q,k,p){const a=el("input",{type:"text",placeholder:lsTy==="dae"?"Ligne à contrôler (ex. Électrodes adulte)":"Objet (ex. Compresses 5 x 5 cm)",maxlength:String(OBJ_MAX),autocomplete:"off","aria-label":"Objet"}),b=el("input",{type:"number",inputmode:"numeric",min:"1",max:"999",step:"1",placeholder:"Qté","aria-label":"Quantité prévue"}),x=el("button",{type:"button",class:"lx","aria-label":"Supprimer cette ligne"},"✕"),
+function lsRowAdd(o,q,k,p,d){const a=el("input",{type:"text",placeholder:lsTy==="dae"?"Ligne à contrôler (ex. Électrodes)":"Objet (ex. Compresses)",maxlength:String(OBJ_MAX),autocomplete:"off","aria-label":"Objet"}),b=el("input",{type:"number",inputmode:"numeric",min:"1",max:"999",step:"1",placeholder:"Qté","aria-label":"Quantité prévue"}),x=el("button",{type:"button",class:"lx","aria-label":"Supprimer cette ligne"},"✕"),
   sc=el("select",{"aria-label":"Catégorie"},catsOf(lsTy).map(([v,lab])=>el("option",{value:v},lab)));
  a.value=o||"";b.value=q||"";const last=lsRows.lastElementChild;sc.value=k?catOf(k,lsTy):(last?last.children[3].value:catsOf(lsTy)[0][0]);   /* une nouvelle ligne reprend la catégorie de la précédente */
  const pe=el("input",{type:"checkbox","aria-label":"Sans péremption"}),pl=el("label",{class:"lnx"},pe,el("span",{},"Sans péremption (pas de date à saisir)")),
-  r=el("div",{class:"lrow"},a,b,x,sc,pl),cf=()=>{pl.hidden=!peApp(sc.value,lsTy);const on=lsTy==="dae"&&DCF.includes(sc.value);if(on)b.value="1";b.disabled=on;b.title=on?"Conforme / non conforme : pas de quantité à saisir":""},col=()=>{const cs=catsOf(lsTy);r.style.borderLeftColor=(cs.find(c=>c[0]===sc.value)||cs[cs.length-1])[2];cf()};col();pe.checked=p===0;
+  pr=el("input",{type:"text",class:"lpr",placeholder:lsTy==="dae"?"Précision, facultatif (ex. adulte)":"Précision, facultatif (ex. 5 x 5 cm)",maxlength:String(OBJ_MAX),autocomplete:"off","aria-label":"Précision (facultatif)"}),
+  r=el("div",{class:"lrow"},a,b,x,sc,pl,pr),cf=()=>{pl.hidden=!peApp(sc.value,lsTy);const on=lsTy==="dae"&&DCF.includes(sc.value);if(on)b.value="1";b.disabled=on;b.title=on?"Conforme / non conforme : pas de quantité à saisir":""},col=()=>{const cs=catsOf(lsTy);r.style.borderLeftColor=(cs.find(c=>c[0]===sc.value)||cs[cs.length-1])[2];cf()};col();pe.checked=p===0;
  sc.onchange=()=>{col();lsMsgSet("")};
  x.onclick=()=>{r.remove();if(!lsRows.children.length)lsRowAdd();lsCntUp()};
- a.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();b.focus()}};
+ pr.value=d||"";a.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();pr.focus()}};pr.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();b.focus()}};pr.oninput=()=>lsMsgSet("");
  b.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();const nx=r.nextElementSibling;if(nx)nx.children[0].focus();else if(lsRows.children.length<LIGNES_MAX)lsRowAdd().children[0].focus()}};
  a.oninput=b.oninput=()=>{lsMsgSet("");lsCntUp()};
  lsRows.append(r);lsCntUp();return r}
@@ -575,20 +579,22 @@ function lsReadRows(){const lines=[];let err="";
   if(!o&&!qs&&!raw)return false;
   if(!o){err="Ligne "+(i+1)+(raw?" : cet objet ne contient que des caractères non pris en charge (emoji, symboles…).":" : écris le nom de l'objet.");a.focus();return true}
   const q=Number(qs);if(!/^\d{1,3}$/.test(qs)||q<1){err="Ligne "+(i+1)+" : quantité prévue à saisir (nombre entier de 1 à 999).";b.focus();return true}
-  {const k=catOf(r.children[3].value,lsTy);lines.push(peApp(k,lsTy)?[o,q,k,r.children[4].querySelector("input").checked?0:1]:[o,q,k])}return false});
- lines.sort((x,y)=>catsOf(lsTy).findIndex(c=>c[0]===x[2])-catsOf(lsTy).findIndex(c=>c[0]===y[2]));   /* rangées par catégorie (ordre stable) : l'éditeur montre l'ordre de la liste */
+  {const k=catOf(r.children[3].value,lsTy),d=nm0(nm0(r.children[5].value).replace(WIN_OK,"")).slice(0,OBJ_MAX),l=peApp(k,lsTy)?[o,q,k,r.children[4].querySelector("input").checked?0:1]:[o,q,k];if(d){if(l.length<4)l.push(null);l.push(d)}lines.push(l)}return false});
+ /* rangées par catégorie (ordre stable) ; dans une catégorie, les lignes d'un même objet se suivent, à la place de la première : l'éditeur montre l'ordre de la liste */
+ {const ci=x=>catsOf(lsTy).findIndex(c=>c[0]===x[2]),g=x=>ci(x)+"|"+x[0].toLowerCase(),pos={};lines.forEach((x,i)=>{if(!(g(x) in pos))pos[g(x)]=i});
+  const o=lines.map((x,i)=>({x,i})).sort((a,b)=>ci(a.x)-ci(b.x)||pos[g(a.x)]-pos[g(b.x)]||a.i-b.i);lines.splice(0,lines.length,...o.map(z=>z.x))}
  return{lines,err}}
 function lsModChange(){const cp=lsEdit?null:lsCopyOf(lsMod.value),ty=lsEdit?((lsPerso(lsEdit)||{}).t||""):cp?(cp.t||""):(lsMod.value==="persodae"?"dae":"");
  lsLines.hidden=!(lsEdit||/^perso/.test(lsMod.value));
- if(ty!==lsTy){const old=[...lsRows.children].map(r=>[r.children[0].value,r.children[1].value]).filter(x=>x[0]||x[1]);lsTy=ty;lsRows.textContent="";old.forEach(([o,q])=>lsRowAdd(o,q))}   /* changement de type : on garde ce qui est déjà écrit */
- lsLinesLab.textContent=(lsTy==="dae"?"Lignes à contrôler":"Objets et quantités prévues")+(cp?" (copie de « "+cp.n+" » : modifiable)":"");lsHint.textContent=lsTy==="dae"?"État et Signalétique : conforme ou non conforme. Consommables : quantité et date de péremption (coche « Sans péremption » s'il n'y en a pas). Accessoires : quantité.":"Chaque objet a une date de péremption à saisir pendant le contrôle ; coche « Sans péremption » pour ceux qui n'en ont pas.";lsHint.hidden=false;
+ if(ty!==lsTy){const old=[...lsRows.children].map(r=>[r.children[0].value,r.children[1].value,r.children[5].value]).filter(x=>x[0]||x[1]);lsTy=ty;lsRows.textContent="";old.forEach(([o,q,d])=>lsRowAdd(o,q,undefined,undefined,d))}   /* changement de type : on garde ce qui est déjà écrit */
+ lsLinesLab.textContent=(lsTy==="dae"?"Lignes à contrôler":"Objets et quantités prévues")+(cp?" (copie de « "+cp.n+" » : modifiable)":"");lsHint.textContent=lsTy==="dae"?"État et Signalétique : conforme ou non conforme. Consommables : quantité et date de péremption (coche « Sans péremption » s'il n'y en a pas). Accessoires : quantité.":"Chaque objet a une date de péremption à saisir pendant le contrôle ; coche « Sans péremption » pour ceux qui n'en ont pas. Un même objet sur plusieurs lignes (ex. Pansements : assortis, à découper) : ses lignes sont regroupées sous lui.";lsHint.hidden=false;
  if(!lsLines.hidden&&!lsRows.children.length)lsRowAdd();lsCntUp()}
 function lsCloseForm(clear){if(lsEdit)clear=true;lsEdit=null;lsForm.hidden=true;lsAddBtn.setAttribute("aria-expanded","false");lsHead.hidden=true;lsFields.hidden=false;
  lsOk.textContent="Ajouter à la liste";delete lsOk.dataset.ask;clearTimeout(lsT2);
  if(clear){lsSite.value="";lsNom.value="";lsRows.textContent="";lsMod.selectedIndex=0;lsPrevMod=lsMod.value}
  lsModChange()}
 lsMod.onchange=()=>{lsMsgSet("");const cp=lsCopyOf(lsMod.value);
- if(cp){lsTy=cp.t||"";lsRows.textContent="";cp.l.forEach(l=>lsRowAdd(l[0],l[1],l[2],lsP(l,lsTy)))}   /* copie de l'inventaire choisi */
+ if(cp){lsTy=cp.t||"";lsRows.textContent="";cp.l.forEach(l=>lsRowAdd(l[0],l[1],l[2],lsP(l,lsTy),l[4]))}   /* copie de l'inventaire choisi */
  else if(lsCopyOf(lsPrevMod)){lsTy=lsMod.value==="persodae"?"dae":"";lsRows.textContent=""}   /* on quitte une copie : ses lignes sont retirées */
  lsPrevMod=lsMod.value;lsModChange()};
 lsAddBtn.onclick=()=>{const was=!lsForm.hidden&&!lsEdit;lsCloseForm(false);lsMsgSet("");if(was)return;lsForm.hidden=false;lsAddBtn.setAttribute("aria-expanded","true");lsModFill();lsPrevUp();lsModChange()};
@@ -600,7 +606,7 @@ lsNom.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();if(/^perso/.test(lsMo
 lsEditBtn.onclick=()=>{const n=D.trousse,c=lsPerso(n);if(!c)return;
  lsCloseForm(true);lsEdit=n;lsTy=c.t||"";lsRows.textContent="";lsForm.hidden=false;lsMsgSet("");
  lsHead.textContent="Inventaire de « "+n+" » : modifie les objets et les quantités prévues.";lsHead.hidden=false;lsFields.hidden=true;
- c.l.forEach(l=>lsRowAdd(l[0],l[1],l[2],lsP(l,lsTy)));lsOk.textContent="Enregistrer les modifications";lsModChange()};
+ c.l.forEach(l=>lsRowAdd(l[0],l[1],l[2],lsP(l,lsTy),l[4]));lsOk.textContent="Enregistrer les modifications";lsModChange()};
 function lsSaveEdit(){const n=lsEdit,c=lsPerso(n);if(!c){lsCloseForm(true);return}
  const r=lsReadRows();if(r.err)return lsMsgSet(r.err,"err");if(!r.lines.length)return lsMsgSet("Garde au moins une ligne (objet et quantité prévue).","err");
  const same=sigq(sigOf(persoItems(c.l,c.t)))===sigq(sigOf(persoItems(r.lines,c.t))),b=D.t[n],has=!!(b&&(b.gone||(b.q&&Object.keys(b.q).length)));
@@ -954,7 +960,7 @@ async function compose(d){
   const p=pv(r[2]),sh=p!==null?v<p:v===0,low=sh||ex,s=CF(i)?(low?"NON":"OUI"):String(v);
   put(s,(GEO.sec[i].cxr?GEO.sec[i].cxr[j]:GEO.sec[i].cx)-mt(s,SZ,1)/2,GEO.sec[i].rows[j],SZ,low?RED:INK,1);
   /* un produit seulement périmé n'est pas un manque de quantité : il figure dans la section « Dates de péremption » (trousses et défibrillateurs, modèles et listes libres) */
-  if(sh||(ex&&!(dsec&&r[3])))miss.push({i,name:nameOf(cat,r[1]),q:v,p,sh,cf:CF(i)})})});
+  if(sh||(ex&&!(dsec&&r[3])))miss.push({i,name:nameOf(cat,r[4]||r[1]),q:v,p,sh,cf:CF(i)})})});
  /* section « Dates de péremption » : juste au-dessus des quantités manquantes (colonne de droite). Seulement les lignes à surveiller : date atteinte ou dépassée, ou dans les 2 mois ;
     rien à signaler = pas de section. Quand elle est là, le tableau d'origine des manques est masqué puis redessiné dessous (moins de lignes ; « + N autres » si la place manque). */
  let G2=null;
@@ -962,7 +968,7 @@ async function compose(d){
   const M=GEO.miss,HB=20.3,PT=13.8,GAP=7,YMAX=558,TEAL=[0,.475,.42],HAIR=[.8,.8,.8],AMB=[.74,.47,0],mo=today().slice(0,7),L=[],B=v=>PH-v;   /* B : ordonnée comptée depuis le haut → repère du PDF */
   ITEMS.forEach((sec,i)=>{let cat="";sec.r.forEach((r,j)=>{if(r[0])cat=r[0];if(!r[3])return;
    const ev=(d&&d.e&&d.e[i+"-"+j])||"";if(!ev||ev==="sans")return;
-   eGroups(ev,typeof q[i+"-"+j]==="number"?q[i+"-"+j]:undefined).forEach(g=>{if(g.st)L.push({nm:clean(nameOf(cat,r[1])),ev:g.date,st:g.st,n:g.n,k:g.k})})})});
+   eGroups(ev,typeof q[i+"-"+j]==="number"?q[i+"-"+j]:undefined).forEach(g=>{if(g.st)L.push({nm:clean(nameOf(cat,r[4]||r[1])),ev:g.date,st:g.st,n:g.n,k:g.k})})})});
   if(L.length){
    L.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);
    const y0=M.top-HB,minR=Math.min(M.n,8),rmax=Math.max(2,Math.floor((YMAX-y0-HB-GAP-HB-minR*PT)/PT)),cap=Math.min(12,rmax),
@@ -1011,11 +1017,11 @@ function reportRows(){
   if(!x.gone&&b.q){const inv=INVS[ASSIGN[x.n]||"trousse"];
    inv.items.forEach((sec,i)=>{let cat="";sec.r.forEach((r,j)=>{if(r[0])cat=r[0];const q=b.q[i+"-"+j];if(typeof q!=="number")return;const p=pv(r[2]);
     const ev=(b.e||{})[i+"-"+j],sh=p!==null?q<p:q===0,ex=eSum(ev,q).x;
-    if(sh||ex)miss.push(nameOf(cat,r[1])+" ("+[sh?(inv.geo.cf&&inv.geo.cf.includes(sec.t)?"non conforme":p!==null?q+"/"+p:"absent"):"",ex?expTxt(ev,q):""].filter(Boolean).join(" · ")+")")})})}
+    if(sh||ex)miss.push(nameOf(cat,r[4]||r[1])+" ("+[sh?(inv.geo.cf&&inv.geo.cf.includes(sec.t)?"non conforme":p!==null?q+"/"+p:"absent"):"",ex?expTxt(ev,q):""].filter(Boolean).join(" · ")+")")})})}
   /* dates de péremption à surveiller : périmées, atteintes (ce mois-ci) ou dans les 2 mois ; « sans péremption » et dates lointaines ne sont pas listées */
   if(!x.gone&&b.e){const inv=INVS[ASSIGN[x.n]||"trousse"];
    if(inv)inv.items.forEach((sec,i)=>{let cat="";sec.r.forEach((r,j)=>{if(r[0])cat=r[0];if(!r[3])return;const ev=b.e[i+"-"+j];if(!ev||ev==="sans")return;
-    eGroups(ev,b.q&&typeof b.q[i+"-"+j]==="number"?b.q[i+"-"+j]:undefined).forEach(g=>{if(g.st)exp.push({name:nameOf(cat,r[1]),f:fexp(g.date),n:g.n,st:g.st,k:g.k,tag:g.st==="exp"?"périmé":normExp(g.date).slice(0,7)===today().slice(0,7)?"ce mois-ci":"bientôt"})})})});
+    eGroups(ev,b.q&&typeof b.q[i+"-"+j]==="number"?b.q[i+"-"+j]:undefined).forEach(g=>{if(g.st)exp.push({name:nameOf(cat,r[4]||r[1]),f:fexp(g.date),n:g.n,st:g.st,k:g.k,tag:g.st==="exp"?"périmé":normExp(g.date).slice(0,7)===today().slice(0,7)?"ce mois-ci":"bientôt"})})})});
    exp.sort((p,q)=>p.k<q.k?-1:p.k>q.k?1:0)}
   /* une trousse non commencée n'a ni date ni vérificateur à afficher (ceux d'une fiche simplement ouverte sont des valeurs proposées par défaut) */
   const none=x.state==="none";

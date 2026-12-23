@@ -17,14 +17,11 @@
  if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
  /* 3. demander que le navigateur ne vide pas les données des fiches */
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
- /* 4. bandeau de retour tout en haut des fiches (« Accueil », ou le nom de l'organisme d'où l'on vient ; ses fiches ramènent à « ccasrbx » ; pas sur l'accueil) */
+ /* 4. bandeau de retour tout en haut des fiches (pas sur l'accueil) */
  addEventListener("DOMContentLoaded",function(){if(document.documentElement.hasAttribute("data-hub"))return;
   var s=document.createElement("style");s.textContent="@media print{.fs-home{display:none!important}}";document.head.appendChild(s);
-  var adm=/(inventaire|formations-admin|evacuation-admin|controles-admin)\.html$/.test(location.pathname),org=adm?{id:"ccasrbx",name:"ccasrbx"}:null,a=document.createElement("a");
-  try{var oid=adm?"ccasrbx":sessionStorage.getItem("fs-org"),L=oid?JSON.parse(localStorage.getItem("fiches-organismes")||"[]"):[],f=null;
-   for(var i=0;i<L.length;i++)if(L[i]&&L[i].id===oid&&typeof L[i].name==="string"){f=L[i];break}
-   if(f)org=f;else if(adm&&localStorage.getItem("fiches-organismes-sans-ccas")==="1")org=null;else if(!adm)org=null}catch(e){}
-  a.href=org?"organisme.html?o="+encodeURIComponent(org.id):"./";a.className="fs-home";a.setAttribute("aria-label",org?"Retour à l'organisme "+org.name:"Retour à l'accueil des fiches");a.textContent=org?"‹ "+org.name:"‹ Accueil des fiches";
+  var a=document.createElement("a");
+  a.href="./";a.className="fs-home";a.setAttribute("aria-label","Retour à l'accueil des fiches");a.textContent="‹ Accueil des fiches";
   a.style.cssText="display:block;background:#1a3366;color:#fff;font:600 14px/20px system-ui,-apple-system,sans-serif;padding:9px 14px;margin-bottom:8px;border-radius:10px;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
   document.body.insertBefore(a,document.body.firstChild)});
  /* 5. mot de passe facultatif de chaque fiche, propre à cet appareil. On ne garde que des empreintes (PBKDF2 et sel aléatoire), jamais le mot de passe.
@@ -33,7 +30,7 @@
   var D=document,H=D.documentElement,MIN=4,ITER=150000,KEY="fs-mdp",SES="fs-mdp-ok-";
   var P=window.FS_PAGE||(location.pathname.split("/").pop()||"index").replace(/\.html?$/,"");
   /* données de chaque fiche, pour pouvoir la vider si mot de passe et code de secours sont perdus */
-  var DON={bilan:["fb"],refus:["fr"],trousses:["flc_vierge","flc_vierge_corrompu","flc_vierge_sauv","flc_vierge_sync"],formations:["fs_formations","fs_formations_corrompu"],evacuation:["fs_evacuation","fs_evacuation_corrompu"],controles:["fs_controles","fs_controles_corrompu"],materiel:["fs_materiel","fs_materiel_corrompu"],inventaire:["flc","flc_corrompu","flc_sauv","flc_sync"],"formations-admin":["fs_formations_admin","fs_formations_admin_corrompu"],"evacuation-admin":["fs_evacuation_admin","fs_evacuation_admin_corrompu"],"controles-admin":["fs_controles_admin","fs_controles_admin_corrompu"]}[P]||[];if(DON.length)DON=DON.concat(["fs-ech-"+P]);
+  var DON={bilan:["fb"],refus:["fr"],trousses:["flc_vierge","flc_vierge_corrompu","flc_vierge_sauv","flc_vierge_sync"],formations:["fs_formations","fs_formations_corrompu"],evacuation:["fs_evacuation","fs_evacuation_corrompu"],controles:["fs_controles","fs_controles_corrompu"],materiel:["fs_materiel","fs_materiel_corrompu"]}[P]||[];if(DON.length)DON=DON.concat(["fs-ech-"+P]);
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);return true}catch(e){return v===undefined?null:false}}
   function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return null}}
   function bon(x){return !!x&&typeof x.s==="string"&&typeof x.h==="string"&&typeof x.i==="number"}
@@ -44,10 +41,14 @@
   function style(id,t){if(D.getElementById(id))return;var s=D.createElement("style");s.id=id;s.textContent=t;D.head.appendChild(s)}
   /* une seule fois : tous les anciens codes et mots de passe de fiches sont retirés de l'appareil */
   if(ls("fs-mdp-raz")!=="1"){[KEY,"inv_admin_k","form_admin_k","evac_admin_k","ctrl_admin_k"].forEach(function(k){ls(k,null)});ls("fs-mdp-raz","1")}
-  /* accueil et organismes : un cadenas sur les fiches qui ont un mot de passe sur cet appareil */
+  /* une seule fois : les organismes n'existent plus ; leurs réglages, leur clé et les échéances de leurs fiches sont retirés de l'appareil (les saisies ne sont pas touchées) */
+  if(ls("fs-org-raz")!=="1"){["fiches-organismes","fiches-organismes-sans-ccas","fs-ccas-cle","fs-ech-inventaire","fs-ech-formations-admin","fs-ech-evacuation-admin","fs-ech-controles-admin"].forEach(function(k){ls(k,null)});
+   var o0=tous(),ch=false;["inventaire","formations-admin","evacuation-admin","controles-admin"].forEach(function(k){if(k in o0){delete o0[k];ch=true}});if(ch)ls(KEY,JSON.stringify(o0));
+   try{Object.keys(sessionStorage).forEach(function(k){if(k==="fs-org"||/^fs-open-/.test(k))sessionStorage.removeItem(k)})}catch(e){}ls("fs-org-raz","1")}
+  /* accueil : un cadenas sur les fiches qui ont un mot de passe sur cet appareil */
   if(H.hasAttribute("data-hub")){var marque=function(){var o=tous();[].forEach.call(D.querySelectorAll("a.card[href]"),function(a){var p=a.getAttribute("href").replace(/\.html?$/,""),ic=a.querySelector(".ic");
     if(!ic||/\?/.test(p))return;var i=ic.querySelector("i"),m=o[p]&&bon(o[p].p);if(m&&!i){i=D.createElement("i");i.setAttribute("aria-hidden","true");i.className="fs-cad";i.textContent="🔒";ic.appendChild(i)}else if(!m&&i&&i.className==="fs-cad")i.remove()})};
-   addEventListener("DOMContentLoaded",function(){marque();var l=D.getElementById("list");if(l&&window.MutationObserver)new MutationObserver(marque).observe(l,{childList:true})});addEventListener("pageshow",marque);return}
+   addEventListener("DOMContentLoaded",marque);addEventListener("pageshow",marque);return}
   style("fs-mdp-css","html.fs-ferme body>*:not(.fs-mdp):not(.fs-home){display:none!important}@media print{.fs-mdp{display:none!important}}");
   if(!ouvert())H.classList.add("fs-ferme");
   /* ---- empreintes ---- */
@@ -125,40 +126,31 @@
   for(i=0;i<list.length;i++){e=list[i]||{};d=pd(e.d);g=String(e.g==null?"":e.g).replace(/\s+/g," ").trim().slice(0,90);if(!d||!g)continue;a=moins(d,Math.max(0,+e.l||0),Math.max(0,+e.lm||0));L.push({d:iso(d),a:iso(a),g:g})}
   L.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:x.g<y.g?-1:x.g>y.g?1:0});s=JSON.stringify(L.slice(0,400));
   if(lsr(K+P)!==s)localStorage.setItem(K+P,s)}catch(e){}};
- /* lecture (accueil et organismes) : une pastille de couleur sur la carte de chaque fiche (et de chaque organisme) qui a une échéance dépassée (rouge) ou proche (orange) ; grise si la fiche est verrouillée */
- var FIC=[["controles","Contrôles réglementaires","📋","controles.html",0],["materiel","Matériel incendie","🧯","materiel.html",0],["evacuation","Exercices d'évacuation","🚨","evacuation.html",0],["formations","Suivi des formations","🎓","formations.html",0],["trousses","Inventaire des trousses","🧰","trousses.html",0],
-  ["controles-admin","Contrôles","📋","controles-admin.html",1],["evacuation-admin","Évacuation","🚨","evacuation-admin.html",1],["formations-admin","Formation","🎓","formations-admin.html",1],["inventaire","Inventaire","🧰","inventaire.html",1]];
+ /* lecture (accueil) : une pastille de couleur sur la carte de chaque fiche qui a une échéance dépassée (rouge) ou proche (orange) ; grise si la fiche est verrouillée */
+ var FIC=[["controles","Contrôles réglementaires","📋","controles.html"],["materiel","Matériel incendie","🧯","materiel.html"],["evacuation","Exercices d'évacuation","🚨","evacuation.html"],["formations","Suivi des formations","🎓","formations.html"],["trousses","Inventaire des trousses","🧰","trousses.html"]];
  function bon(x){return !!x&&typeof x.s==="string"&&typeof x.h==="string"&&typeof x.i==="number"}
- var NOM={r:"Échéance dépassée",a:"Échéance proche",l:"Fiche verrouillée : des échéances sont à voir"},RG={r:3,a:2,l:1};
+ var NOM={r:"Échéance dépassée",a:"Échéance proche",l:"Fiche verrouillée : des échéances sont à voir"};
  function css(){if(D.getElementById("fs-pt-css"))return;var s=D.createElement("style");s.id="fs-pt-css";
   s.textContent="a.card .ic{position:relative}span.fs-pt{position:absolute;top:-6px;right:-8px;width:16px;height:16px;border-radius:50%;background:#d97706;box-shadow:0 0 0 2px var(--card,#fff)}span.fs-pt.r{background:#c71414}span.fs-pt.l{background:#8a96a8}";D.head.appendChild(s)}
  /* état d'une fiche : null, "r" (en retard), "a" (bientôt) ou "l" (verrouillée, des échéances à voir) */
- function etat(f,org,gone,t0){
-  var adm=f[4]===1,L=js(K+f[0]),i,e,late=0,soon=0;
-  if(adm&&gone)return null;if(!Array.isArray(L))return null;
+ function etat(f,t0){
+  var L=js(K+f[0]),i,e,late=0,soon=0;
+  if(!Array.isArray(L))return null;
   for(i=0;i<L.length;i++){e=L[i];if(!e||!pd(e.d)||!pd(e.a))continue;if(e.d<t0)late++;else if(e.a<=t0)soon++}
   if(!late&&!soon)return null;
-  var m=js("fs-mdp"),o=m&&typeof m==="object"?m[f[0]]:null,ferme=(!!o&&bon(o.p)&&ssr("fs-mdp-ok-"+f[0])!==o.p.h)||(adm&&org&&bon(org.pw)&&ssr("fs-open-"+org.id)!=="1");
+  var m=js("fs-mdp"),o=m&&typeof m==="object"?m[f[0]]:null,ferme=!!o&&bon(o.p)&&ssr("fs-mdp-ok-"+f[0])!==o.p.h;
   return ferme?"l":late?"r":"a"}
  function pose(a,k){var ic=a.querySelector(".ic"),p=ic&&ic.querySelector(".fs-pt");if(!ic)return;
   if(!k){if(p)p.remove();return}
   if(!p){p=D.createElement("span");p.setAttribute("role","img");ic.appendChild(p)}
   p.className="fs-pt "+k;p.setAttribute("aria-label",NOM[k]);p.title=NOM[k]}
  function dessine(){try{
-  var t0=iso(new Date()),orgs=js("fiches-organismes"),org=null,i,E={},cartes=D.querySelectorAll("a.card[href]");
-  if(Array.isArray(orgs))for(i=0;i<orgs.length;i++)if(orgs[i]&&orgs[i].id==="ccasrbx"&&typeof orgs[i].name==="string"){org=orgs[i];break}
-  var gone=lsr("fiches-organismes-sans-ccas")==="1"&&!org;
-  for(i=0;i<FIC.length;i++)E[FIC[i][3]]=etat(FIC[i],org,gone,t0);
+  var t0=iso(new Date()),i,E={},cartes=D.querySelectorAll("a.card[href]");
+  for(i=0;i<FIC.length;i++)E[FIC[i][3]]=etat(FIC[i],t0);
   css();
-  [].forEach.call(cartes,function(a){var h=a.getAttribute("href"),m=/^organisme\.html\?o=([^&]+)/.exec(h),k=null,l,o,j;
-   if(m){var id=decodeURIComponent(m[1]);o=null;if(Array.isArray(orgs))for(j=0;j<orgs.length;j++)if(orgs[j]&&orgs[j].id===id){o=orgs[j];break}
-    l=o&&Array.isArray(o.fiches)?o.fiches:id==="ccasrbx"?["inventaire","formations","evacuation","controles"]:[];
-    l.forEach(function(x){var e=E[id==="ccasrbx"?(x==="inventaire"?"inventaire.html":x+"-admin.html"):x+".html"];if(e&&(!k||RG[e]>RG[k]))k=e})}
-   else k=E[h]||null;
-   pose(a,k)})}catch(e){}}
+  [].forEach.call(cartes,function(a){pose(a,E[a.getAttribute("href")]||null)})}catch(e){}}
  var FAIT=false;
  window.fsAlertes=function(){dessine();if(FAIT)return;FAIT=true;
-  addEventListener("pageshow",dessine);addEventListener("storage",dessine);D.addEventListener("visibilitychange",function(){if(!D.hidden)dessine()});
-  ["orgs","list"].forEach(function(id){var z=D.getElementById(id);if(z&&window.MutationObserver)new MutationObserver(dessine).observe(z,{childList:true})})};
+  addEventListener("pageshow",dessine);addEventListener("storage",dessine);D.addEventListener("visibilitychange",function(){if(!D.hidden)dessine()})};
  if(D.documentElement.hasAttribute("data-hub"))addEventListener("DOMContentLoaded",function(){window.fsAlertes()});
 })();
