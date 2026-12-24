@@ -78,6 +78,7 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:380px;width:calc(100% 
 </style>
 </head>
 <body>
+<img id="prLogo" alt=""><style>#prLogo{display:none}@media print{#prLogo.on{display:block;max-height:16mm;max-width:60mm;margin:0 auto 3mm}}</style><script>/* logo de l'organisme (accueil), à l'impression seulement */(function(){var l=window.fsOrganisme&&fsOrganisme().logo,i=document.getElementById("prLogo");if(l){i.src=l;i.className="on"}})()</script>
 <h1>MATÉRIEL INCENDIE</h1>
 <p class="sub"><span>Vérification et contrôle visuel de chaque équipement</span><br><span id="stSt">Enregistré automatiquement sur cet appareil</span></p>
 <p class="po" id="pDate"></p>
@@ -92,7 +93,7 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:380px;width:calc(100% 
 <details class="bl" id="dSav"><summary><span>SAUVEGARDE DES FICHES</span></summary><div class="b">
 <p class="cnt">Le matériel et les sites restent sur cet appareil et ne sont envoyés nulle part. Exporter les fiches après chaque mise à jour : le fichier sert aussi à les retrouver sur un autre appareil. Une ancienne sauvegarde de l'appli « Sécurité incendie » peut aussi être importée : seul le matériel est repris.</p>
 <button class="btn pri w" data-a="exp" id="bExp">Exporter les fiches</button><p class="cnt" id="savI"></p>
-<label class="f" for="fRes">Importer une sauvegarde</label><input type="file" id="fRes" accept=".json,application/json">
+<label class="f" for="fRes">Importer une sauvegarde</label><p class="cnt" style="margin:0 0 6px">Le fichier « toutes les fiches » de l'accueil convient aussi.</p><input type="file" id="fRes" accept=".json,application/json">
 <div id="resP" hidden><p class="cnt" id="resT" style="color:var(--ink)"></p><button class="btn w dng" data-a="rep" id="bRep">Tout remplacer par la sauvegarde</button></div>
 <p class="cnt" id="resM" role="status"></p><button class="btn w" data-a="ret0" id="bRet" hidden>Revenir à l'état d'avant l'import</button>
 </div></details>
@@ -131,6 +132,9 @@ const netD=o=>{o=o&&typeof o==="object"?o:{};const is=ids(),im=ids(),
 let D={materiel:[],sites:[],sav:""},FT="",FS="",FSite="",OP={},errSt=false,derSt=0,DL=null,imp=null,prev=null;
 const stat=()=>{const e=$("stSt");e.className=errSt?"warn":"";e.textContent=errSt?"Enregistrement impossible sur cet appareil : exporter les fiches (bloc « Sauvegarde des fiches »).":"Enregistré automatiquement sur cet appareil"+(derSt?" à "+hms(derSt):"")};
 const save=()=>{try{localStorage.setItem(CLE,JSON.stringify(D));errSt=false;derSt=Date.now()}catch{errSt=true}stat()};
+/* « Tout importer » de l'accueil : la même lecture et le même remplacement que « Importer une sauvegarde » */
+window.fsImporte=async t=>{let o=JSON.parse(t);if(o&&o.format==="fiches-pratiques")o=o.fiches&&o.fiches["materiel-incendie"];if(!o||!Array.isArray(o.materiel))throw Error("Ce fichier ne contient pas le matériel incendie.");
+ const n=netD(o);prev=clone(D);D={materiel:n.materiel,sites:n.sites,sav:D.sav};imp=null;OP={};save();ferme();drawSit();draw();$("bRet").hidden=false;return pl(D.materiel.length,"équipement")+(D.sites.length?" sur "+pl(D.sites.length,"site"):"")};
 const lire=()=>{let raw=null;try{raw=localStorage.getItem(CLE);return raw?netD(JSON.parse(raw)):null}catch{try{raw&&localStorage.setItem(CLE+"_corrompu",raw)}catch{}return null}};
 /* ---------- état d'un équipement ---------- */
 const et=m=>{const next=m.derniere?addM(m.derniere,m.periode):"",j=next?ecart(next):null;
@@ -242,9 +246,9 @@ document.addEventListener("change",e=>{const t=e.target;if(t.id==="fTyp"){const 
  if(t.dataset&&t.dataset.sn){const s=D.sites.find(x=>x.id===t.dataset.sn),n=t.value.trim();if(!s)return;
   if(!n||n===s.n){t.value=s.n;return}if(dejaSite(n,s.id)){toast("Ce site existe déjà.");t.value=s.n;return}s.n=n.slice(0,120);save();drawSit();draw();toast("Site renommé")}
  if(t.id==="fRes"){const f=t.files[0],g=$("bRep");g.removeAttribute("data-ok");g.textContent="Tout remplacer par la sauvegarde";$("resP").hidden=true;$("resM").textContent="";imp=null;if(!f)return;
-  const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.materiel))throw 0;imp=netD(o);
+  const r=new FileReader();r.onload=()=>{let sans=false;try{let o=JSON.parse(r.result);if(o&&o.format==="fiches-pratiques"){o=o.fiches&&typeof o.fiches==="object"?o.fiches["materiel-incendie"]:null;sans=!o}if(!o||!Array.isArray(o.materiel))throw 0;imp=netD(o);
    $("resT").textContent=`Ce fichier contient ${pl(imp.materiel.length,"équipement")}${imp.sites.length?" sur "+pl(imp.sites.length,"site"):""}${o.date&&!isNaN(new Date(o.date))?", sauvegardés le "+fr(iso(new Date(o.date))):""}. Il remplacera les ${pl(D.materiel.length,"équipement")} de cet appareil.`;$("resP").hidden=false}
-   catch{imp=null;$("resM").textContent="Ce fichier n'est pas une sauvegarde valide du matériel."}};r.onerror=()=>{$("resM").textContent="Lecture du fichier impossible."};r.readAsText(f)}});
+   catch{imp=null;$("resM").textContent=sans?"Ce fichier ne contient pas le matériel incendie.":"Ce fichier n'est pas une sauvegarde valide du matériel."}};r.onerror=()=>{$("resM").textContent="Lecture du fichier impossible."};r.readAsText(f)}});
 /* à l'impression, tous les sites sont dépliés */
 addEventListener("beforeprint",()=>$$("#list details").forEach(d=>{d.dataset.o=d.open?"1":"0";d.open=true}));addEventListener("afterprint",()=>$$("#list details").forEach(d=>{d.open=d.dataset.o==="1"}));
 addEventListener("storage",e=>{if(e.key===CLE&&document.hidden){const d=lire();if(d){D=d;drawSit();draw()}}});

@@ -14,9 +14,21 @@ a.card .go{margin-left:auto;font-size:26px;color:var(--navy);flex:none}
 .note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:18px 0 0;font-size:14px;color:var(--mut)}.note b{color:var(--ink)}
 .note p{margin:6px 0}.ok{color:#1e7b34;font-weight:600}.warn{color:#b45309;font-weight:600}
 button{font:inherit;font-weight:600;border:0;border-radius:10px;background:var(--navy);color:#fff;padding:12px 16px;width:100%;margin-top:8px}
+button:disabled{opacity:.55}button.b2{background:var(--card);color:var(--navy);border:1px solid var(--line)}button.r{background:#c71414}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.box>b,.box b.t{display:block;font-size:18px;color:var(--navy)}.box .d{color:var(--mut);font-size:14px;margin:4px 0 0}
+#bienv{margin:0 0 16px;border-color:var(--navy);border-width:2px}
+.sep{border-top:1px solid var(--line);margin:18px -16px 14px}
+.tl{list-style:none;margin:12px 0 4px;padding:0}.tl li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.tl .n{font-weight:600;flex:1 1 140px;min-width:0}
+.pill{margin-left:auto;flex:none;white-space:nowrap;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;background:#e6f4ea;color:#1e7b34}.tl li.l .pill{background:#e8ebf0;color:#3d4757}.tl li.v .pill{background:#f1f3f6;color:var(--mut);font-weight:400}.tl li.v .n{color:var(--mut);font-weight:400}
+.tl .pw{flex:1 1 100%;min-width:0;display:flex;gap:8px}.tl .pw input{flex:1 1 auto;width:0;min-width:0;min-height:44px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:inherit}.tl .pw button{flex:none;width:auto;margin:0;padding:8px 14px}.tl .e{flex-basis:100%;margin:0;color:#c71414;font-size:14px;font-weight:600}
+.msg{margin:10px 0 0;font-size:15px}.msg:empty{display:none}
+.of label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:12px 0 4px}.of input[type=text]{width:100%;min-height:46px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:inherit}
+.lg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lg .im{flex:1 1 100%;min-height:64px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);border-radius:10px;padding:8px;color:var(--mut);font-size:14px;background:#fff}.lg .im img{max-width:100%;max-height:70px}.lg .im[hidden]{display:none}
+.lg button{flex:1 1 140px;margin:0}.duo{display:flex;gap:8px;flex-wrap:wrap}.duo button{flex:1 1 140px}
 </style></head><body>
 <header><h1>Fiches pratiques</h1></header>
 <main>
+<div class="box of" id="bienv" hidden></div>
 <h2 class="sec">Fiches</h2>
 <a class="card" href="bilan.html"><span class="ic">🩺</span><span><b>Fiche bilan secouriste</b><span class="d">Remplir la fiche et l'exporter en PDF</span></span><span class="go">›</span></a>
 <a class="card" href="refus.html"><span class="ic">📝</span><span><b>Fiche refus de prise en charge</b><span class="d">Remplir la fiche et l'exporter en PDF</span></span><span class="go">›</span></a>
@@ -25,10 +37,31 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;background:var(-
 <a class="card" href="evacuation.html"><span class="ic">🚨</span><span><b>Exercices d'évacuation</b><span class="d">Chronométrer un exercice et faire son rapport</span></span><span class="go">›</span></a>
 <a class="card" href="controles.html"><span class="ic">📋</span><span><b>Contrôles réglementaires</b><span class="d">Suivre les vérifications périodiques et leurs échéances</span></span><span class="go">›</span></a>
 <a class="card" href="materiel.html"><span class="ic">🧯</span><span><b>Matériel incendie</b><span class="d">Vérifier chaque équipement et suivre ses échéances</span></span><span class="go">›</span></a>
+<h2 class="sec">Sauvegarde</h2>
+<div class="box" id="tout">
+<b>Sauvegarde de toutes les fiches</b>
+<p class="d">Un seul fichier qui regroupe la sauvegarde de chaque fiche, avec le nom et le logo de l'organisme.</p>
+<ul class="tl" id="tl"></ul>
+<button id="bTout" type="button">Exporter toutes les fiches</button>
+<p class="msg" id="mTout" role="status"></p>
+<p class="d" id="dTout"></p>
+<div class="sep"></div>
+<b class="t">Reprendre une sauvegarde de toutes les fiches</b>
+<p class="d">Sur un nouveau téléphone, par exemple. Seules les fiches contenues dans le fichier sont remplacées.</p>
+<input type="file" id="fTout" accept=".json,application/json" hidden>
+<button id="bChoix" type="button" class="b2">Choisir le fichier…</button>
+<div id="pTout" hidden><p class="d" id="tTout" style="color:var(--ink)"></p><ul class="tl" id="il"></ul>
+<div class="duo"><button id="bRemp" type="button" class="r">Remplacer ces fiches</button><button id="bAnn" type="button" class="b2">Annuler</button></div></div>
+<p class="msg" id="mImp" role="status"></p>
+<button id="bAvant" type="button" class="b2" hidden>Revenir à l'état d'avant l'import</button>
+<p class="d" style="margin-top:14px">La fiche bilan et la fiche refus n'y sont pas : elles s'enregistrent en PDF.</p>
+</div>
+<h2 class="sec" id="hOrg">Organisme</h2>
+<div class="box of" id="org"></div>
 <div class="note">
 <p id="off">Mode hors connexion : vérification…</p>
 <p id="sto"></p>
-<p><b>Vos saisies restent sur ce téléphone</b> et ne sont envoyées nulle part. Exportez régulièrement vos fiches (bouton « Exporter les fiches ») pour en garder une copie.</p>
+<p><b>Vos saisies restent sur ce téléphone</b> et ne sont envoyées nulle part. Exportez-les régulièrement (« Exporter toutes les fiches » ci-dessus) pour en garder une copie.</p>
 <button id="inst" hidden>Installer sur l'écran d'accueil</button>
 <p id="ios" hidden>iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p>
 </div>
@@ -46,5 +79,169 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;background:var(-
  var dp;addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if(!standalone)$("inst").hidden=false});
  $("inst").onclick=function(){if(dp){dp.prompt();dp=null;$("inst").hidden=true}};
  if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent))$("ios").hidden=false;
+})();
+</script>
+<script>
+/* Sauvegarde de toutes les fiches : un fichier qui contient, pour chaque fiche, la même sauvegarde que son bouton « Exporter les fiches »,
+   plus le nom et le logo de l'organisme. « Tout importer » fait passer chaque partie par l'import de la fiche elle-même (même lecture,
+   même nettoyage), dans une page cachée. Une fiche verrouillée par mot de passe n'entre ni ne sort sans son mot de passe. Rien n'est envoyé nulle part. */
+(function(){var $=function(i){return document.getElementById(i)};
+ var F=[{p:"trousses",k:"flc_vierge",n:"Inventaire des trousses",f:"inventaire-trousses"},{p:"formations",k:"fs_formations",n:"Suivi des formations",f:"suivi-formations"},
+  {p:"evacuation",k:"fs_evacuation",n:"Exercices d'évacuation",f:"exercices-evacuation"},{p:"controles",k:"fs_controles",n:"Contrôles réglementaires",f:"controles-reglementaires"},
+  {p:"materiel",k:"fs_materiel",n:"Matériel incendie",f:"materiel-incendie"}];
+ var pl=function(n,a){return n+" "+a+(n>1?"s":"")},arr=function(a){return Array.isArray(a)?a:[]},obj=function(o){return o&&typeof o==="object"&&!Array.isArray(o)?o:{}};
+ var p2=function(n){return("0"+n).slice(-2)},auj=function(){var d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())};
+ var quand=function(d){return p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear()+" à "+d.getHours()+" h "+p2(d.getMinutes())};
+ var okd=function(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||"");if(!m)return false;var d=new Date(+m[1],m[2]-1,+m[3]);return d.getMonth()===m[2]-1&&+m[1]>1980&&+m[1]<2100};
+ function lit(k){try{var o=JSON.parse(localStorage.getItem(k)||"null");return o&&typeof o==="object"&&!Array.isArray(o)?o:null}catch(e){return null}}
+ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+ /* ---------- sauvegarde d'une fiche, construite comme dans la fiche ; null si elle n'a rien à sauvegarder ---------- */
+ var PART={
+  trousses:function(D,q){var t=obj(D.t),n=Object.keys(t).filter(function(x){var b=t[x];return b&&typeof b==="object"&&(b.gone===true||(!!b.q&&typeof b.q==="object"&&Object.keys(b.q).length>0))}).length,c=arr(D.custom).length;
+   if(!n&&!c&&!arr(D.hidden).length)return null;var L=[];if(c)L.push(pl(c,"trousse"));if(n||!c)L.push(pl(n,"inventaire"));
+   return{r:{format:"inventaire-trousses",version:1,exporte:q,donnees:{date:D.date,ver:D.ver,me:D.me,names:D.names,last:D.last,exp:D.exp,trousse:D.trousse,custom:D.custom,bin:D.bin,hidden:D.hidden,purged:D.purged,t:D.t}},c:L.join(", ")}},
+  formations:function(S,q){var g=function(c){var o={};Object.keys(S).sort().forEach(function(k){if(k.indexOf(c+"/")===0&&S[k]&&typeof S[k]==="object")o[k.slice(c.length+1)]=S[k]});return o};
+   var fo=g("formations"),se=g("sessions"),ag=g("agents"),R={},A={},cf=obj(S["config/reglages"]),si=arr(obj(S["config/sites"]).liste);
+   Object.keys(fo).forEach(function(i){var d=fo[i];if(d.nom&&okd(d.date)){R[i]={nom:String(d.nom),prenom:String(d.prenom||""),type:String(d.type),date:d.date};if(+d.heures)R[i].heures=+d.heures}});
+   Object.keys(ag).forEach(function(i){var a=ag[i];A[i]={nom:String(a.nom||""),prenom:String(a.prenom||""),site:String(a.site||"")}});
+   if(!Object.keys(R).length&&!Object.keys(se).length&&!Object.keys(A).length&&!arr(cf.types).length&&!si.length)return null;
+   return{r:{format:"suivi-formations",version:1,date:q,reglages:S["config/reglages"]||{types:[],alerte:6},organisme:S["config/organisme"]||{},sites:{liste:si},formations:R,sessions:se,agents:A,distincts:{paires:arr(obj(S["config/distincts"]).paires).map(String)}},c:CNT.formations(R,se)}},
+  evacuation:function(D,q){var s=arr(D.s);if(!s.length)return null;var r={format:"exercices-evacuation",version:1,date:q,f:D.f};if(D.l)r.l=D.l;
+   r.s=s.map(function(x){return{id:x.id,ry:x.ry,h:x.h,c:x.ed!=null?x.c0:x.c}});
+   return{r:r,c:pl(s.length,"site")+", "+pl(s.reduce(function(n,x){return n+arr(x&&x.h).length},0),"exercice")}},
+  controles:function(D,q){var si=arr(D.sites);if(!si.length)return null;var r={format:"controles-reglementaires",version:1,date:q},x=obj(D.x);
+   Object.keys(D).forEach(function(k){if(k!=="sav"&&!(k in r))r[k]=D[k]});
+   var nx=Object.keys(x).filter(function(k){return !obj(x[k]).nc}).length;return{r:r,c:pl(si.length,"site")+", "+pl(nx,"contrôle")+" suivi"+(nx>1?"s":"")}},
+  materiel:function(D,q){var m=arr(D.materiel),si=arr(D.sites);if(!m.length&&!si.length)return null;
+   return{r:{format:"materiel-incendie",version:2,date:q,sites:si,materiel:m},c:pl(m.length,"équipement")+(si.length?", "+pl(si.length,"site"):"")}}};
+ /* résumé d'une partie lue dans un fichier (format d'export) */
+ var CNT={formations:function(R,se){var L=[],a=Object.keys(obj(R)).length,b=Object.keys(obj(se)).length;if(a)L.push(pl(a,"formation"));if(b)L.push(pl(b,"session"));return L.join(", ")||"réglages"},
+  partie:function(f,p){try{if(f.p==="trousses"){var x=PART.trousses(obj(p.donnees),"");return x&&x.c}
+   if(f.p==="formations")return p.formations&&p.reglages?CNT.formations(p.formations,p.sessions):null;
+   var y=PART[f.p](p,"");return y&&y.c}catch(e){return null}}};
+ /* après l'export, chaque fiche note la date de sa dernière sauvegarde (comme avec son propre bouton) */
+ function marque(f,q,r){var D=lit(f.k);if(!D)return;
+  if(f.p==="trousses")D.exp=auj();
+  else if(f.p==="formations"){var n=function(k){return Object.keys(r[k]).length};D["config/sauvegarde"]={date:q,contenu:pl(n("formations"),"formation")+", "+pl(n("sessions"),"session")+" programmée"+(n("sessions")>1?"s":"")+", "+pl(n("agents"),"agent")+" avec un site"}}
+  else D.sav=q;
+  try{localStorage.setItem(f.k,JSON.stringify(D))}catch(e){}}
+ /* ---------- mot de passe des fiches (mêmes empreintes que app.js) ---------- */
+ var OUV={};
+ function mdp(p){try{var o=JSON.parse(localStorage.getItem("fs-mdp")||"{}"),m=o&&typeof o==="object"?o[p]:null;return m&&m.p&&typeof m.p.s==="string"&&typeof m.p.h==="string"&&typeof m.p.i==="number"?m.p:null}catch(e){return null}}
+ function ferme(p){var m=mdp(p);if(!m||OUV[p])return false;try{return sessionStorage.getItem("fs-mdp-ok-"+p)!==m.h}catch(e){return true}}
+ function verifie(p,t){var m=mdp(p),c=window.crypto&&crypto.subtle;if(!m)return Promise.resolve(true);if(!c)return Promise.reject(new Error("nocrypto"));
+  var b=atob(m.s),sel=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)sel[i]=b.charCodeAt(i);
+  return c.importKey("raw",new TextEncoder().encode(t.normalize("NFKC")),"PBKDF2",false,["deriveBits"]).then(function(k){return c.deriveBits({name:"PBKDF2",salt:sel,iterations:m.i,hash:"SHA-256"},k,256)})
+   .then(function(x){var u=new Uint8Array(x),s="",j;for(j=0;j<u.length;j++)s+=String.fromCharCode(u[j]);return btoa(s)===m.h})}
+ /* ligne d'une fiche verrouillée : champ de mot de passe ; une fois le bon saisi, la fiche est comprise (export et import) pendant cette visite */
+ function verrou(li,f,apres){li.appendChild(el("span","pill","🔒 Verrouillée"));var w=el("div","pw"),i=el("input"),b=el("button",null,"Inclure"),er=el("p","e");er.hidden=true;er.setAttribute("role","alert");
+  i.type="password";i.autocomplete="current-password";i.placeholder="Mot de passe de la fiche";i.setAttribute("aria-label","Mot de passe : "+f.n);b.type="button";
+  var go=function(){if(b.disabled)return;if(!i.value){er.textContent="Saisissez le mot de passe.";er.hidden=false;return}b.disabled=true;
+   verifie(f.p,i.value).then(function(ok){b.disabled=false;if(!ok){i.value="";er.textContent="Mot de passe incorrect.";er.hidden=false;i.focus();return}OUV[f.p]=1;liste();apres&&apres()},
+    function(){b.disabled=false;er.textContent="Vérification impossible : ouvrez l'accueil par son adresse en https.";er.hidden=false})};
+  b.onclick=go;i.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();go()}};w.appendChild(i);w.appendChild(b);li.appendChild(w);li.appendChild(er)}
+ /* ---------- nom et logo de l'organisme ---------- */
+ var KO="fs-organisme",KV="fs-organisme-vu";
+ var orgLu=function(){return window.fsOrganisme?fsOrganisme():{nom:"",logo:""}},orgVide=function(o){return !o||(!o.nom&&!o.logo)};
+ function orgPropre(o){if(!o||typeof o!=="object")return null;var n=typeof o.nom==="string"?o.nom.replace(/\s+/g," ").trim().slice(0,120):"",
+  l=typeof o.logo==="string"&&o.logo.length<800000&&/^data:image\/png;base64,[A-Za-z0-9+\/]+=*$/.test(o.logo)?o.logo:"";return n||l?{nom:n,logo:l}:null}
+ function orgEcrit(o){try{localStorage.setItem(KO,JSON.stringify({nom:o.nom||"",logo:o.logo||""}));localStorage.setItem(KV,"1");return true}catch(e){return false}}
+ function vu(){try{return localStorage.getItem(KV)==="1"}catch(e){return true}}
+ /* logo : toute image du téléphone, ramenée à 600 x 300 points au plus et enregistrée en PNG */
+ function litImage(f){return new Promise(function(ok,ko){if(!f||(f.type&&!/^image\//.test(f.type))){ko(new Error("Ce fichier n'est pas une image."));return}if(f.size>20e6){ko(new Error("Cette image est trop lourde."));return}
+  var u=URL.createObjectURL(f),i=new Image();
+  i.onload=function(){URL.revokeObjectURL(u);var W=i.naturalWidth,H=i.naturalHeight;if(!W||!H){ko(new Error("Image illisible."));return}var k=Math.min(1,600/W,300/H),d="";
+   for(var t=0;t<6;t++){var w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k)),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(i,0,0,w,h);d=c.toDataURL("image/png");if(d.length<600000)break;k*=.7}
+   if(d.length>=600000||d.indexOf("data:image/png;base64,")!==0){ko(new Error("Cette image est trop lourde."));return}ok(d)};
+  i.onerror=function(){URL.revokeObjectURL(u);ko(new Error("Image illisible sur ce téléphone : essayez une image PNG ou JPG."))};i.src=u})}
+ function formOrg(msg){var first=!vu()&&orgVide(orgLu()),box=first?$("bienv"):$("org");
+  $("bienv").hidden=!first;$("bienv").textContent="";$("org").textContent="";$("org").hidden=$("hOrg").hidden=first;
+  var o=orgLu(),lg=o.logo;
+  box.appendChild(el("b",null,first?"Bienvenue":"Nom et logo de l'organisme"));
+  box.appendChild(el("p","d",first?"Le nom de votre organisme et son logo (facultatifs) apparaîtront sur les PDF. Ils restent sur ce téléphone.":"Ils restent sur ce téléphone et apparaissent sur les PDF."));
+  var l1=el("label",null,"Nom de l'organisme"),nm=el("input");l1.htmlFor="oNom";nm.type="text";nm.id="oNom";nm.maxLength=120;nm.autocomplete="organization";nm.value=o.nom;
+  var l2=el("label",null,"Logo (facultatif)"),zone=el("div","lg"),im=el("div","im"),fi=el("input"),bc=el("button","b2","Choisir une image…"),br=el("button","b2","Retirer le logo");
+  fi.type="file";fi.accept="image/*";fi.hidden=true;fi.id="oFile";bc.type=br.type="button";bc.id="oPick";br.id="oDel";
+  var montre=function(){im.textContent="";im.hidden=!lg;if(lg){var x=new Image();x.alt="Logo de l'organisme";x.src=lg;im.appendChild(x)}br.hidden=!lg;bc.textContent=lg?"Changer le logo…":"Ajouter un logo…"};
+  var m=el("p","msg");m.id="oMsg";m.setAttribute("role","status");
+  bc.onclick=function(){fi.value="";fi.click()};
+  fi.onchange=function(){var f=fi.files&&fi.files[0];if(!f)return;m.className="msg";m.textContent="Préparation du logo…";
+   litImage(f).then(function(d){lg=d;montre();m.textContent="Logo prêt : touchez « Enregistrer »."},function(e){m.className="msg warn";m.textContent=e.message})};
+  br.onclick=function(){lg="";montre();m.className="msg";m.textContent="Logo retiré : touchez « Enregistrer »."};
+  zone.appendChild(im);zone.appendChild(bc);zone.appendChild(br);
+  var bs=el("button",null,"Enregistrer");bs.type="button";bs.id="oSave";
+  bs.onclick=function(){var n=nm.value.replace(/\s+/g," ").trim();if(!orgEcrit({nom:n,logo:lg})){m.className="msg warn";m.textContent="Enregistrement impossible : la mémoire du téléphone est pleine.";return}
+   formOrg(n||lg?"Enregistré ✓ : "+(n&&lg?"le nom et le logo apparaîtront":n?"le nom apparaîtra":"le logo apparaîtra")+" sur les prochains PDF.":"Enregistré ✓ : aucun nom ni logo.");liste()};
+  box.appendChild(l1);box.appendChild(nm);box.appendChild(l2);box.appendChild(zone);box.appendChild(fi);
+  if(!first)box.appendChild(el("p","d","Le logo s'imprime sur les PDF des exercices d'évacuation, des contrôles, des formations et des trousses, et sur l'impression du matériel. Le nom remplit la case « Entreprise / établissement » de la fiche bilan."));
+  if(first){var d=el("div","duo"),bp=el("button","b2","Plus tard");bp.type="button";bp.id="oLater";bp.onclick=function(){try{localStorage.setItem(KV,"1")}catch(e){}formOrg()};d.appendChild(bs);d.appendChild(bp);box.appendChild(d)}
+  else box.appendChild(bs);
+  box.appendChild(m);if(msg){m.className="msg ok";m.textContent=msg}montre()}
+ /* ---------- liste de l'export ---------- */
+ function etat(f){if(ferme(f.p))return"l";var D=lit(f.k);return D?PART[f.p](D,""):null}
+ function orgTxt(o){return o.nom&&o.logo?"Nom et logo":o.nom?"Nom":o.logo?"Logo":""}
+ function liste(){var ul=$("tl"),n=0;ul.textContent="";
+  F.forEach(function(f){var e=etat(f),li=el("li",e==="l"?"l":e?"oui":"v");li.appendChild(el("span","n",f.n));
+   if(e==="l")verrou(li,f);else if(e){n++;li.appendChild(el("span","pill",e.c))}else li.appendChild(el("span","pill","Rien à sauvegarder"));ul.appendChild(li)});
+  var o=orgLu(),li=el("li",orgVide(o)?"v":"oui");li.appendChild(el("span","n","Organisme"));li.appendChild(el("span","pill",orgTxt(o)||"Rien à sauvegarder"));ul.appendChild(li);
+  $("bTout").disabled=!n&&orgVide(o);
+  var d=null;try{d=new Date(localStorage.getItem("fs-tout-sav")||"")}catch(e){}
+  $("dTout").textContent=d&&!isNaN(d)?"Dernière sauvegarde de toutes les fiches : le "+quand(d)+".":""}
+ $("bTout").onclick=async function(){var b=this,m=$("mTout"),q=new Date().toISOString(),out={format:"fiches-pratiques",version:1,date:q,fiches:{}},pris=[],non=[],o=orgLu();
+  F.forEach(function(f){if(ferme(f.p)){non.push(f.n);return}var D=lit(f.k),x=D&&PART[f.p](D,q);if(x){out.fiches[f.f]=x.r;pris.push(f)}});
+  if(!orgVide(o))out.organisme={nom:o.nom,logo:o.logo};
+  m.className="msg";if(!pris.length&&!out.organisme){m.textContent="Rien à sauvegarder pour l'instant.";return}
+  var name="sauvegarde-toutes-les-fiches-"+auj()+".json";b.disabled=true;m.textContent="";
+  try{var dl=await claude.use("downloads");await dl.save({filename:name,data:JSON.stringify(out,null,1)});
+   pris.forEach(function(f){marque(f,q,out.fiches[f.f])});try{localStorage.setItem("fs-tout-sav",q)}catch(e){}
+   m.className="msg ok";m.textContent="Fichier prêt ✓ : "+name+" ("+pl(pris.length,"fiche")+(out.organisme?", avec l'organisme":"")+")."+(non.length?" Non comprise"+(non.length>1?"s":"")+" car verrouillée"+(non.length>1?"s":"")+" : "+non.join(", ")+".":"")}
+  catch(e){m.className=e&&e.code==="declined"?"msg":"msg warn";m.textContent=e&&e.code==="declined"?"Export annulé.":"Export impossible sur cet appareil."}
+  liste()};
+ /* ---------- tout importer ---------- */
+ var IMP=null,AVANT=null;
+ var msgI=function(t,k){$("mImp").className="msg"+(k?" "+k:"");$("mImp").textContent=t||""};
+ function rien(){IMP=null;$("pTout").hidden=true;$("fTout").value="";var b=$("bRemp");delete b.dataset.ok;b.textContent="Remplacer ces fiches"}
+ $("bChoix").onclick=function(){$("fTout").value="";$("fTout").click()};
+ $("bAnn").onclick=function(){rien();msgI("Import annulé : rien n'a été modifié.")};
+ $("fTout").onchange=function(){var f=this.files&&this.files[0];if(!f)return;rien();msgI("");$("bAvant").hidden=true;AVANT=null;
+  if(f.size>30e6){msgI("Ce fichier est trop volumineux pour être une sauvegarde.","warn");return}
+  f.text().then(function(t){var o;try{o=JSON.parse(String(t).replace(/^\ufeff/,""))}catch(e){msgI("Ce fichier n'est pas une sauvegarde lisible.","warn");return}
+   var seule=o&&typeof o.format==="string"&&F.filter(function(x){return x.f===o.format})[0];
+   if(seule){msgI("Ce fichier est la sauvegarde d'une seule fiche ("+seule.n+") : importez-le depuis cette fiche, bouton « Importer une sauvegarde ».","warn");return}
+   if(!o||o.format!=="fiches-pratiques"||!o.fiches||typeof o.fiches!=="object"){msgI("Ce fichier n'est pas une sauvegarde de toutes les fiches.","warn");return}
+   if(typeof o.version==="number"&&o.version>1){msgI("Cette sauvegarde vient d'une version plus récente des fiches : rouvrez l'accueil avec du réseau, puis réessayez.","warn");return}
+   IMP=o;apercu()},function(){msgI("Lecture du fichier impossible.","warn")})};
+ function apercu(){var o=IMP;if(!o)return;var ul=$("il"),n=0;ul.textContent="";
+  F.forEach(function(f){var p=o.fiches[f.f];if(!p||typeof p!=="object")return;var c=CNT.partie(f,p);if(!c)return;n++;
+   var li=el("li",ferme(f.p)?"l":"oui");li.appendChild(el("span","n",f.n));if(ferme(f.p))verrou(li,f,apercu);else li.appendChild(el("span","pill",c));ul.appendChild(li)});
+  var og=orgPropre(o.organisme);if(og){n++;var li=el("li","oui");li.appendChild(el("span","n","Organisme"));li.appendChild(el("span","pill",orgTxt(og)));ul.appendChild(li)}
+  if(!n){rien();msgI("Ce fichier ne contient aucune fiche à reprendre.","warn");return}
+  var d=new Date(o.date);$("tTout").textContent=(isNaN(d)?"Sauvegarde":"Sauvegarde du "+quand(d))+" : ces fiches seront remplacées sur ce téléphone. Les autres ne changent pas.";$("pTout").hidden=false}
+ /* une fiche, ouverte dans une page cachée, importe sa partie avec son propre import */
+ function dansFiche(f,txt){return new Promise(function(ok,ko){var fr=el("iframe"),t0=Date.now(),iv=0,fini=false;
+  fr.setAttribute("aria-hidden","true");fr.tabIndex=-1;fr.style.cssText="position:absolute;left:-9999px;top:0;width:400px;height:300px;border:0;visibility:hidden";
+  var fin=function(e,r){if(fini)return;fini=true;clearInterval(iv);setTimeout(function(){fr.remove()},400);e?ko(e):ok(r)};
+  fr.onload=function(){iv=setInterval(function(){var w=null;try{w=fr.contentWindow}catch(e){}
+   if(w&&typeof w.fsImporte==="function"){clearInterval(iv);Promise.resolve().then(function(){return w.fsImporte(txt)}).then(function(r){fin(null,r)},function(e){fin(e||new Error("erreur"))})}
+   else if(Date.now()-t0>25000)fin(new Error("la fiche ne répond pas"))},150)};
+  fr.src=f.p+".html";document.body.appendChild(fr);setTimeout(function(){fin(new Error("la fiche ne répond pas"))},60000)})}
+ $("bRemp").onclick=async function(){var b=this;if(!IMP)return;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Toucher encore pour remplacer";return}
+  var o=IMP,todo=[],non=[],og=orgPropre(o.organisme);
+  F.forEach(function(f){var p=o.fiches[f.f];if(!p||typeof p!=="object"||!CNT.partie(f,p))return;if(ferme(f.p)){non.push(f.n);return}todo.push(f)});
+  if(!todo.length&&!og){rien();msgI("Rien n'a été importé"+(non.length?" : "+non.join(", ")+(non.length>1?" sont verrouillées.":" est verrouillée."):"."),"warn");return}
+  [$("bRemp"),$("bAnn"),$("bChoix"),$("bTout")].forEach(function(x){x.disabled=true});
+  AVANT={};var garde=function(k){try{AVANT[k]=localStorage.getItem(k)}catch(e){}};todo.forEach(function(f){garde(f.k);garde("fs-ech-"+f.p)});if(og){garde(KO);garde(KV)}
+  var faits=[],rates=[];
+  for(var i=0;i<todo.length;i++){var f=todo[i];msgI("Import en cours : "+f.n+" ("+(i+1)+" / "+todo.length+")…");
+   try{await dansFiche(f,JSON.stringify(o.fiches[f.f]));faits.push(f.n)}catch(e){rates.push(f.n+" ("+String(e&&e.message||"erreur").replace(/\.$/,"")+")")}}
+  if(og)orgEcrit(og);
+  rien();[$("bRemp"),$("bAnn"),$("bChoix")].forEach(function(x){x.disabled=false});
+  msgI((faits.length||og?"Import terminé ✓ : ":"")+(faits.length?pl(faits.length,"fiche")+" remplacée"+(faits.length>1?"s":""):"")+(og?(faits.length?", ":"")+"organisme repris":"")+(faits.length||og?".":"")
+   +(non.length?" Non importée"+(non.length>1?"s":"")+" car verrouillée"+(non.length>1?"s":"")+" : "+non.join(", ")+".":"")+(rates.length?" Échec : "+rates.join(" ; ")+".":""),rates.length?"warn":"ok");
+  $("bAvant").hidden=false;liste();formOrg();if(window.fsAlertes)fsAlertes()};
+ $("bAvant").onclick=function(){var b=this;if(!AVANT)return;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Toucher encore pour revenir en arrière";return}
+  Object.keys(AVANT).forEach(function(k){try{if(AVANT[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,AVANT[k])}catch(e){}});
+  AVANT=null;delete b.dataset.ok;b.textContent="Revenir à l'état d'avant l'import";b.hidden=true;msgI("État d'avant l'import rétabli.","ok");liste();formOrg();if(window.fsAlertes)fsAlertes()};
+ formOrg();liste();addEventListener("pageshow",function(ev){if(ev.persisted){liste();formOrg()}});addEventListener("storage",function(){liste()});
 })();
 </script></body></html>

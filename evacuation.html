@@ -115,7 +115,7 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:380px;width:calc(100% 
 <details class="bl" id="dSav"><summary><span>SAUVEGARDE DES FICHES</span></summary><div class="b">
 <p class="cnt">Vos fiches restent sur cet appareil et ne sont envoyées nulle part. Exportez-les après chaque exercice : le fichier sert aussi à les retrouver sur un autre appareil.</p>
 <button class="btn pri w" data-a="exp" id="bExp">Exporter les fiches</button><p class="cnt" id="savI"></p>
-<label class="f" for="fRes">Importer une sauvegarde</label><input type="file" id="fRes" accept=".json,application/json">
+<label class="f" for="fRes">Importer une sauvegarde</label><p class="cnt" style="margin:0 0 6px">Le fichier « toutes les fiches » de l'accueil convient aussi.</p><input type="file" id="fRes" accept=".json,application/json">
 <div id="resP" hidden><p class="cnt" id="resT" style="color:var(--ink)"></p><div class="bar" style="margin:0"><button class="btn pri" data-a="fus" id="bFus">Ajouter ce qui manque</button><button class="btn dng" data-a="rep" id="bRep">Tout remplacer</button></div></div>
 <p class="cnt" id="resM" role="status"></p><button class="btn w" data-a="ret0" id="bRet" hidden>Revenir à l'état d'avant l'import</button>
 </div></details>
@@ -127,7 +127,7 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:380px;width:calc(100% 
 const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* FS_FORM={key,admin} est posé par la page sur GitHub ; sans lui, c'est l'aperçu dans Claude */
 const LOCAL=window.FS_FORM||null;let VP=false,CLE=LOCAL?LOCAL.key:"evac_apercu_v3";
-const LOGO0="";let LOGO=LOGO0;
+const LOGO0=(window.fsOrganisme&&fsOrganisme().logo)||"";let LOGO=LOGO0;
 /* ---------- dates et temps ---------- */
 const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),auj=()=>iso(new Date()),fr=s=>s?s.split("-").reverse().join("/"):"",dt=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 const addM=(s,n)=>{const[y,m,d]=s.split("-").map(Number),t=new Date(y,m-1+n,1);t.setDate(Math.min(d,new Date(t.getFullYear(),t.getMonth()+1,0).getDate()));return iso(t)};
@@ -294,7 +294,9 @@ async function sortie(bt,mode,make,n,o){const t=bt.textContent;bt.disabled=true;
 const quoi=()=>{if(!X)return D.s.length?{f:recap,n:"exercices-evacuation-recapitulatif-"+auj()}:{f:()=>rapport(neuf()),n:"exercice-evacuation-vierge"};const r=deb(S)||!X.h.length?S:der(X)[0].r;return{f:()=>rapport(r),n:nomR(r),r}};
 /* ---------- sauvegarde ---------- */
 const FMT="exercices-evacuation",dump=()=>({format:FMT,version:1,date:new Date().toISOString(),f:D.f,...(VIE()?{l:D.l}:{}),s:D.s.map(x=>({id:x.id,ry:x.ry,h:x.h,c:inf(x)}))}),nb=d=>pl(d.s.length,"site")+", "+pl(d.s.reduce((n,x)=>n+x.h.length,0),"exercice");let imp=null,avant=null;
-const lit=t=>{let d;try{d=JSON.parse(t)}catch{throw Error("Ce fichier n'est pas une sauvegarde lisible.")}if(!d||d.format!==FMT||!Array.isArray(d.s))throw Error("Ce fichier n'est pas une sauvegarde de cette page.");return{...netD(d),date:isNaN(new Date(d.date))?new Date().toISOString():d.date}};
+const lit=t=>{let d;try{d=JSON.parse(t)}catch{throw Error("Ce fichier n'est pas une sauvegarde lisible.")}if(d&&d.format==="fiches-pratiques"){d=d.fiches&&typeof d.fiches==="object"?d.fiches[FMT]:null;if(!d)throw Error("Ce fichier ne contient pas les exercices d'évacuation.")}if(!d||d.format!==FMT||!Array.isArray(d.s))throw Error("Ce fichier n'est pas une sauvegarde de cette page.");return{...netD(d),date:isNaN(new Date(d.date))?new Date().toISOString():d.date}};
+/* « Tout importer » de l'accueil : la même lecture et le même remplacement que « Importer une sauvegarde » */
+window.fsImporte=async t=>{const i=lit(t);pose({...i},"Sauvegarde importée : "+nb(i)+".");return nb(i)};
 const pose=(n,m,ret)=>{if(!ret)avant=clone(D);D=netD(n);D.cur="";ecrit();draw();imp=null;$("resP").hidden=true;$("fRes").value="";$("resM").textContent=m;$("bRet").hidden=!!ret};
 /* réunit deux listes : un même intitulé ne compte qu'une fois, les réponses suivent */
 const unit=(n,d)=>{for(const k in CH){const m=[];for(const[c,t]of d.l[k]){const y=n.l[k].find(z=>z[0]===c||z[1].trim().toLowerCase()===t.trim().toLowerCase());if(!y)n.l[k].push([c,t]);else if(y[0]!==c)m.push([c,y[0]])}for(const r of d.s.flatMap(x=>[...x.h,x.c]))for(const z of CH[k])for(const[a,b]of m)if(r[z]&&a in r[z]){r[z][b]=r[z][a];delete r[z][a]}}if(d.l.lib)n.l.lib=true};

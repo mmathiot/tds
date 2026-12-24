@@ -200,7 +200,7 @@ const nameOf=(c,d)=>c&&d?c+" – "+d:(c||d||"");   /* « catégorie – désigna
 const WIN_OK=/[^\u0020-\u007E\u00A0-\u00FF\u0152\u0153\u0160\u0161\u0178\u017D\u017E\u0192\u02C6\u02DC\u2013\u2014\u2018\u2019\u201A\u201C\u201D\u201E\u2020\u2021\u2022\u2026\u2030\u2039\u203A\u20AC\u2122]/g;
 const LIGNES_MAX=60,OBJ_MAX=60;
 /* catégories d'un inventaire libre : titre de la rubrique, libellé, couleur à l'écran, couleur imprimée (comme les autres listes) */
-const CATS=[["SOIN","Soin","#1e7b34",[0,.69,.31]],["URGENCE","Urgence","#c00000",[1,0,0]],["TRAUMATOLOGIE","Traumatologie","#2e75b6",[.36,.61,.84]],["BRÛLURE","Brûlure","#c55a11",[.96,.64,.16]],["ACCIDENT OCULAIRE","Accident oculaire","#7030a0",[.44,.19,.63]],["BILAN","Bilan","#262626",[.15,.15,.15]],["MALETTE MEMBRE SECTIONNÉ","Malette membre sectionné","#8b0000",[.55,0,0]],["DIVERS","Divers","#6b6b6b",[.42,.42,.42]]];
+const CATS=[["SOIN","Soin","#1e7b34",[0,.69,.31]],["URGENCE","Urgence","#c00000",[1,0,0]],["TRAUMATOLOGIE","Traumatologie","#2e75b6",[.36,.61,.84]],["BRÛLURE","Brûlure","#c55a11",[.96,.64,.16]],["ACCIDENT OCULAIRE","Accident oculaire","#7030a0",[.44,.19,.63]],["BILAN","Bilan","#262626",[.15,.15,.15]],["POCHE INFO","Poche info","#002060",[0,.125,.376]],["MALETTE MEMBRE SECTIONNÉ","Malette membre sectionné","#8b0000",[.55,0,0]],["DIVERS","Divers","#6b6b6b",[.42,.42,.42]]];
 /* appareil (DAE) libre : rubriques de la liste de contrôle d'un DAE (ÉTAT et SIGNALÉTIQUE = conforme / non conforme ; CONSOMMABLES = quantité + date de péremption) */
 const DCATS=[["ÉTAT","État","#156082",[.082,.376,.51]],["CONSOMMABLES","Consommables","#ff0000",[1,0,0]],["ACCESSOIRES","Accessoires","#00b050",[0,.69,.31]],["SIGNALÉTIQUE","Signalétique","#f6a32a",[.965,.639,.165]]],DCF=["ÉTAT","SIGNALÉTIQUE"];
 const catsOf=ty=>ty==="dae"?DCATS:CATS;
@@ -693,6 +693,8 @@ function cleanImport(o){
   names:Array.isArray(d.names)?d.names.map(x=>s(x,80)).filter(x=>x.length>1).slice(0,12):[],
   last,exp:typeof d.exp==="string"&&ISO.test(d.exp)?d.exp:"",trousse:typeof d.trousse==="string"?d.trousse:"",custom:cleanCustom(d.custom),bin:cleanBin(d.bin,cleanCustom(d.custom)),hidden:cleanHidden(d.hidden),purged:cleanHidden(d.purged),t}}
 function readBackup(txt){let o;try{o=JSON.parse(String(txt).replace(/^﻿/,""))}catch(e){return{err:"Ce texte n'est pas une sauvegarde : le contenu est illisible."}}
+ /* fichier « toutes les fiches » de l'accueil : on reprend la partie de cette fiche */
+ if(o&&o.format==="fiches-pratiques"){o=o.fiches&&typeof o.fiches==="object"?o.fiches[FMT]:null;if(!o)return{err:"Ce fichier ne contient pas l'inventaire des trousses."}}
  if(!o||typeof o!=="object"||o.format!==FMT)return{err:"Ce n'est pas une sauvegarde de ces fiches."};
  if(typeof o.version==="number"&&o.version>FMTV)return{err:"Cette sauvegarde vient d'une version plus récente de la page : ouvre la dernière version pour l'importer."};
  const c=cleanImport(o);if(!c)return{err:"La sauvegarde est incomplète : aucune fiche trouvée."};
@@ -730,6 +732,9 @@ bkFile.onchange=async()=>{const f=bkFile.files&&bkFile.files[0];if(!f)return;
  if(f.size>5e6){bkFile.value="";bkMsg("Ce fichier est trop volumineux pour être une sauvegarde.","err");return}
  let t="";try{t=await f.text()}catch(e){bkFile.value="";bkMsg("Ce fichier est illisible.","err");return}
  bkFile.value="";bkPrepare(t)};
+/* « Tout importer » de l'accueil : la même lecture et le même remplacement que « Importer une sauvegarde » */
+window.fsImporte=async t=>{const r=readBackup(t);if(r.err)throw new Error(r.err);PREV=JSON.stringify(backupObj().donnees);if(nStarted(stateObj())>0){writeCopy("imp");cpUp()}
+ loadState(r.data);bkUndo.hidden=false;bkExp();const n=nStarted(stateObj()),c=(D.custom||[]).length;return(c?c+" trousse"+(c>1?"s":"")+", ":"")+n+" inventaire"+(n>1?"s":"")};
 bkUndo.onclick=()=>{if(!PREV)return;const o=JSON.parse(PREV);PREV=null;loadState(o);bkUndo.hidden=true;bkExp();bkMsg("Annulé : les fiches d'avant sont restaurées.","ok")};
 bkExp();
 /* copie de sécurité : texte + bouton « Restaurer » (confirmation en deux appuis, annulation possible ensuite) */
@@ -753,7 +758,7 @@ app.append(el("details",{},el("summary",{},"SAUVEGARDE DES FICHES"),el("div",{cl
  bkE,el("div",{class:"bk"},bkExpBtn),
  el("div",{class:"g"},"Copie de sécurité de cet appareil"),cpP,el("div",{class:"bk"},cpBtn),
  el("div",{class:"g"},"Copie en ligne (compte Claude)"),olP,el("div",{class:"bk"},olBtn),
- el("div",{class:"g"},"Importer une sauvegarde"),el("div",{class:"bk"},bkPick),bkFile,bkP,bkM,bkUndo)));
+ el("div",{class:"g"},"Importer une sauvegarde"),el("p",{class:"bkm"},"Le fichier « toutes les fiches » de l'accueil convient aussi."),el("div",{class:"bk"},bkPick),bkFile,bkP,bkM,bkUndo)));
 
 /* résumé texte */
 /* aucune trousse choisie : résumé texte général de toutes les trousses */
@@ -1093,11 +1098,17 @@ async function composeReport(){
 const drawOp=(pg,o,F,FB,rgb)=>{if(o.k==="r")pg.drawRectangle({x:o.x,y:o.y,width:o.w,height:o.h,color:rgb(o.c[0],o.c[1],o.c[2])});
  else if(o.k==="l")pg.drawLine({start:{x:o.x1,y:o.y1},end:{x:o.x2,y:o.y2},thickness:o.w,color:rgb(o.c[0],o.c[1],o.c[2])});
  else pg.drawText(o.s,{x:o.x,y:o.y,size:o.z,font:o.b?FB:F,color:rgb(o.c[0],o.c[1],o.c[2])})};
+/* logo de l'organisme (choisi sur l'accueil) : en haut à droite de la feuille, proportions gardées */
+const LOGO=(window.fsOrganisme&&fsOrganisme().logo)||"";
+const logoBox=()=>{if(!LOGO)return null;try{const c=LOGO.indexOf(",")+1,b=atob(LOGO.slice(c,c+40)),u=i=>b.charCodeAt(i),w=(u(16)<<24|u(17)<<16|u(18)<<8|u(19))>>>0,h=(u(20)<<24|u(21)<<16|u(22)<<8|u(23))>>>0;
+ if(!w||!h)return null;const k=Math.min(150/w,34/h);return{w:w*k,h:h*k,x:PW-28-w*k,y:PH-12-h*k}}catch(e){return null}};
+const logoPdf=async(doc,pg)=>{const b=logoBox();if(!b)return;try{const i=await doc.embedPng(LOGO);pg.drawImage(i,{x:b.x,y:b.y,width:b.w,height:b.h})}catch(e){}};
+const logoSvg=()=>{const b=logoBox();return b?`<image href="${LOGO}" x="${Math.round(b.x*100)/100}" y="${Math.round((PH-b.y-b.h)*100)/100}" width="${Math.round(b.w*100)/100}" height="${Math.round(b.h*100)/100}"/>`:""};
 async function buildReport(){
  const {PDFDocument,StandardFonts,rgb}=PDFLib;
  const pages=await composeReport(),doc=await PDFDocument.create();
  const F=await doc.embedFont(StandardFonts.Helvetica),FB=await doc.embedFont(StandardFonts.HelveticaBold);
- pages.forEach(ops=>{const pg=doc.addPage([PW,PH]);ops.forEach(o=>drawOp(pg,o,F,FB,rgb))});
+ for(let i=0;i<pages.length;i++){const pg=doc.addPage([PW,PH]);pages[i].forEach(o=>drawOp(pg,o,F,FB,rgb));if(i===0)await logoPdf(doc,pg)}
  return await doc.save()}
 
 async function buildPdf(d){
@@ -1108,6 +1119,7 @@ async function buildPdf(d){
  const pg=doc.getPages()[0];
  for(const o of (INVS[INVK]&&INVS[INVK].ops)||[])drawOp(pg,o,F,FB,rgb);   /* inventaire libre : tableau tracé par la page */
  for(const o of await compose(d))drawOp(pg,o,F,FB,rgb);
+ await logoPdf(doc,pg);
  return await doc.save()}
 window.buildPdf=buildPdf;
 
@@ -1120,9 +1132,9 @@ const svgOp=o=>o.k==="r"?`<rect x="${n2(o.x)}" y="${n2(PH-o.y-o.h)}" width="${n2
 const SVGH=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="ps" viewBox="0 0 ${PW} ${PH}" font-family="Helvetica,Arial,'Liberation Sans',sans-serif">`;
 async function toSvg(d){
  /* aucune trousse choisie : une feuille par page du compte rendu général */
- if(isBlank(d))return (await composeReport()).map(ops=>SVGH+`<rect width="${PW}" height="${PH}" fill="#fff"/><g>${ops.map(svgOp).join("")}</g></svg>`).join("");
+ if(isBlank(d))return (await composeReport()).map((ops,i)=>SVGH+`<rect width="${PW}" height="${PH}" fill="#fff"/><g>${ops.map(svgOp).join("")}</g>${i?"":logoSvg()}</svg>`).join("");
  const body=(await compose(d)).map(svgOp).join(""),tpl=((INVS[INVK]&&INVS[INVK].ops)||[]).map(svgOp).join("");
- return SVGH+TPL_SVG+`<g>${tpl}${body}</g></svg>`}
+ return SVGH+TPL_SVG+`<g>${tpl}${body}</g>${logoSvg()}</svg>`}
 
 /* ---------- impression : la liste remplie, A4 paysage ---------- */
 /* L'aperçu reste affiché jusqu'à « Fermer » : sur mobile, l'impression est capturée après coup. */

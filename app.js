@@ -13,6 +13,12 @@
      catch(e){if(e&&e.name==="AbortError"){var x=new Error("declined");x.code="declined";throw x}}}
     var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.style.display="none";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},30000)}}}}
  }
+ /* nom et logo de l'organisme, choisis sur l'accueil et gardés sur cet appareil (jamais envoyés) ; le logo est toujours une image PNG */
+ window.fsOrganisme=function(){var v={nom:"",logo:""};try{var o=JSON.parse(localStorage.getItem("fs-organisme")||"null");if(!o||typeof o!=="object")return v;
+  if(typeof o.nom==="string")v.nom=o.nom.replace(/\s+/g," ").trim().slice(0,120);
+  if(typeof o.logo==="string"&&o.logo.length<800000&&/^data:image\/png;base64,[A-Za-z0-9+\/]+=*$/.test(o.logo))v.logo=o.logo}catch(e){}return v};
+ /* icône d'onglet, sur toutes les pages (sinon le navigateur cherche un favicon.ico absent) */
+ try{if(!document.querySelector('link[rel~="icon"]')){var ic=document.createElement("link");ic.rel="icon";ic.type="image/png";ic.sizes="192x192";ic.href="icon-192.png";document.head.appendChild(ic)}}catch(e){}
  /* 2. hors connexion */
  if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
  /* 3. demander que le navigateur ne vide pas les données des fiches */

@@ -137,7 +137,7 @@ input[type=file]{width:100%;min-height:46px;padding:9px;border:1px dashed var(--
 <details id="dSav"><summary>SAUVEGARDE DES FICHES</summary><div class="b">
  <p class="hint" id="savT" style="margin-top:0">Vos données sont déjà enregistrées sur votre compte. Ce fichier est une copie de secours : formations, sessions programmées, sites, formateurs et réglages.</p>
  <button class="btn pri" id="bSav" type="button" style="width:100%" disabled>Exporter les fiches</button><p class="hint" id="savI"></p>
- <label class="f" for="fRes">Importer une sauvegarde</label><input type="file" id="fRes" accept=".json,application/json">
+ <label class="f" for="fRes">Importer une sauvegarde</label><p class="hint" style="margin:0 0 6px">Le fichier « toutes les fiches » de l'accueil convient aussi.</p><input type="file" id="fRes" accept=".json,application/json">
  <div id="resP" class="box" hidden><p id="resT" style="margin:0 0 10px;font-size:15px"></p><div class="stack"><button class="btn pri" id="bMer" type="button">Ajouter seulement ce qui manque</button><button class="btn dng" id="bRep" type="button">Tout remplacer</button></div></div>
  <p class="hint" id="resM" role="status"></p><button class="btn" id="bBack" type="button" style="width:100%" hidden>Annuler (revenir à l'état d'avant)</button></div></details>
 
@@ -494,14 +494,14 @@ async function output(b,mode,make,name){const o=b.textContent;b.disabled=true;b.
  catch(e){b.textContent=e&&e.code==="declined"?o:mode==="pdf"?"Export impossible":"Impression indisponible"}
  setTimeout(()=>{b.textContent=o;b.disabled=false},mode==="pdf"?1800:600)}
 /* ---------- convocations, liste des participants, attestations ---------- */
-const LOGO="";
+const LOGO=(window.fsOrganisme&&fsOrganisme().logo)||"";
 async function docPages(kind,x,u){await lib();const{PDFDocument,StandardFonts,rgb}=PDFLib,pd=await PDFDocument.create(),doc=recorder();
  const[R0,B0]=await Promise.all([pd.embedFont(StandardFonts.TimesRoman),pd.embedFont(StandardFonts.TimesRomanBold)]),logo=LOGO?await pd.embedPng(LOGO):null;
  const W=595.28,H=841.89,M=70.85,CW=W-2*M,K=rgb(0,0,0),G=rgb(.45,.45,.45),t=T(x.type);let pg,y;
  const ok={},safe=s=>[...String(s).replace(/[\u2018\u2019]/g,"'").replace(/[\u202f\u00a0]/g," ")].map(c=>ok[c]??=(()=>{for(const q of[c,c.normalize("NFD")[0]])try{R0.widthOfTextAtSize(q,9);return q}catch(e){}return"?"})()).join("");
  /* largeur lettre par lettre : le PDF est tracé sans crénage, contrairement à la mesure d'un mot entier */
  const wd=(s,z,b)=>tw(b?B0:R0,s,z),put=(s,X,z=12,b,c=K)=>pg.drawText(safe(s),{x:X,y:H-y,size:z,font:b?B0:R0,color:c});
- const page=()=>{pg=doc.addPage([W,H]);logo&&pg.drawImage(logo,{x:M,y:H-M-43.5,width:126.75,height:43.5})};
+ const page=()=>{pg=doc.addPage([W,H]);logo&&(()=>{const k=logo.scaleToFit(126.75,43.5);pg.drawImage(logo,{x:M,y:H-M-k.height,width:k.width,height:k.height})})()};
  const need=h=>{if(y+h>H-M){pg=doc.addPage([W,H]);y=M}};
  /* texte avec passages en gras, retour à la ligne automatique : ["texte",gras] */
  const para=(segs,{x:X=M,w=CW,z=12,lh=z*1.17,after=14,align}={})=>{const ws=segs.flatMap(([s,b])=>safe(s).split(/(?<= )/).map(q=>({s:q,b})));const L=[[]];let n=0;
@@ -662,6 +662,8 @@ const nb=d=>{const n=k=>Object.keys(d[k]).length;return pl(n("formations"),"form
 const quand=i=>{const d=new Date(i);return fr(iso(d))+" à "+d.getHours()+" h "+String(d.getMinutes()).padStart(2,"0")};
 /* relit un fichier : seuls les éléments bien formés sont gardés */
 function readBackup(txt){let d;try{d=JSON.parse(txt)}catch(e){throw new Error("Ce fichier n'est pas une sauvegarde lisible.")}
+ /* fichier « toutes les fiches » de l'accueil : on reprend la partie de cette fiche */
+ if(d&&d.format==="fiches-pratiques"){d=d.fiches&&typeof d.fiches==="object"?d.fiches[FMT]:null;if(!d)throw new Error("Ce fichier ne contient pas le suivi des formations.")}
  if(!d||d.format!==FMT||!d.formations||!d.reglages)throw new Error("Ce fichier n'est pas une sauvegarde de cette page.");
  const E=(o,f)=>obj(Object.entries(o||{}).filter(([k])=>/^[\w.~:@+-]{1,180}$/.test(k)&&!/^\.+$/.test(k)).map(([k,v])=>[k,f(k,v)]).filter(([,v])=>v));
  return{format:FMT,version:1,distincts:{paires:d.distincts&&Array.isArray(d.distincts.paires)?d.distincts.paires.map(String):[]},date:isNaN(new Date(d.date))?new Date().toISOString():d.date,reglages:normCfg(d.reglages),organisme:normOrg(d.organisme||{}),sites:{liste:normSites(d.sites)},formations:E(d.formations,(k,v)=>{const r=normRow(k,v);return r&&clean(r)}),sessions:E(d.sessions,(k,v)=>{const x=normSess(k,v);return x&&sData(x)}),agents:E(d.agents,(k,v)=>v&&v.site?{nom:String(v.nom||""),prenom:String(v.prenom||""),site:String(v.site)}:null)}}
@@ -687,6 +689,9 @@ async function restore(d,all,back){const B=[$("bMer"),$("bRep"),$("bBack"),$("fR
  B.forEach(b=>b.disabled=false);$("bRep").dataset.ok="";$("bRep").textContent="Tout remplacer"}
 $("fRes").onchange=async()=>{const f=$("fRes").files[0];$("resP").hidden=true;$("resM").textContent="";$("bRep").dataset.ok="";$("bRep").textContent="Tout remplacer";if(!f)return;
  try{if(!ready)throw new Error("Attendez la fin du chargement de la page.");imp=readBackup(await f.text());$("resT").innerHTML=`Sauvegarde du <b>${esc(quand(imp.date))}</b> : ${esc(nb(imp))}.<br>Dans la page aujourd'hui : ${esc(nb(dump()))}.`;const neuf=!rows.length&&!sess.length&&!ag.size;$("bMer").hidden=neuf;if(neuf){$("bRep").dataset.ok="1";$("bRep").textContent="Importer"}$("bRep").classList.toggle("pri",neuf);$("bRep").classList.toggle("dng",!neuf);$("resP").hidden=false;$("resP").scrollIntoView({block:"center"})}catch(e){imp=null;$("resM").textContent=e.message}};
+/* « Tout importer » de l'accueil : la même lecture et le même remplacement que « Importer une sauvegarde » */
+window.fsImporte=async t=>{for(let i=0;!ready&&i<150;i++)await new Promise(r=>setTimeout(r,100));if(!ready)throw new Error("La page n'a pas fini de charger.");
+ const d=readBackup(t);await restore(d,true);const m=$("resM").textContent;if(/arrêté/.test(m))throw new Error(m);return nb(d)};
 $("bMer").onclick=()=>imp&&restore(imp,false);
 $("bRep").onclick=()=>{const b=$("bRep");if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Toucher encore pour tout remplacer";return}imp&&restore(imp,true)};
 $("bBack").onclick=()=>before&&restore(before,true,true);
@@ -708,7 +713,7 @@ use("downloads").then(d=>{if(d){DL=d;$("bPdf").hidden=false;sesList()}});
  sitDoc.onSnapshot(s=>{sites=normSites(s.exists&&s.data());if(!siteD)siteForm();render()},lost);
  agCol.onSnapshot(s=>{ag=new Map(s.docs.map(d=>{const a=d.data();return[d.id,{nom:String(a.nom||""),prenom:String(a.prenom||""),site:String(a.site||"")}]}));render()},lost);
  savDoc.onSnapshot(s=>{const d=s.exists&&s.data();$("savI").textContent=d&&d.date?"Dernière sauvegarde : "+quand(d.date)+" ("+d.contenu+").":"Aucune sauvegarde faite pour l'instant.";savD=d&&d.date||"";savK=true;rap()},()=>{});
- orgDoc.onSnapshot(s=>{org=normOrg(s.exists?s.data():{});if(!orgD)orgForm();sesList()},lost);
+ orgDoc.onSnapshot(s=>{org=normOrg(s.exists?s.data():{});{const N=window.fsOrganisme&&fsOrganisme().nom,o=org.organismes[0];if(N&&org.organismes.length===1&&!o.organisme&&!o.court){o.organisme=N;org.organisme=N}}if(!orgD)orgForm();sesList()},lost);
  sesCol.onSnapshot(s=>{sess=s.docs.map(d=>normSess(d.id,d.data())).filter(Boolean);render()},lost);
  cfgDoc.onSnapshot(s=>{const d=s.exists&&s.data();cfg=normCfg(d);if(!draft||$("bCfg").disabled){draft=null;cfgForm()}render()},lost);
  col.onSnapshot(s=>{rows=s.docs.map(d=>normRow(d.id,d.data())).filter(Boolean);

@@ -131,7 +131,7 @@ details.li summary b{font-size:16px;line-height:1.3;overflow-wrap:anywhere}detai
 <details class="bl" id="dSav"><summary><span>SAUVEGARDE DES FICHES</span></summary><div class="b">
 <p class="cnt">Vos contrôles restent sur cet appareil et ne sont envoyés nulle part. Exportez-les après chaque mise à jour : le fichier sert aussi à les retrouver sur un autre appareil.</p>
 <button class="btn pri w" data-a="exp" id="bExp">Exporter les fiches</button><p class="cnt" id="savI"></p>
-<label class="f" for="fRes">Importer une sauvegarde</label><input type="file" id="fRes" accept=".json,application/json">
+<label class="f" for="fRes">Importer une sauvegarde</label><p class="cnt" style="margin:0 0 6px">Le fichier « toutes les fiches » de l'accueil convient aussi.</p><input type="file" id="fRes" accept=".json,application/json">
 <div id="resP" hidden><p class="cnt" id="resT" style="color:var(--ink)"></p><button class="btn w dng" data-a="rep" id="bRep">Tout remplacer par la sauvegarde</button></div>
 <p class="cnt" id="resM" role="status"></p><button class="btn w" data-a="ret0" id="bRet" hidden>Revenir à l'état d'avant l'import</button>
 </div></details>
@@ -143,7 +143,7 @@ details.li summary b{font-size:16px;line-height:1.3;overflow-wrap:anywhere}detai
 const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* FS_FORM={key,admin} est posé par la page sur GitHub ; sans lui, c'est l'aperçu dans Claude */
 const LOCAL=window.FS_FORM||null;let VP=false,CLE=LOCAL?LOCAL.key:"ctrl_apercu_v1";
-const LOGO0="";let LOGO=LOGO0;
+const LOGO0=(window.fsOrganisme&&fsOrganisme().logo)||"";let LOGO=LOGO0;
 /* ---------- dates ---------- */
 const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),auj=()=>iso(new Date()),fr=s=>s?s.split("-").reverse().join("/"):"",court=s=>s.slice(8)+"/"+s.slice(5,7),dt=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)},ecart=s=>Math.round((dt(s)-dt(auj()))/864e5);
 const addM=(s,n)=>{const[y,m,d]=s.split("-").map(Number),t=new Date(y,m-1+n,1);t.setDate(Math.min(d,new Date(t.getFullYear(),t.getMonth()+1,0).getDate()));return iso(t)},ech=(s,p)=>{if(p==="6s"){const d=dt(s);d.setDate(d.getDate()+42);return iso(d)}return addM(s,+p)};
@@ -291,7 +291,9 @@ const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[
 async function sortie(bt,mode,make,n,o){const t=bt.textContent;bt.disabled=true;bt.textContent=mode==="pdf"?"Création du PDF…":"Préparation…";let m=t;try{const c=await make();if(mode==="pdf"){const d=c.octets||(c.octets=await toPdf(c));await DL.save({filename:n+".pdf",data:d});m="PDF prêt ✓"}else await planche(c,n,{auto:1,...o})}catch(e){m=e&&e.code==="declined"?t:mode==="pdf"?"Export impossible":"Impression indisponible"}if(bt.isConnected){bt.textContent=m;setTimeout(()=>{bt.textContent=t;bt.disabled=false},m===t?0:1800)}}
 /* ---------- sauvegarde ---------- */
 const FMT="controles-reglementaires",nbD=d=>pl(d.sites.length,"site")+", "+pl(Object.values(d.x).reduce((n,e)=>n+e.h.length,0),"contrôle noté","contrôles notés");let imp=null,avant=null;
-const lit=t=>{let d;try{d=JSON.parse(t)}catch{throw Error("Ce fichier n'est pas une sauvegarde lisible.")}if(!d||d.format!==FMT||!Array.isArray(d.sites))throw Error("Ce fichier n'est pas une sauvegarde de cette page.");return{d:netD(d),q:isNaN(new Date(d.date))?new Date().toISOString():d.date}};
+const lit=t=>{let d;try{d=JSON.parse(t)}catch{throw Error("Ce fichier n'est pas une sauvegarde lisible.")}if(d&&d.format==="fiches-pratiques"){d=d.fiches&&typeof d.fiches==="object"?d.fiches[FMT]:null;if(!d)throw Error("Ce fichier ne contient pas les contrôles réglementaires.")}if(!d||d.format!==FMT||!Array.isArray(d.sites))throw Error("Ce fichier n'est pas une sauvegarde de cette page.");return{d:netD(d),q:isNaN(new Date(d.date))?new Date().toISOString():d.date}};
+/* « Tout importer » de l'accueil : la même lecture et le même remplacement que « Importer une sauvegarde » */
+window.fsImporte=async t=>{const r=lit(t);pose(r.d,"Sauvegarde importée : "+nbD(r.d)+".");return nbD(r.d)};
 const pose=(n,m,ret)=>{undo=null;$("toast").hidden=true;if(!ret)avant=clone(D);D=n;cs=cc=cp="";sai=false;F=null;ecrit();draw();imp=null;$("resP").hidden=true;$("fRes").value="";$("resM").textContent=m;$("bRet").hidden=!!ret};
 $("fRes").onchange=async()=>{const f=$("fRes").files[0];$("resP").hidden=true;$("resM").textContent="";delete $("bRep").dataset.ok;$("bRep").textContent="Tout remplacer par la sauvegarde";if(!f)return;try{imp=lit(await f.text());if(!D.sites.length)return pose(imp.d,"Sauvegarde importée : "+nbD(imp.d)+".");$("resT").textContent=`Sauvegarde du ${quand(imp.q)} : ${nbD(imp.d)}. Dans la page aujourd'hui : ${nbD(D)}.`;$("resP").hidden=false}catch(e){imp=null;$("resM").textContent=e.message}};
 /* ---------- actions ---------- */
