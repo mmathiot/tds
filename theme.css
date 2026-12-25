@@ -1,0 +1,81 @@
+/* Fiches pratiques — style calme, commun à toutes les fiches.
+   Chargé après le style de chaque page : ne change que l'apparence à l'écran (PDF et impression ne bougent pas). */
+:root:root{--bg:#F6F7F9;--card:#FFFFFF;--ink:#24313D;--mut:#667381;--line:#E1E5EA;--chip:#EEF1F4;
+ --navy:#3F6B8C;--on:#3F6B8C;--onink:#FFFFFF;--acc:#3F6B8C;--accbg:#EBF1F6;--red:#A8423F;--tint:#FBEFEE;
+ --veil:rgba(255,255,255,.86);--sumink:#24313D}
+@media(prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#15191E;--card:#1C2229;--ink:#E2E7ED;--mut:#9AA5B1;--line:#2C343D;--chip:#232A32;
+ --navy:#8FB3D1;--on:#8FB3D1;--onink:#13202B;--acc:#8FB3D1;--accbg:#1F2B36;--red:#E39A96;--tint:#2F2122;--veil:rgba(28,34,41,.80);--sumink:#E2E7ED}}
+
+@media screen{
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* bouton de retour à l'accueil (posé par app.js) */
+a.fs-home{background:transparent!important;color:var(--acc)!important;font:700 15px/22px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;padding:8px 2px!important;margin:4px 0 2px!important}
+
+/* titre de la fiche */
+body>h1,h1{color:var(--ink)!important;font-size:19px!important;font-weight:700;letter-spacing:.02em;line-height:1.3;margin:10px 0 4px!important}
+.sub{color:var(--mut);font-size:13px;line-height:1.45}
+
+/* blocs repliables : bandeau pâle au lieu des aplats de couleur */
+details{border:1px solid var(--line)!important;border-radius:14px!important;margin:0 0 12px!important;background:var(--card)!important;box-shadow:none}
+details>summary{color:var(--ink)!important;font-size:13.5px!important;font-weight:700!important;letter-spacing:.06em!important;padding:13px 16px!important;border-left:4px solid var(--acc)}
+details>summary:not([style]){background:var(--accbg)!important}
+details>summary[style]{box-shadow:inset 0 0 0 999px var(--veil);color:var(--ink)!important;border-left:4px solid transparent}
+details>summary.r{background:var(--tint)!important;border-left-color:var(--red)}
+details>summary::after{color:var(--mut)}
+summary .bd{background:var(--card)!important;color:var(--mut)!important;font-weight:700;border:1px solid var(--line)}
+summary .bd.full{color:#2F7A4F!important;border-color:#2F7A4F}
+
+/* boutons */
+.bar button,.pbar button,button.b2{border-radius:12px!important;border-color:var(--line)!important;font-weight:700!important}
+.bar .pri,#printSheet .pbar .pri{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--onink)!important}
+.bar .btn.go{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--onink)!important}
+.add{border-color:var(--acc)!important;color:var(--acc)!important;border-radius:12px!important}
+.ch button[aria-pressed=true]{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--onink)!important}
+
+/* champs */
+input[type=text],input[type=tel],input[type=date],input[type=time],input[type=number],input[type=month],input[type=search],textarea,select{background:var(--card)!important;border-color:var(--line)!important;border-radius:10px!important}
+label.f{color:var(--mut)!important;font-size:13px!important}
+.g{color:var(--acc)!important}
+
+/* encadrés d'état et alertes de sauvegarde */
+.stbox{border-radius:12px!important}
+.stbox button{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--onink)!important;border-radius:10px!important}
+
+/* rappel de sauvegarde */
+#bkRap{background:var(--card)!important;border:1px solid var(--line)!important;border-left:4px solid #C9A24A!important;color:var(--ink)!important;border-radius:12px!important}
+#bkRap button{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important;border-radius:10px!important}
+#bkRap button.p{background:var(--acc)!important;color:var(--onink)!important;border-color:var(--acc)!important}
+
+/* accueil */
+header{background:var(--bg)!important;color:var(--ink)!important;padding:26px 18px 6px!important}
+header h1{color:var(--ink)!important;font-size:24px!important}
+header p{color:var(--mut)!important;opacity:1!important}
+a.card{border-radius:16px!important;border-color:var(--line)!important;min-height:78px!important}
+a.card:active{background:var(--accbg)!important}
+a.card b{color:var(--ink)!important;font-size:17px!important}
+a.card .go{color:var(--mut)!important;font-size:24px!important}
+.box{border-radius:16px!important}.box>b,.box b.t{color:var(--ink)!important}
+#bienv{border-color:var(--acc)!important}
+.sec{color:var(--mut)!important;letter-spacing:.05em!important}
+.note{border-radius:14px!important}
+}
+
+/* ouverture des rubriques : le contenu apparaît en glissant doucement, la flèche pivote.
+   Rien ne bouge si le téléphone demande moins d'animations. */
+@media screen and (prefers-reduced-motion:no-preference){
+details>summary::after{content:"▾"!important;display:inline-block;transition:transform .2s ease}
+details[open]>summary::after{transform:rotate(180deg)}
+details[open]>summary~*{animation:fs-ouvre .22s ease-out both}
+a.card,.bar button,details>summary{transition:background-color .15s ease,transform .1s ease}
+a.card:active,.bar button:active{transform:scale(.985)}
+}
+@keyframes fs-ouvre{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* barre d'avancement des trousses : chaque segment se remplit doucement quand une ligne est validée,
+   et sa couleur passe en fondu ; la ligne validée change de couleur en douceur */
+@property --p{syntax:"<percentage>";inherits:false;initial-value:0%}
+@media screen and (prefers-reduced-motion:no-preference){
+.sg{transition:--p .45s ease-out,border-color .3s ease,background-color .3s ease}
+.it{transition:border-color .25s ease,background-color .25s ease}
+}
