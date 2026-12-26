@@ -133,7 +133,7 @@
   L.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:x.g<y.g?-1:x.g>y.g?1:0});s=JSON.stringify(L.slice(0,400));
   if(lsr(K+P)!==s)localStorage.setItem(K+P,s)}catch(e){}};
  /* lecture (accueil) : une pastille de couleur sur la carte de chaque fiche qui a une échéance dépassée (rouge) ou proche (orange) ; grise si la fiche est verrouillée */
- var FIC=[["controles","Contrôles réglementaires","📋","controles.html"],["materiel","Matériel incendie","🧯","materiel.html"],["evacuation","Exercices d'évacuation","🚨","evacuation.html"],["formations","Suivi des formations","🎓","formations.html"],["trousses","Inventaire des trousses","🧰","trousses.html"]];
+ var FIC=[["controles","Contrôles réglementaires","📋","controles.html"],["materiel","Matériel incendie","🧯","materiel.html"],["evacuation","Exercices d'évacuation","🚨","evacuation.html"],["formations","Suivi des formations","🎓","formations.html"],["trousses","Inventaire des trousses","⛑️","trousses.html"]];
  function bon(x){return !!x&&typeof x.s==="string"&&typeof x.h==="string"&&typeof x.i==="number"}
  var NOM={r:"Échéance dépassée",a:"Échéance proche",l:"Fiche verrouillée : des échéances sont à voir"};
  function css(){if(D.getElementById("fs-pt-css"))return;var s=D.createElement("style");s.id="fs-pt-css";
@@ -159,4 +159,190 @@
  window.fsAlertes=function(){dessine();if(FAIT)return;FAIT=true;
   addEventListener("pageshow",dessine);addEventListener("storage",dessine);D.addEventListener("visibilitychange",function(){if(!D.hidden)dessine()})};
  if(D.documentElement.hasAttribute("data-hub"))addEventListener("DOMContentLoaded",function(){window.fsAlertes()});
+})();
+
+/* 7. Animation d'ouverture : quand on ouvre l'appli (pas en passant d'une fiche à l'autre), l'icône s'affiche et ses trois coches se cochent une à une.
+   Sur l'accueil, l'icône et le titre rejoignent ensuite leur place en haut de page, puis les rubriques apparaissent l'une après l'autre, avec l'icône de chaque fiche ; ailleurs, l'écran s'efface.
+   Une fois par session, environ 2 s ; un appui la passe. Rien si le téléphone demande moins d'animations, ni à l'impression. */
+(function(){
+ var D=document,H=D.documentElement,FIN=null;
+ var SVG='<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#1a3366"/><rect x="136" y="102" width="238" height="314" rx="18" fill="#fff"/><rect x="198" y="84" width="114" height="60" rx="16" fill="#c71414"/><circle cx="256" cy="111" r="11" fill="#fff"/>'
+  +'<path d="M244 206.5h86M244 276.5h52M244 346.5h86" stroke="#b8c3d6" stroke-width="17" stroke-linecap="round" fill="none"/>'
+  +'<g fill="none" stroke="#2e9e4f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M173 206l13 13 19-26"/><path d="M173 276l13 13 19-26"/><path d="M173 346l13 13 19-26"/></g></svg>';
+ var CSS="html.fs-intro body>*:not(#fsIntro){opacity:0}html.fs-vol .fs-logo,html.fs-vol header h1>span{visibility:hidden}html.fs-vol main>*{opacity:0}"
+  +"html.fs-sec main>*{animation:fsi-sec .45s ease-out both}html.fs-sec a.card>.ic{animation:fsi-ic .45s ease-out both}"
+  +"#fsIntro{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background-color:var(--bg,#f4f6fa);color:var(--ink,#14202e);font:700 20px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .45s ease}"
+  +"#fsIntro svg{display:block;width:112px;height:112px;animation:fsi-in .35s ease-out both}#fsIntro span{animation:fsi-in .35s .15s ease-out both}"
+  +"#fsIntro g path{stroke-dasharray:52;stroke-dashoffset:52;animation:fsi-ck .22s ease-out forwards}"
+  +"#fsIntro g path:nth-child(1){animation-delay:.4s}#fsIntro g path:nth-child(2){animation-delay:.6s}#fsIntro g path:nth-child(3){animation-delay:.8s}"
+  +"#fsIntro.vol{background-color:transparent;pointer-events:none}#fsIntro.fin{animation:fsi-out .3s ease-in forwards}"
+  +"@keyframes fsi-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}@keyframes fsi-ck{to{stroke-dashoffset:0}}@keyframes fsi-out{to{opacity:0}}"
+  +"@keyframes fsi-sec{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes fsi-ic{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}"
+  +"@media print{#fsIntro{display:none}html.fs-intro body>*,html.fs-vol main>*{opacity:1!important}}";
+ function ote(o){if(o&&o.parentNode)o.parentNode.removeChild(o)}
+ /* fin simple (fiches, appui, imprévu) : l'écran s'efface */
+ function fin(){var o=D.getElementById("fsIntro");clearTimeout(FIN);H.classList.remove("fs-intro");H.classList.remove("fs-vol");if(!o)return;o.className="fin";setTimeout(function(){ote(o)},320)}
+ /* accueil : l'icône et le titre glissent jusqu'à leur place, le fond s'efface */
+ function vol(){
+  var o=D.getElementById("fsIntro"),lg=D.querySelector("header .fs-logo"),t=D.querySelector("header h1>span"),sv=o&&o.querySelector("svg"),sp=o&&o.querySelector("span");
+  if(!sv||!sp||!lg||!t||!sv.animate||!lg.getBoundingClientRect().width){fin();return}
+  clearTimeout(FIN);H.classList.add("fs-vol");H.classList.remove("fs-intro");
+  sv.style.animation=sp.style.animation="none";sv.style.transformOrigin=sp.style.transformOrigin="0 0";
+  var a=sv.getBoundingClientRect(),b=lg.getBoundingClientRect(),c=sp.getBoundingClientRect(),d=t.getBoundingClientRect(),
+   k=(parseFloat(getComputedStyle(t).fontSize)||24)/(parseFloat(getComputedStyle(sp).fontSize)||20),
+   op={duration:650,easing:"cubic-bezier(.25,.8,.25,1)",fill:"forwards"};
+  sv.animate([{transform:"none"},{transform:"translate("+(b.left-a.left)+"px,"+(b.top-a.top)+"px) scale("+(b.width/a.width)+")"}],op);
+  sp.animate([{transform:"none"},{transform:"translate("+(d.left-c.left)+"px,"+(d.top+d.height/2-c.height*k/2-c.top)+"px) scale("+k+")"}],op);
+  o.className="vol";FIN=setTimeout(pose,680)}
+ /* arrivée : la vraie icône prend le relais, les rubriques de l'accueil apparaissent l'une après l'autre (et l'icône de chaque fiche juste après sa carte) */
+ function pose(){
+  var L=[].filter.call(D.querySelectorAll("main>*"),function(e){return e.getClientRects().length>0}),i,e,ic,n=Math.min(L.length,12);
+  ote(D.getElementById("fsIntro"));
+  for(i=0;i<L.length;i++){e=L[i];e.style.animationDelay=Math.min(i,12)*60+"ms";ic=e.querySelector(".ic");if(ic&&ic.parentNode===e)ic.style.animationDelay=Math.min(i,12)*60+140+"ms"}
+  H.classList.add("fs-sec");H.classList.remove("fs-vol");
+  FIN=setTimeout(function(){H.classList.remove("fs-sec");for(i=0;i<L.length;i++){L[i].style.animationDelay="";ic=L[i].querySelector(".ic");if(ic)ic.style.animationDelay=""}},n*60+700)}
+ function joue(){
+  if(!D.getElementById("fs-intro-css")){var s=D.createElement("style");s.id="fs-intro-css";s.textContent=CSS;(D.head||H).appendChild(s)}
+  ote(D.getElementById("fsIntro"));H.classList.remove("fs-vol");H.classList.remove("fs-sec");H.classList.add("fs-intro");
+  function montre(){if(!H.classList.contains("fs-intro")||D.getElementById("fsIntro"))return;
+   var o=D.createElement("div");o.id="fsIntro";o.setAttribute("aria-hidden","true");o.innerHTML=SVG+"<span>Fiches pratiques</span>";
+   o.addEventListener("click",fin);D.body.appendChild(o);clearTimeout(FIN);FIN=setTimeout(D.querySelector("header .fs-logo")?vol:fin,1250)}
+  clearTimeout(FIN);FIN=setTimeout(fin,4000);/* au cas où la page tarderait : jamais plus de 4 s */
+  if(D.body&&D.readyState!=="loading")montre();else D.addEventListener("DOMContentLoaded",montre)}
+ window.fsIntro=joue;
+ try{
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var r=D.referrer;if(r&&new URL(r).origin===location.origin)return;
+  if(sessionStorage.getItem("fs-intro"))return;sessionStorage.setItem("fs-intro","1");
+ }catch(e){return}
+ joue();
+})();
+
+/* 8. Ouverture d'une fiche depuis l'accueil : l'icône de la carte touchée grandit jusqu'au centre de l'écran, la fiche s'ouvre,
+   puis l'icône se pose à côté du titre pendant que les rubriques apparaissent l'une après l'autre. Un peu plus d'une seconde ; un appui la passe.
+   L'icône reste ensuite à côté du titre (à l'écran seulement, pas à l'impression).
+   Pas d'animation en revenant en arrière, en rechargeant la page, ni si le téléphone demande moins d'animations. */
+(function(){
+ var D=document,H=D.documentElement,P=window.FS_PAGE||(location.pathname.split("/").pop()||"index").replace(/\.html?$/,""),
+  IC={bilan:"🩺",refus:"📝",trousses:'<svg viewBox="2 2 60 60" aria-hidden="true"><path d="M23.5 17v-4a5 5 0 0 1 5-5h7a5 5 0 0 1 5 5v4" fill="none" stroke="#1e6b38" stroke-width="4.5"/><rect x="4" y="15" width="56" height="42" rx="9" fill="#2e9e4f"/><path d="M4 26.5h56" stroke="#237f3f" stroke-width="2.5"/><rect x="27.5" y="31" width="9" height="22" rx="1.8" fill="#fff"/><rect x="21" y="37.5" width="22" height="9" rx="1.8" fill="#fff"/></svg>',formations:"🎓",evacuation:"🚨",controles:"📋",materiel:"🧯"},E=IC[P],FIN=null,SUR=null,MAX=null,L=[],
+  CALME=function(){try{return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}catch(x){return false}};
+ var CSS=".fs-fi{display:inline-block;margin-right:.35em;font-size:1.05em;line-height:1;vertical-align:-.06em}.fs-fi svg,#fsLance b svg,#fsVers b svg{display:block;width:1em;height:1em}.fs-fi.sv{vertical-align:-.16em}@media print{.fs-fi{display:none}}"
+  +"html.fs-lance body>*:not(#fsLance){opacity:0}html.fs-lvol h1>.fs-fi{visibility:hidden}"
+  +"#fsLance,#fsVers{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;background-color:var(--bg,#f4f6fa);transition:background-color .35s ease;-webkit-tap-highlight-color:transparent}"
+  +"#fsLance{cursor:pointer}#fsLance b,#fsVers b{display:block;font-size:76px;line-height:1;font-weight:400}#fsLance b{animation:fsl-in .25s ease-out both}#fsLance.suite b{animation:none}"
+  +"#fsLance.vol{background-color:transparent;pointer-events:none}#fsVers{background-color:transparent}#fsVers.on{background-color:var(--bg,#f4f6fa)}"
+  +"@keyframes fsl-in{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}@keyframes fsl-sec{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes fsl-fondu{from{opacity:0}to{opacity:1}}"
+  +"@media print{#fsLance,#fsVers{display:none}html.fs-lance body>*{opacity:1!important}}";
+ (function(){var s=D.createElement("style");s.id="fs-lance-css";s.textContent=CSS;(D.head||H).appendChild(s)})();
+
+ /* --- sur l'accueil : l'icône de la carte touchée grandit jusqu'au centre, puis la fiche s'ouvre --- */
+ if(H.hasAttribute("data-hub")){
+  var ICV=null;
+  function range(){var o=D.getElementById("fsVers");if(o&&o.parentNode)o.parentNode.removeChild(o);if(ICV){ICV.style.visibility="";ICV=null}}
+  D.addEventListener("click",function(ev){
+   var a=ev.target&&ev.target.closest?ev.target.closest("a.card[href]"):null,u,ic,n,tn=null,o,b,r0,r1,rg,k;
+   if(!a||ev.defaultPrevented||ev.button||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
+   u=(a.getAttribute("href")||"").replace(/\.html?$/,"");ic=a.querySelector(".ic");
+   if(!IC[u]||!ic||CALME()||H.classList.contains("fs-intro")||H.classList.contains("fs-vol")||D.getElementById("fsVers")||!H.animate)return;
+   ev.preventDefault();
+   o=D.createElement("div");o.id="fsVers";o.setAttribute("aria-hidden","true");o.innerHTML="<b>"+IC[u]+"</b>";D.body.appendChild(o);b=o.firstChild;
+   for(n=ic.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.data.trim()){tn=n;break}
+   if(ic.querySelector("svg"))r0=ic.querySelector("svg").getBoundingClientRect();else if(tn){rg=D.createRange();rg.selectNodeContents(tn);r0=rg.getBoundingClientRect()}else r0=ic.getBoundingClientRect();
+   r1=b.getBoundingClientRect();k=(parseFloat(getComputedStyle(ic).fontSize)||34)/76;
+   ICV=ic;ic.style.visibility="hidden";b.style.transformOrigin="50% 50%";
+   b.animate([{transform:"translate("+(r0.left+r0.width/2-r1.left-r1.width/2)+"px,"+(r0.top+r0.height/2-r1.top-r1.height/2)+"px) scale("+k+")"},{transform:"none"}],
+    {duration:420,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+   requestAnimationFrame(function(){requestAnimationFrame(function(){o.className="on"})});
+   try{sessionStorage.setItem("fs-vers",u+"|"+Date.now())}catch(x){}
+   setTimeout(function(){location.href=a.href},440);
+   setTimeout(range,4000)});
+  addEventListener("pageshow",range);/* retour en arrière : l'accueil revient tel quel */
+  return}
+ if(!E)return;
+
+ /* --- sur la fiche : l'icône part du centre et se pose à côté du titre, les rubriques apparaissent --- */
+ function icone(){var h=D.querySelector("h1"),s;if(!h)return null;s=h.querySelector(".fs-fi");if(s)return s;
+  s=D.createElement("span");s.className="fs-fi"+(E.charAt(0)==="<"?" sv":"");s.setAttribute("aria-hidden","true");s.innerHTML=E;h.insertBefore(s,h.firstChild);return s}
+ function ote(){var o=D.getElementById("fsLance");if(o&&o.parentNode)o.parentNode.removeChild(o)}
+ function propre(){for(var i=0;i<L.length;i++)L[i].style.animation="";L=[]}
+ /* les rubriques de la page, de haut en bas (le contenu de #app et #list compte rubrique par rubrique) */
+ function blocs(){var r=[],c=D.body.children,i,j,k;
+  for(i=0;i<c.length;i++){if(c[i].id==="fsLance"||!c[i].getClientRects().length)continue;
+   if(c[i].id==="app"||c[i].id==="list"){k=c[i].children;for(j=0;j<k.length;j++)if(k[j].getClientRects().length)r.push(k[j])}else r.push(c[i])}
+  return r}
+ function fin(){clearTimeout(FIN);clearTimeout(SUR);clearTimeout(MAX);ote();propre();H.classList.remove("fs-lance");H.classList.remove("fs-lvol")}
+ function pose(){clearTimeout(MAX);ote();H.classList.remove("fs-lvol");H.classList.remove("fs-lance")}
+ function vol(){var o=D.getElementById("fsLance"),b=o&&o.querySelector("b"),t=D.querySelector("h1>.fs-fi"),i,a,c;clearTimeout(FIN);if(!o)return;
+  H.classList.add("fs-lvol");propre();
+  /* place d'arrivée mesurée avant que les rubriques ne bougent : l'icône se pose exactement à sa place, sans saut à la fin */
+  if(b&&t&&b.animate&&t.getClientRects().length){a=b.getBoundingClientRect();c=t.getBoundingClientRect()}
+  L=blocs();
+  for(i=0;i<L.length;i++)L[i].style.animation=(L[i].tagName==="H1"?"fsl-fondu .45s ease-out ":"fsl-sec .4s ease-out ")+Math.min(i,12)*45+"ms both";/* le titre ne bouge pas : il apparaît en fondu */
+  H.classList.remove("fs-lance");o.className="vol";
+  clearTimeout(SUR);SUR=setTimeout(propre,12*45+500);
+  if(c){b.style.animation="none";b.style.transformOrigin="0 0";
+   b.animate([{transform:"none"},{transform:"translate("+(c.left-a.left)+"px,"+(c.top-a.top)+"px) scale("+(c.height/a.height)+")"}],{duration:600,easing:"cubic-bezier(.25,.8,.25,1)",fill:"forwards"});
+   FIN=setTimeout(pose,620)}
+  else{if(b){b.style.transition="opacity .3s";b.style.opacity="0"}FIN=setTimeout(pose,320)}}
+ var SUITE=false;/* l'accueil vient de faire grandir l'icône : elle est déjà au centre */
+ try{var f=(sessionStorage.getItem("fs-vers")||"").split("|");sessionStorage.removeItem("fs-vers");SUITE=f[0]===P&&Date.now()-(+f[1]||0)<5000}catch(x){}
+ function montre(){icone();if(!H.classList.contains("fs-lance")||D.getElementById("fsLance"))return;
+  var o=D.createElement("div");o.id="fsLance";o.setAttribute("aria-hidden","true");if(SUITE)o.className="suite";o.innerHTML="<b>"+E+"</b>";o.addEventListener("click",fin);D.body.appendChild(o);
+  clearTimeout(FIN);FIN=setTimeout(vol,SUITE?220:380)}
+ function lance(){fin();H.classList.add("fs-lance");MAX=setTimeout(fin,3000);/* jamais plus de 3 s, quoi qu'il arrive */
+  if(D.body&&D.readyState!=="loading")montre();else D.addEventListener("DOMContentLoaded",montre)}
+ window.fsLance=function(s){SUITE=!!s;lance()};
+ var ok=false;
+ try{var r=D.referrer?new URL(D.referrer):null,n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
+  ok=!!r&&r.origin===location.origin&&/\/(index\.html)?$/.test(r.pathname)&&(!n||n.type==="navigate")&&!H.classList.contains("fs-intro")&&!CALME()}catch(x){}
+ if(ok)lance();else D.addEventListener("DOMContentLoaded",icone);
+})();
+
+/* 9. Rebond en bout de liste (téléphones et tablettes tactiles, sauf iPhone et iPad qui ont déjà le leur) :
+   tirée au-delà du haut ou du bas, la page suit le doigt en résistant, puis revient en place avec un petit rebond ;
+   un défilement lancé qui arrive en haut ou en bas rebondit aussi. Rien si le téléphone demande moins d'animations,
+   ni sur une zone de signature, un champ qui défile ou une fenêtre ouverte. Les éléments fixes (messages, boutons flottants) ne bougent pas. */
+(function(){
+ var D=document,H=D.documentElement,N=navigator;
+ try{
+  if(/iP(hone|od|ad)/.test(N.userAgent)||(N.platform==="MacIntel"&&N.maxTouchPoints>1))return;
+  if(!window.matchMedia||!matchMedia("(pointer: coarse)").matches||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ }catch(e){return}
+ (function(){var s=D.createElement("style");s.textContent="html,body{overscroll-behavior-y:none}";(D.head||H).appendChild(s)})();
+ var EL=[],x=0,v=0,raf=0,y0=null,py=0,base=null,sens=0,touche=false,finT=0,ly=null,lt=0,vs=0;
+ function se(){return D.scrollingElement||H}
+ function haut(){return se().scrollTop<=0}
+ function bas(){var s=se();return s.scrollTop>=s.scrollHeight-s.clientHeight-1}
+ function occupe(){return /\bfs-(intro|vol|lance|lvol)\b/.test(H.className)||!!D.querySelector("dialog[open]")}
+ function cibles(){if(EL.length)return;EL=[].filter.call(D.body.children,function(e){if(/^(SCRIPT|STYLE|DIALOG|TEMPLATE)$/.test(e.tagName))return false;return getComputedStyle(e).position!=="fixed"})}
+ function place(y){for(var i=0;i<EL.length;i++)EL[i].style.transform=y?"translate3d(0,"+y.toFixed(2)+"px,0)":""}
+ function repos(){x=0;v=0;raf=0;place(0);EL=[]}
+ /* ressort un peu souple : il dépasse légèrement sa place puis s'y pose */
+ function ressort(){cancelAnimationFrame(raf);var last=performance.now();
+  raf=requestAnimationFrame(function f(now){var dt=Math.min(32,now-last)/1000;last=now;v+=(-210*x-15*v)*dt;x+=v*dt;
+   if(Math.abs(x)<.25&&Math.abs(v)<8){repos();return}place(x);raf=requestAnimationFrame(f)})}
+ /* résistance du bord, comme sur iPhone */
+ function freine(d){var h=innerHeight||700,a=Math.abs(d);return (d<0?-1:1)*(1-1/(a*.55/h+1))*h}
+ function exclu(t){for(var e=t;e&&e!==D.body&&e.nodeType===1;e=e.parentNode){
+   if(/^(CANVAS|TEXTAREA|SELECT|VIDEO)$/.test(e.tagName)||(e.tagName==="INPUT"&&e.type==="range"))return true;
+   var c=getComputedStyle(e),ta=c.touchAction||"auto";
+   if(ta!=="auto"&&ta!=="manipulation"&&ta.indexOf("pan-y")<0)return true;
+   if(/(auto|scroll)/.test(c.overflowY)&&e.scrollHeight>e.clientHeight+1)return true}
+  return false}
+ addEventListener("touchstart",function(e){touche=true;y0=null;base=null;sens=0;
+  if(e.touches.length!==1||occupe()||raf&&x||exclu(e.target))return;y0=py=e.touches[0].clientY},{passive:true});
+ addEventListener("touchmove",function(e){if(y0===null)return;if(e.touches.length!==1){y0=null;if(sens){sens=0;ressort()}return}
+  var cy=e.touches[0].clientY,d;
+  if(!sens){if(cy>py&&haut()){sens=1;base=py;cibles();cancelAnimationFrame(raf)}else if(cy<py&&bas()){sens=-1;base=py;cibles();cancelAnimationFrame(raf)}}
+  if(sens){d=cy-base;if(d*sens<=0){sens=0;repos()}else{x=freine(d);place(x)}}
+  py=cy},{passive:true});
+ function lache(){touche=false;finT=performance.now();if(sens){sens=0;v=0;ressort()}y0=null}
+ addEventListener("touchend",lache,{passive:true});addEventListener("touchcancel",lache,{passive:true});
+ /* défilement lancé du doigt qui arrive au bout : petit rebond, selon la vitesse */
+ addEventListener("scroll",function(){var now=performance.now(),y=se().scrollTop;
+  if(ly!==null&&now>lt)vs=vs*.4+(y-ly)/(now-lt)*1000*.6;
+  if(!touche&&now-finT<2500&&!occupe()&&!sens&&Math.abs(vs)>250&&!(raf&&x)){
+   if(y<=0&&ly>0&&vs<0){cibles();x=0;v=Math.min(-vs*.8,1300);ressort();vs=0}
+   else if(y>=se().scrollHeight-se().clientHeight-1&&ly<y&&vs>0){cibles();x=0;v=-Math.min(vs*.8,1300);ressort();vs=0}}
+  ly=y;lt=now},{passive:true});
 })();
