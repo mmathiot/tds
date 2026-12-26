@@ -65,14 +65,17 @@ input,textarea,select{width:100%;min-height:44px;padding:10px;border:1px solid v
 .sg .eq{background:var(--bg)}.sg .eq .btn{background:var(--card)}.sg .eq .btn.pri{background:var(--on)}
 .eq .t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.eq .t b{font-size:16.5px;line-height:1.3;overflow-wrap:anywhere}.eq .t span{color:var(--mut);font-size:14px}
 .eq p{margin:3px 0 0;font-size:15px;overflow-wrap:anywhere}.eq small{display:block;color:var(--mut);font-size:14px;margin-top:3px;overflow-wrap:anywhere}.eq small b{color:var(--ink)}
-.tag{display:inline-block;font-weight:700;font-size:13.5px;border-radius:20px;padding:3px 10px;color:#fff;background:var(--c,#55627a);margin:6px 6px 0 0}[data-st=soon] .tag{color:#14202e}.tag.o{background:#e0a21b;color:#14202e}
+.tag{display:inline-block;font-weight:700;font-size:13.5px;border-radius:20px;padding:3px 10px;color:#fff;background:var(--c,#55627a);margin:6px 6px 0 0}[data-st=soon] .tag{color:#14202e}.tag.o{background:#e0a21b;color:#14202e}.tag.r{background:#c71414;color:#fff}.tag[data-st=ok],.tag[data-st=late]{color:#fff}.tag[data-st=soon]{color:#14202e}
+.rmp{display:flex;align-items:center;gap:6px;width:100%;min-height:46px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}.rmp span{flex:1}.rmp[hidden]{display:none}.rmp[aria-pressed=true]{background:var(--chip);outline:2px solid var(--ink);outline-offset:-2px}
+.rsm{margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:15px}.rsm p{margin:0 0 4px;font-size:14px;color:var(--mut)}.rsm ul{margin:0;padding-left:20px}.rsm li{margin:2px 0}
+.calc{display:flex;align-items:center;min-height:44px;padding:10px;border:1px dashed var(--line);border-radius:9px;font-size:16px;font-weight:700;color:var(--ink)}.calc.vide{font-weight:400;font-size:14px;color:var(--mut)}.calc.late{color:#c71414}
 .eq .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.eq .acts .btn{flex:none}
 .tr{display:flex;gap:12px;align-items:center;min-height:46px;border-top:1px dashed var(--line);padding:6px 0;font-size:15px;cursor:pointer}.tr:first-of-type{border-top:0}.tr input{width:24px;height:24px;min-height:0;flex:none;accent-color:#237a3d}.tr span{flex:1}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:#14202e;color:#fff;border-radius:12px;padding:11px 16px;font-size:15px;z-index:120;width:max-content;max-width:calc(100% - 24px)}
 dialog{border:0;border-radius:14px;padding:18px;max-width:380px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}dialog::backdrop{background:#000a}dialog p{margin:0 0 14px}dialog .bar{margin:0}
 .po{display:none}
 @media print{:root,:root:not([data-theme="light"]){--bg:#fff;--card:#fff;--ink:#000;--mut:#333;--line:#888;--chip:#eee;--navy:#1a3366;color-scheme:light}
- body{background:#fff;max-width:none;padding:0}.bar,#form,#chk,#dSav,#dSit,#toast,dialog,.flt,#fQ,.eq .acts,#stSt{display:none!important}.po{display:block;text-align:center;font-size:13px;color:#333;margin:0 0 10px}
+ body{background:#fff;max-width:none;padding:0}.bar,#form,#chk,#dSav,#dSit,#toast,dialog,.flt,#fQ,.eq .acts,#stSt,.rmp{display:none!important}.po{display:block;text-align:center;font-size:13px;color:#333;margin:0 0 10px}
  .sts{display:flex;gap:16px;justify-content:center;margin:0 0 8px;font-size:13px}.sts .tl{display:block!important;border:0;min-height:0;width:auto;padding:0;background:none}.eq{break-inside:avoid;border:1px solid #888;border-left:5px solid var(--c,#888)}.tag{border:1px solid #555;background:#fff!important;color:#000!important}
  details.bl>summary{background:#fff!important;color:#000!important;border-bottom:2px solid #000}details.bl>summary::after{display:none}.bd{background:#fff!important;color:#000!important;border:1px solid #555}.g{color:#000}.sg .eq{background:#fff}}
 </style>
@@ -87,6 +90,7 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:380px;width:calc(100% 
 <div class="box" id="form" hidden></div>
 <div class="box" id="chk" hidden></div>
 <div class="sts" id="sts"></div>
+<button class="rmp" id="bRmp" data-a="frp" aria-pressed="false" hidden></button>
 <div class="flt"><select id="fSite" aria-label="Site" hidden></select><select id="fTy" aria-label="Type d'équipement"></select></div>
 <input id="fQ" type="search" placeholder="Numéro, lieu…" aria-label="Rechercher" autocomplete="off">
 <div id="list"></div>
@@ -116,21 +120,33 @@ const TYPES={
  "Plan d’évacuation / consigne":{p:12,c:["Affiché et lisible","À jour (locaux, issues)","Repère « Vous êtes ici » juste","Numéros d’urgence affichés"]},
  "Issue de secours":{p:1,c:["Passage libre sur toute la largeur","Porte qui s’ouvre facilement vers la sortie","Signalisation et éclairage de sécurité visibles"]},
  "Autre":{p:12,c:["Présent","Accessible","En bon état"]}},STA=["OK","Anomalie","Hors service"];
+/* ---------- extincteurs : agent, contenance (portatif ou sur roues), durée de vie proposée en années (null : pas de durée fixe) ---------- */
+const PORT_EAU=["6 L","9 L"],PORT_PDR=["2 kg","6 kg","9 kg"],ROU_PDR=["25 kg","50 kg","100 kg"];
+const AGENTS={
+ "Eau pulvérisée":{v:10,p:PORT_EAU,r:[]},
+ "Eau pulvérisée avec additif":{v:10,p:PORT_EAU,r:["25 L","45 L","50 L","100 L"]},
+ "CO₂":{v:null,p:["2 kg","5 kg"],r:["10 kg","20 kg","30 kg","40 kg","50 kg"]},
+ "Poudre ABC":{v:20,p:PORT_PDR,r:ROU_PDR},"Poudre BC":{v:20,p:PORT_PDR,r:ROU_PDR},"Poudre D":{v:20,p:PORT_PDR,r:ROU_PDR}},
+ AVANT=6;/* mois d'avance : « Remplacement à prévoir » */
+const capsDe=a=>Object.hasOwn(AGENTS,a)?[...AGENTS[a].p,...AGENTS[a].r]:[],surRoues=m=>Object.hasOwn(AGENTS,m.agent)&&AGENTS[m.agent].r.includes(m.cap);
 /* ---------- dates ---------- */
 const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),auj=()=>iso(new Date()),fr=s=>s?s.split("-").reverse().join("/"):"",dt=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)},ecart=s=>Math.round((dt(s)-dt(auj()))/864e5);
 const addM=(s,n)=>{const[y,m,d]=s.split("-").map(Number),t=new Date(y,m-1+n,1);t.setDate(Math.min(d,new Date(t.getFullYear(),t.getMonth()+1,0).getDate()));return iso(t)};
 const hms=t=>{const d=new Date(t);return p2(d.getHours())+":"+p2(d.getMinutes())},quand=i=>{const d=new Date(i);return fr(iso(d))+" à "+d.getHours()+" h "+p2(d.getMinutes())},pl=(n,a)=>n+" "+a+(n>1?"s":""),uid=()=>"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),clone=o=>JSON.parse(JSON.stringify(o));
-const dans=j=>j<0?"en retard de "+pl(-j,"jour"):j===0?"aujourd'hui":"dans "+pl(j,"jour"),norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const dans=j=>j<0?"en retard de "+pl(-j,"jour"):j===0?"aujourd'hui":"dans "+pl(j,"jour"),dansL=j=>{const a=Math.abs(j);if(a<60)return dans(j);const mo=Math.round(a/30.44),t=mo<24?mo+" mois":pl(Math.floor(mo/12),"an")+(mo%12?" et "+mo%12+" mois":"");return(j<0?"en retard de ":"dans ")+t},norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 /* ---------- données ; relecture (appareil ou fichier) : seuls les éléments bien formés sont gardés ---------- */
 const ISO=/^\d{4}-\d\d-\d\d$/,IDS=/^[\w-]{1,40}$/,tx=(v,n=300)=>v==null||typeof v==="object"?"":String(v).trim().slice(0,n),jr=v=>typeof v==="string"&&ISO.test(v)&&v>="2000"&&v<"2100"&&iso(dt(v))===v?v:"";
+const jm=v=>typeof v==="string"&&ISO.test(v)&&v>="1970"&&v<"2100"&&iso(dt(v))===v?v:"";
+const ext=(t,m)=>{if(t!=="Extincteur")return{agent:"",cap:"",mes:"",vie:null};const a=Object.hasOwn(AGENTS,m.agent)?m.agent:"",v=Math.round(+m.vie);
+ return{agent:a,cap:capsDe(a).includes(m.cap)?m.cap:"",mes:jm(m.mes),vie:v>=1&&v<=30?v:null}};
 const ids=()=>{const vu=new Set();return v=>{const i=typeof v==="string"&&IDS.test(v)&&!vu.has(v)?v:uid();vu.add(i);return i}};
 const netD=o=>{o=o&&typeof o==="object"?o:{};const is=ids(),im=ids(),
  sites=(Array.isArray(o.sites)?o.sites:[]).slice(0,200).filter(s=>s&&typeof s==="object").map(s=>({id:is(s.id),n:tx(s.n,120)})).filter(s=>s.n),S=new Set(sites.map(s=>s.id));
  const materiel=(Array.isArray(o.materiel)?o.materiel:[]).slice(0,1000).filter(m=>m&&typeof m==="object").map(m=>{const t=Object.hasOwn(TYPES,m.type)?m.type:"Autre",p=Math.round(+m.periode);
-  return{id:im(m.id),num:tx(m.num,40),type:t,site:S.has(m.site)?m.site:"",lieu:tx(m.lieu,160),detail:tx(m.detail,160),derniere:jr(m.derniere),periode:p>=1&&p<=120?p:TYPES[t].p,statut:STA.includes(m.statut)?m.statut:"OK",remarque:tx(m.remarque,300),
+  return{id:im(m.id),num:tx(m.num,40),type:t,site:S.has(m.site)?m.site:"",lieu:tx(m.lieu,160),detail:tx(m.detail,160),derniere:jr(m.derniere),periode:p>=1&&p<=120?p:TYPES[t].p,statut:STA.includes(m.statut)?m.statut:"OK",remarque:tx(m.remarque,300),...ext(t,m),
    controles:(Array.isArray(m.controles)?m.controles:[]).filter(c=>c&&typeof c==="object").map(c=>{const d=(Array.isArray(c.defauts)?c.defauts:[]).slice(0,12).map(x=>tx(x,120)).filter(Boolean);return{date:jr(c.date),ok:c.ok===true&&!d.length,defauts:d,note:tx(c.note)}}).filter(c=>c.date).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).slice(-200)}});
  return{materiel,sites,sav:tx(o.sav,40)}};
-let D={materiel:[],sites:[],sav:""},FT="",FS="",FSite="",OP={},errSt=false,derSt=0,DL=null,imp=null,prev=null;
+let D={materiel:[],sites:[],sav:""},FT="",FS="",FR=false,FSite="",OP={},errSt=false,derSt=0,DL=null,imp=null,prev=null;
 const stat=()=>{const e=$("stSt");e.className=errSt?"warn":"";e.textContent=errSt?"Enregistrement impossible sur cet appareil : exporter les fiches (bloc « Sauvegarde des fiches »).":"Enregistré automatiquement sur cet appareil"+(derSt?" à "+hms(derSt):"")};
 const save=()=>{try{localStorage.setItem(CLE,JSON.stringify(D));errSt=false;derSt=Date.now()}catch{errSt=true}stat()};
 /* « Tout importer » de l'accueil : la même lecture et le même remplacement que « Importer une sauvegarde » */
@@ -138,33 +154,41 @@ window.fsImporte=async t=>{let o=JSON.parse(t);if(o&&o.format==="fiches-pratique
  const n=netD(o);prev=clone(D);D={materiel:n.materiel,sites:n.sites,sav:D.sav};imp=null;OP={};save();ferme();drawSit();draw();$("bRet").hidden=false;return pl(D.materiel.length,"équipement")+(D.sites.length?" sur "+pl(D.sites.length,"site"):"")};
 const lire=()=>{let raw=null;try{raw=localStorage.getItem(CLE);return raw?netD(JSON.parse(raw)):null}catch{try{raw&&localStorage.setItem(CLE+"_corrompu",raw)}catch{}return null}};
 /* ---------- état d'un équipement ---------- */
-const et=m=>{const next=m.derniere?addM(m.derniere,m.periode):"",j=next?ecart(next):null;
+const et0=m=>{const next=m.derniere?addM(m.derniere,m.periode):"",j=next?ecart(next):null;
  if(m.statut==="Hors service")return{k:"late",t:"Hors service",next,j};
  if(!m.derniere)return{k:"soon",t:"Date de vérification inconnue",next,j};
  if(j<0)return{k:"late",t:"Vérification en retard",next,j};
  if(m.statut==="Anomalie")return{k:"soon",t:"Anomalie signalée",next,j};
  if(j<=30)return{k:"soon",t:"À vérifier bientôt",next,j};
  return{k:"ok",t:"À jour",next,j}};
+/* remplacement d'un extincteur : mise en service + durée de vie ; orange 6 mois avant, rouge une fois la date passée */
+const RANG={ok:0,soon:1,late:2};
+const et=m=>{const s=et0(m),r=m.mes&&m.vie?addM(m.mes,m.vie*12):"",rj=r?ecart(r):null,rk=!r||m.statut==="Hors service"?"":rj<0?"late":auj()>=addM(r,-AVANT)?"soon":"ok";
+ s.k0=s.k;if(rk&&RANG[rk]>RANG[s.k])s.k=rk;return Object.assign(s,{r,rj,rk,d:[s.next,r].filter(Boolean).sort()[0]||""})};
 const sNom=id=>D.sites.find(s=>s.id===id)?.n||"",parSite=(a,b)=>a.n.localeCompare(b.n,"fr"),sorted=()=>[...D.sites].sort(parSite);
 /* ---------- petits éléments ---------- */
 let tT,cb=null;const toast=m=>{$("toast").textContent=m;$("toast").hidden=false;clearTimeout(tT);tT=setTimeout(()=>$("toast").hidden=true,4200)},ask=(m,l,f)=>{$("dm").textContent=m;$("dlg").querySelector("[data-a=oui]").textContent=l;cb=f;$("dlg").showModal()};
 const opt=(l,v)=>l.map(k=>`<option ${k===v?"selected":""}>${esc(k)}</option>`).join("");
 /* ---------- affichage ---------- */
-const carte=({m,s})=>{const c=m.controles.at(-1);
+const carte=({m,s})=>{const c=m.controles.at(-1),de=[m.agent&&[m.agent,m.cap.replace(" ","\u00a0"),surRoues(m)?"sur\u00a0roues":""].filter(Boolean).join(" "),m.detail].filter(Boolean).join(" · ");
  return`<div class="eq" data-st="${s.k}"><div class="t"><b>${esc(m.num||"Sans numéro")}</b><span>${esc(m.type)}</span></div>`
- +(m.lieu||m.detail?`<p>${esc(m.lieu)}${m.lieu&&m.detail?" · ":""}${m.detail?`<span style="color:var(--mut)">${esc(m.detail)}</span>`:""}</p>`:"")
- +`<span class="tag">${esc(s.t)}</span>${m.statut==="Anomalie"&&s.t!=="Anomalie signalée"?'<span class="tag o">Anomalie</span>':""}`
+ +(m.lieu||de?`<p>${esc(m.lieu)}${m.lieu&&de?" · ":""}${de?`<span style="color:var(--mut)">${esc(de)}</span>`:""}</p>`:"")
+ +`<span class="tag" data-st="${s.k0}">${esc(s.t)}</span>${m.statut==="Anomalie"&&s.t!=="Anomalie signalée"?'<span class="tag o">Anomalie</span>':""}${s.rk==="late"?'<span class="tag r">Durée de vie dépassée</span>':s.rk==="soon"?'<span class="tag o">Remplacement à prévoir</span>':""}`
  +(s.next&&m.statut!=="Hors service"?`<small>Dernière vérification : <b>${fr(m.derniere)}</b> · échéance le <b>${fr(s.next)}</b> (${dans(s.j)})</small>`:"")
+ +(m.type==="Extincteur"?`<small>Mise en service : ${m.mes?`<b>${fr(m.mes)}</b>`:"à renseigner"}${s.r?` · à remplacer avant le <b>${fr(s.r)}</b> (${dansL(s.rj)})`:m.mes&&!m.vie?" · pas de durée de vie fixe":""}</small>`:"")
  +(c?`<small>Dernier contrôle visuel : <b>${fr(c.date)}</b>${c.ok?" · conforme":" · à revoir : "+esc(c.defauts.join(", "))}</small>`:"")+(m.remarque?`<small>Remarque : ${esc(m.remarque)}</small>`:"")
  +`<div class="acts"><button class="btn pri" data-a="chk" data-id="${esc(m.id)}">Contrôle visuel</button><button class="btn" data-a="edit" data-id="${esc(m.id)}">Modifier</button></div></div>`};
 function draw(){const L=D.materiel,S=new Map(L.map(m=>[m.id,et(m)])),q=norm($("fQ").value.trim()),sans=L.some(m=>!m.site);
  if(FSite&&FSite!=="-"&&!D.sites.some(s=>s.id===FSite)||FSite==="-"&&(!sans||!D.sites.length))FSite="";
  $("fSite").hidden=!D.sites.length;$("fSite").innerHTML=`<option value="">Tous les sites</option>`+sorted().map(s=>`<option value="${esc(s.id)}">${esc(s.n)}</option>`).join("")+(sans?`<option value="-">Sans site</option>`:"");$("fSite").value=FSite;
  /* ce qui correspond au site, au type et à la recherche ; le filtre d'état ne joue que sur la liste */
- const base=L.filter(m=>(!FT||m.type===FT)&&(!FSite||(FSite==="-"?!m.site:m.site===FSite))&&(!q||norm([m.num,m.lieu,m.detail,m.type,sNom(m.site)].join(" ")).includes(q))),n=k=>base.filter(m=>S.get(m.id).k===k).length;
+ const base=L.filter(m=>(!FT||m.type===FT)&&(!FSite||(FSite==="-"?!m.site:m.site===FSite))&&(!q||norm([m.num,m.lieu,m.detail,m.type,m.agent,m.agent.replace("₂","2"),m.cap,surRoues(m)?"sur roues":"",sNom(m.site)].join(" ")).includes(q))),n=k=>base.filter(m=>S.get(m.id).k===k).length;
  $("sts").innerHTML=[["","Total",base.length],["late","En retard",n("late")],["soon","À suivre",n("soon")],["ok","À jour",n("ok")]].map(([k,t,c])=>`<button class="tl" ${k?`data-st="${k}"`:""} data-a="fs" data-v="${k}" aria-pressed="${FS===k&&k!==""}"><b>${c}</b>${t}</button>`).join("");
- const RG={late:0,soon:1,ok:2},tri=(a,b)=>RG[a.s.k]-RG[b.s.k]||(a.s.next<b.s.next?-1:a.s.next>b.s.next?1:0)||a.m.lieu.localeCompare(b.m.lieu,"fr"),
-  it=base.filter(m=>!FS||S.get(m.id).k===FS).map(m=>({m,s:S.get(m.id)}));
+ /* extincteurs à remplacer (date passée ou dans les 6 mois) : bouton-filtre sous les compteurs */
+ const aR=m=>{const k=S.get(m.id).rk;return k==="late"||k==="soon"},R=base.filter(aR),rl=R.filter(m=>S.get(m.id).rk==="late").length,bR=$("bRmp");if(!R.length)FR=false;
+ bR.hidden=!R.length;bR.setAttribute("aria-pressed",FR);bR.innerHTML=`<span>Extincteurs à remplacer</span>${rl?`<i class="bd r" title="durée de vie dépassée">${rl}</i>`:""}${R.length-rl?`<i class="bd o" title="dans les 6 mois">${R.length-rl}</i>`:""}`;
+ const RG={late:0,soon:1,ok:2},tri=(a,b)=>(FR?(a.s.r<b.s.r?-1:a.s.r>b.s.r?1:0):RG[a.s.k]-RG[b.s.k])||(a.s.d<b.s.d?-1:a.s.d>b.s.d?1:0)||a.m.lieu.localeCompare(b.m.lieu,"fr"),
+  it=base.filter(m=>(!FS||S.get(m.id).k===FS)&&(!FR||aR(m))).map(m=>({m,s:S.get(m.id)}));
  /* par type, dans l'ordre de la liste des types */
  const parType=a=>Object.keys(TYPES).filter(t=>a.some(x=>x.m.type===t)).map(t=>{const z=a.filter(x=>x.m.type===t).sort(tri);return`<div class="g">${esc(t)} · ${z.length}</div>`+z.map(carte).join("")}).join("");
  let h;
@@ -172,15 +196,18 @@ function draw(){const L=D.materiel,S=new Map(L.map(m=>[m.id,et(m)])),q=norm($("f
  else if(!D.sites.length)h=parType(it);
  else{/* par site, puis par type */
   const g=new Map();for(const x of it){const k=x.m.site||"";(g.get(k)||g.set(k,[]).get(k)).push(x)}
-  const ordre=[...sorted().map(s=>s.id),""].filter(k=>g.has(k)),filtre=!!(FT||FS||FSite||q);
+  const ordre=[...sorted().map(s=>s.id),""].filter(k=>g.has(k)),filtre=!!(FT||FS||FR||FSite||q);
   h=ordre.map(k=>{const a=g.get(k),late=a.filter(x=>x.s.k==="late").length,soon=a.filter(x=>x.s.k==="soon").length,ouvert=OP[k]??(filtre||ordre.length===1);
    return`<details class="bl sg" data-sid="${esc(k)}" ${ouvert?"open":""}><summary data-sid="${esc(k)}"><span>${esc(k?sNom(k):"Sans site")}</span><i class="bd" title="équipements">${a.length}</i>${late?`<i class="bd r" aria-label="${pl(late,"équipement")} en retard" title="en retard">${late}</i>`:""}${soon?`<i class="bd o" aria-label="${pl(soon,"équipement")} à suivre" title="à suivre">${soon}</i>`:""}</summary><div class="b">${parType(a)}</div></details>`}).join("")}
+ if(FR&&it.length){/* résumé pour la commande : nombre par agent et contenance */
+  const nb=new Map();for(const{m}of it){const l=m.agent?[m.agent,m.cap,surRoues(m)?"sur roues":""].filter(Boolean).join(" "):"Agent non précisé";nb.set(l,(nb.get(l)||0)+1)}
+  h=`<div class="rsm"><p>Remplacements à prévoir</p><ul>${[...nb].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"fr")).map(([l,n])=>`<li><b>${n} ×</b> ${esc(l)}</li>`).join("")}</ul></div>`+h}
  $("list").innerHTML=h;
  $("pDate").textContent="État au "+fr(auj())+" · "+pl(L.length,"équipement");
  $("savI").textContent=D.sav?"Dernier export : "+quand(D.sav)+".":"Aucun export fait depuis cet appareil.";
  window.fsRappel&&fsRappel({id:"materiel",derniere:D.sav,donnees:L.length>0});
  /* échéances pour l'accueil (pastille de couleur sur la carte de la fiche) : une par équipement vérifié */
- try{window.fsEch&&fsEch(L.filter(m=>S.get(m.id).next&&m.statut!=="Hors service").map(m=>({d:S.get(m.id).next,l:30,g:m.type})))}catch(e){}}
+ try{window.fsEch&&fsEch([...L.filter(m=>S.get(m.id).next&&m.statut!=="Hors service").map(m=>({d:S.get(m.id).next,l:30,g:m.type})),...L.filter(m=>S.get(m.id).rk).map(m=>({d:S.get(m.id).r,lm:AVANT,g:"Extincteur à remplacer"}))])}catch(e){}}
 /* bloc « Sites » : liste, renommer, supprimer, ajouter */
 function drawSit(){const L=sorted(),n=id=>D.materiel.filter(m=>m.site===id).length;
  $("sit").innerHTML=`<p class="cnt">Un site regroupe ses équipements dans la liste (bâtiment, antenne, résidence…). Renommer un site le renomme partout.</p>`
@@ -189,18 +216,34 @@ function drawSit(){const L=sorted(),n=id=>D.materiel.filter(m=>m.site===id).leng
  $("nbS").textContent=D.sites.length||""}
 const dejaSite=(n,sauf)=>D.sites.some(s=>s.id!==sauf&&norm(s.n)===norm(n));
 function ferme(){$("form").hidden=true;$("chk").hidden=true}
-function form(id){const m=id?D.materiel.find(x=>x.id===id):null,v=m||{type:"Extincteur",periode:TYPES.Extincteur.p,statut:"OK",site:D.sites.some(s=>s.id===FSite)?FSite:""};ferme();const f=$("form");f.dataset.id=id||"";
+/* extincteur déjà saisi sans agent : on propose l'agent et la contenance lus dans « Détail » (à vérifier avant d'enregistrer) */
+const MOTS=["eau","pulverisee","pulverise","pulverisees","additif","avec","poudre","abc","bc","d","co2","dioxyde","de","carbone","mousse","afff","kg","l","sur","roue","roues","extincteur","a","et"];
+const devine=d=>{const n=norm(d||"").replace(/₂/g,"2");let a="";
+ if(/co2|dioxyde/.test(n))a="CO₂";else if(/\babc\b/.test(n))a="Poudre ABC";else if(/\bbc\b/.test(n))a="Poudre BC";else if(/poudre\s*d\b|classe\s*d\b|metaux/.test(n))a="Poudre D";
+ else if(/additif|afff|mousse/.test(n))a="Eau pulvérisée avec additif";else if(/\beau\b/.test(n))a="Eau pulvérisée";
+ const x=/(\d+)\s*(kg|l)\b/.exec(n),c=x?x[1]+" "+(x[2]==="kg"?"kg":"L"):"";return{a,c:capsDe(a).includes(c)?c:""}};
+const capOpts=(a,c)=>{const s=$("fCap"),A=Object.hasOwn(AGENTS,a)?AGENTS[a]:null,o=l=>l.map(k=>`<option ${k===c?"selected":""}>${esc(k)}</option>`).join("");
+ if(!A){s.innerHTML=`<option value="">Choisir l'agent</option>`;s.disabled=true;return}
+ s.disabled=false;s.innerHTML=`<option value="">—</option>`+(A.r.length?`<optgroup label="Portatif">${o(A.p)}</optgroup><optgroup label="Sur roues">${o(A.r)}</optgroup>`:o(A.p))};
+const rpl=()=>{const e=$("fRpl");if(!e)return;const mes=jm($("fMes").value),vv=$("fVie").value,v=Math.round(+vv),ok=vv!==""&&v>=1&&v<=30,r=ok&&mes?addM(mes,v*12):"";
+ e.textContent=r?fr(r):!ok?"Pas de durée fixe":"Date de mise en service à indiquer";e.className="calc"+(r?(ecart(r)<0?" late":""):" vide")};
+function form(id){const m=id?D.materiel.find(x=>x.id===id):null,v=m||{type:"Extincteur",periode:TYPES.Extincteur.p,statut:"OK",site:D.sites.some(s=>s.id===FSite)?FSite:"",agent:"",cap:"",mes:"",vie:null};ferme();const f=$("form");f.dataset.id=id||"";
+ const g=m&&m.type==="Extincteur"&&!m.agent?devine(m.detail):{},ag=v.agent||g.a||"",cap=v.cap||g.c||"",vie=v.agent?v.vie:ag?AGENTS[ag].v:null,
+  det=g.a&&norm(v.detail).replace(/₂/g,"2").split(/[^a-z0-9]+/).filter(Boolean).every(w=>/^\d+(kg|l)?$/.test(w)||MOTS.includes(w))?"":v.detail;
  f.innerHTML=`<h2>${m?"Modifier l'équipement":"Nouvel équipement"}</h2>
  <label class="f" for="fSiF" style="margin-top:0">Site</label><select id="fSiF"><option value="">— Aucun site —</option>${sorted().map(s=>`<option value="${esc(s.id)}" ${s.id===v.site?"selected":""}>${esc(s.n)}</option>`).join("")}<option value="+">＋ Nouveau site…</option></select>
  <div id="fSiW" hidden><label class="f" for="fSiN">Nom du nouveau site</label><input id="fSiN" maxlength="120" autocomplete="off"></div>
  <div class="row"><div><label class="f" for="fNum">Numéro</label><input id="fNum" maxlength="40" value="${esc(v.num)}" placeholder="EXT-01" autocomplete="off"></div><div><label class="f" for="fTyp">Type</label><select id="fTyp">${opt(Object.keys(TYPES),v.type)}</select></div></div>
+ <div id="fExt" ${v.type==="Extincteur"?"":"hidden"}><label class="f" for="fAg">Agent extincteur</label><select id="fAg"><option value="">— Choisir —</option>${opt(Object.keys(AGENTS),ag)}</select>
+ <div class="row"><div><label class="f" for="fCap">Contenance</label><select id="fCap"></select></div><div><label class="f" for="fVie">Durée de vie (ans)</label><input id="fVie" type="number" min="1" max="30" inputmode="numeric" placeholder="Aucune" value="${vie??""}"></div></div>
+ <div class="row"><div><label class="f" for="fMes">Date de mise en service</label><input id="fMes" type="date" min="1970-01-01" max="2099-12-31" value="${esc(v.mes)}"></div><div><span class="f" id="fRplL">À remplacer avant le</span><output id="fRpl" class="calc" aria-labelledby="fRplL" aria-live="polite"></output></div></div></div>
  <label class="f" for="fLieu">Emplacement</label><input id="fLieu" maxlength="160" value="${esc(v.lieu)}" placeholder="RDC · couloir accueil" autocomplete="off">
- <label class="f" for="fDet">Détail</label><input id="fDet" maxlength="160" value="${esc(v.detail)}" placeholder="Eau pulvérisée + additif 6 L" autocomplete="off">
+ <label class="f" for="fDet">Détail</label><input id="fDet" maxlength="160" value="${esc(det)}" placeholder="Marque, modèle, n° de série…" autocomplete="off">
  <div class="row"><div><label class="f" for="fDer">Dernière vérification (prestataire)</label><input id="fDer" type="date" min="2000-01-01" max="2099-12-31" value="${esc(v.derniere)}"></div><div><label class="f" for="fPer">Périodicité (mois)</label><input id="fPer" type="number" min="1" max="120" inputmode="numeric" value="${v.periode}"></div></div>
  <label class="f" for="fSta">État</label><select id="fSta">${opt(STA,v.statut)}</select>
  <label class="f" for="fRem">Remarque</label><input id="fRem" maxlength="300" value="${esc(v.remarque)}" autocomplete="off">
  <div class="bar" style="margin-top:14px"><button class="btn go" data-a="fsave">Enregistrer</button><button class="btn" data-a="fno">Annuler</button></div>`+(m?`<button class="btn w dng" data-a="fdel">Supprimer cet équipement</button>`:"");
- $("fTyp").dataset.p=v.periode;f.hidden=false;f.scrollIntoView({block:"start"});if(!m)$("fNum").focus()}
+ $("fTyp").dataset.p=v.periode;capOpts(ag,cap);$("fVie").dataset.v=ag?String(AGENTS[ag].v??""):"";rpl();f.hidden=false;f.scrollIntoView({block:"start"});if(!m)$("fNum").focus()}
 function controle(id){const m=D.materiel.find(x=>x.id===id);if(!m)return;ferme();const c=$("chk"),L=TYPES[m.type].c;c.dataset.id=id;
  c.innerHTML=`<h2>Contrôle visuel · ${esc(m.num||m.type)}</h2><p class="cnt" style="margin-bottom:6px">${esc(m.type)}${m.site?" · "+esc(sNom(m.site)):""}${m.lieu?" · "+esc(m.lieu):""}. Cocher ce qui est conforme.</p>`
  +L.map((x,i)=>`<label class="tr"><input type="checkbox" data-c="${i}"><span>${esc(x)}</span></label>`).join("")
@@ -209,16 +252,21 @@ function controle(id){const m=D.materiel.find(x=>x.id===id);if(!m)return;ferme()
 /* ---------- actions ---------- */
 const A={
 add(){form("")},edit(b){form(b.dataset.id)},chk(b){controle(b.dataset.id)},fno:ferme,cno:ferme,impr(){window.print()},
-fs(b){FS=FS===b.dataset.v?"":b.dataset.v;draw()},
+fs(b){FS=FS===b.dataset.v?"":b.dataset.v;FR=false;draw()},frp(){FR=!FR;FS="";draw()},
 fsave(){const id=$("form").dataset.id,v=$("fDer").value,der=jr(v),num=$("fNum").value.trim(),lieu=$("fLieu").value.trim();
  if(!num&&!lieu)return toast("Indiquer au moins un numéro ou un emplacement.");
  if(v&&!der||$("fDer").validity.badInput)return toast("La date de vérification n'est pas complète.");
  const t=$("fTyp").value,p=Math.round(+$("fPer").value);if(!(p>=1&&p<=120))return toast("La périodicité va de 1 à 120 mois.");
+ let ex={agent:"",cap:"",mes:"",vie:null};
+ if(t==="Extincteur"){const mv=$("fMes").value,mes=jm(mv),vv=$("fVie").value.trim(),vie=Math.round(+vv),a=$("fAg").value;
+  if(mv&&!mes||$("fMes").validity.badInput)return toast("La date de mise en service n'est pas complète.");
+  if(vv&&!(vie>=1&&vie<=30))return toast("La durée de vie va de 1 à 30 ans.");
+  ex={agent:Object.hasOwn(AGENTS,a)?a:"",cap:capsDe(a).includes($("fCap").value)?$("fCap").value:"",mes,vie:vv?vie:null}}
  let site=$("fSiF").value;
  if(site==="+"){const nom=$("fSiN").value.trim();if(!nom)return toast("Écrire le nom du nouveau site.");const ex=D.sites.find(s=>norm(s.n)===norm(nom));
   if(ex)site=ex.id;else{if(D.sites.length>=200)return toast("Le nombre de sites est limité à 200.");site=uid();D.sites.push({id:site,n:nom.slice(0,120)})}}
  const m=id?D.materiel.find(x=>x.id===id):{id:uid(),controles:[]};if(!m)return;
- Object.assign(m,{num,type:t,site,lieu,detail:$("fDet").value.trim(),derniere:der,periode:p,statut:$("fSta").value,remarque:$("fRem").value.trim()});
+ Object.assign(m,{num,type:t,site,lieu,detail:$("fDet").value.trim(),derniere:der,periode:p,statut:$("fSta").value,remarque:$("fRem").value.trim(),...ex});
  if(!id)D.materiel.push(m);save();ferme();drawSit();draw();toast(id?"Équipement modifié":"Équipement ajouté")},
 fdel(){const id=$("form").dataset.id;ask("Supprimer cet équipement et son historique ? Cette action est définitive.","Supprimer",()=>{D.materiel=D.materiel.filter(x=>x.id!==id);save();ferme();drawSit();draw();toast("Équipement supprimé")})},
 sadd(){const i=$("sNew"),n=i.value.trim();if(!n)return toast("Écrire le nom du site.");if(dejaSite(n))return toast("Ce site existe déjà.");if(D.sites.length>=200)return toast("Le nombre de sites est limité à 200.");
@@ -239,10 +287,12 @@ ret0(){if(!prev)return;D=prev;prev=null;OP={};save();drawSit();draw();$("bRet").
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&A[b.dataset.a]){A[b.dataset.a](b);return}
  /* un site ouvert ou fermé à la main le reste quand la liste est redessinée */
  const s=e.target.closest("summary[data-sid]");if(s){const d=s.parentNode;setTimeout(()=>{OP[s.dataset.sid]=d.open},0)}});
-$("fQ").addEventListener("input",draw);$("fTy").addEventListener("change",()=>{FT=$("fTy").value;draw()});$("fSite").addEventListener("change",()=>{FSite=$("fSite").value;draw()});
+$("fQ").addEventListener("input",draw);document.addEventListener("input",e=>{if(e.target.id==="fMes"||e.target.id==="fVie")rpl()});$("fTy").addEventListener("change",()=>{FT=$("fTy").value;draw()});$("fSite").addEventListener("change",()=>{FSite=$("fSite").value;draw()});
 $("sit").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="sNew"){e.preventDefault();A.sadd()}});
 /* au changement de type, la périodicité proposée suit, sauf si elle a été modifiée à la main */
-document.addEventListener("change",e=>{const t=e.target;if(t.id==="fTyp"){const p=$("fPer");if(+p.value===+t.dataset.p)p.value=TYPES[t.value].p;t.dataset.p=TYPES[t.value].p}
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="fTyp"){const p=$("fPer");if(+p.value===+t.dataset.p)p.value=TYPES[t.value].p;t.dataset.p=TYPES[t.value].p;$("fExt").hidden=t.value!=="Extincteur"}
+ if(t.id==="fAg"){capOpts(t.value,$("fCap").value);const f=$("fVie"),d=Object.hasOwn(AGENTS,t.value)?String(AGENTS[t.value].v??""):"";if(f.value===f.dataset.v)f.value=d;f.dataset.v=d;rpl()}
+ if(t.id==="fMes"||t.id==="fVie")rpl();
  if(t.id==="fSiF"){$("fSiW").hidden=t.value!=="+";if(t.value==="+")$("fSiN").focus()}
  if(t.dataset&&t.dataset.sn){const s=D.sites.find(x=>x.id===t.dataset.sn),n=t.value.trim();if(!s)return;
   if(!n||n===s.n){t.value=s.n;return}if(dejaSite(n,s.id)){toast("Ce site existe déjà.");t.value=s.n;return}s.n=n.slice(0,120);save();drawSit();draw();toast("Site renommé")}
