@@ -17,12 +17,12 @@ body>h1,h1{color:var(--ink)!important;font-size:19px!important;font-weight:700;l
 .sub{color:var(--mut);font-size:13px;line-height:1.45}
 
 /* blocs repliables : bandeau pâle au lieu des aplats de couleur */
-details{border:1px solid var(--line)!important;border-radius:14px!important;margin:0 0 12px!important;background:var(--card)!important;box-shadow:none}
-details>summary{color:var(--ink)!important;font-size:13.5px!important;font-weight:700!important;letter-spacing:.06em!important;padding:13px 16px!important;border-left:4px solid var(--acc)}
-details>summary:not([style]){background:var(--accbg)!important}
-details>summary[style]{box-shadow:inset 0 0 0 999px var(--veil);color:var(--ink)!important;border-left:4px solid transparent}
-details>summary.r{background:var(--tint)!important;border-left-color:var(--red)}
-details>summary::after{color:var(--mut)}
+details:not(details details){border:1px solid var(--line)!important;border-radius:14px!important;margin:0 0 12px!important;background:var(--card)!important;box-shadow:none}
+details:not(details details)>summary{color:var(--ink)!important;font-size:13.5px!important;font-weight:700!important;letter-spacing:.06em!important;padding:13px 16px!important;border-left:4px solid var(--acc)}
+details:not(details details)>summary:not([style]){background:var(--accbg)!important}
+details:not(details details)>summary[style]{box-shadow:inset 0 0 0 999px var(--veil);color:var(--ink)!important;border-left:4px solid transparent}
+details:not(details details)>summary.r{background:var(--tint)!important;border-left-color:var(--red)}
+details:not(details details)>summary::after{color:var(--mut)}
 summary .bd{background:var(--card)!important;color:var(--mut)!important;font-weight:700;border:1px solid var(--line)}
 summary .bd.full{color:#2F7A4F!important;border-color:#2F7A4F}
 
@@ -64,8 +64,8 @@ a.card .go{color:var(--mut)!important;font-size:24px!important}
 /* ouverture des rubriques : le contenu apparaît en glissant doucement, la flèche pivote.
    Rien ne bouge si le téléphone demande moins d'animations. */
 @media screen and (prefers-reduced-motion:no-preference){
-details>summary::after{content:"▾"!important;display:inline-block;transition:transform .2s ease}
-details[open]>summary::after{transform:rotate(180deg)}
+details:not(details details)>summary::after{content:"▾"!important;display:inline-block;transition:transform .2s ease}
+details:not(details details)[open]>summary::after{transform:rotate(180deg)}
 details[open]>summary~*{animation:fs-ouvre .22s ease-out both}
 a.card,.bar button,details>summary{transition:background-color .15s ease,transform .1s ease}
 a.card:active,.bar button:active{transform:scale(.985)}
