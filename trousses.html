@@ -724,10 +724,10 @@ function bkPrepare(txt){bkMsg("");bkP.textContent="";PEND=null;const r=readBacku
  if(r.err){bkMsg(r.err,"err");return}
  PEND=r.data;const PL=buildList(PEND.custom,PEND.hidden).L,n=PL.filter(x=>{const b=PEND.t[x];return b&&(b.gone||Object.keys(b.q).length)}).length,w=r.when?new Date(r.when):null,p2=x=>String(x).padStart(2,"0");
  const when=w&&!isNaN(w)?" du "+p2(w.getDate())+"/"+p2(w.getMonth()+1)+"/"+w.getFullYear()+" à "+p2(w.getHours())+":"+p2(w.getMinutes()):"";
- const ok=el("button",{type:"button",id:"bkOk",class:"pri"},"Confirmer : remplacer les fiches de ce téléphone"),no=el("button",{type:"button",id:"bkNo"},"Annuler");
- ok.onclick=()=>{if(!PEND)return;PREV=JSON.stringify(backupObj().donnees);if(nStarted(stateObj())>0){writeCopy("imp");cpUp()}const src=PEND;PEND=null;bkP.textContent="";loadState(src);bkUndo.hidden=false;bkExp();bkMsg("Sauvegarde importée ✓ : les fiches de ce téléphone ont été remplacées.","ok")};
+ const ok=el("button",{type:"button",id:"bkOk",class:"pri"},"Confirmer : remplacer les fiches de cet appareil"),no=el("button",{type:"button",id:"bkNo"},"Annuler");
+ ok.onclick=()=>{if(!PEND)return;PREV=JSON.stringify(backupObj().donnees);if(nStarted(stateObj())>0){writeCopy("imp");cpUp()}const src=PEND;PEND=null;bkP.textContent="";loadState(src);bkUndo.hidden=false;bkExp();bkMsg("Sauvegarde importée ✓ : les fiches de cet appareil ont été remplacées.","ok")};
  no.onclick=()=>{PEND=null;bkP.textContent="";bkMsg("Import annulé : rien n'a été modifié.")};
- bkP.append(el("b",{},"Sauvegarde"+when+" : "+n+" fiche"+(n>1?"s":"")+" commencée"+(n>1?"s":"")+" sur "+PL.length+" trousses et appareils."),el("small",{},"Importer remplace toutes les fiches et la liste des trousses de ce téléphone (annulation possible juste après)."),el("div",{class:"bk"},ok,no))}
+ bkP.append(el("b",{},"Sauvegarde"+when+" : "+n+" fiche"+(n>1?"s":"")+" commencée"+(n>1?"s":"")+" sur "+PL.length+" trousses et appareils."),el("small",{},"Importer remplace toutes les fiches et la liste des trousses de cet appareil (annulation possible juste après)."),el("div",{class:"bk"},ok,no))}
 bkPick.onclick=()=>bkFile.click();
 bkFile.onchange=async()=>{const f=bkFile.files&&bkFile.files[0];if(!f)return;
  if(f.size>5e6){bkFile.value="";bkMsg("Ce fichier est trop volumineux pour être une sauvegarde.","err");return}
@@ -754,7 +754,7 @@ cpUp();
 const olP=el("p",{class:"bkm",id:"olTxt"}),olBtn=el("button",{type:"button",id:"olRest"},"Restaurer la copie en ligne");olBtn.hidden=true;
 const bSv=el("button",{type:"button",class:"pri",id:"bSv"},"Sauvegarder"),svM=el("div",{class:"stbox",id:"svMsg",hidden:""});
 app.append(el("details",{},el("summary",{},"SAUVEGARDE DES FICHES"),el("div",{class:"b"},
- el("p",{class:"bkm"},"Les fiches sont enregistrées sur ce téléphone, et copiées en ligne sur ton compte Claude (copie privée) quand la page est ouverte depuis Claude. Exporte-les pour en garder un fichier ou les retrouver sur un autre téléphone."),
+ el("p",{class:"bkm"},"Les fiches sont enregistrées sur cet appareil, et copiées en ligne sur ton compte Claude (copie privée) quand la page est ouverte depuis Claude. Exporte-les pour en garder un fichier ou les retrouver sur un autre appareil."),
  el("div",{class:"bk"},bSv),svM,
  bkE,el("div",{class:"bk"},bkExpBtn),
  el("div",{class:"g"},"Copie de sécurité de cet appareil"),cpP,el("div",{class:"bk"},cpBtn),

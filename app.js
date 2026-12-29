@@ -55,7 +55,7 @@
   if(H.hasAttribute("data-hub")){var marque=function(){var o=tous();[].forEach.call(D.querySelectorAll("a.card[href]"),function(a){var p=a.getAttribute("href").replace(/\.html?$/,""),ic=a.querySelector(".ic");
     if(!ic||/\?/.test(p))return;var i=ic.querySelector("i"),m=o[p]&&bon(o[p].p);if(m&&!i){i=D.createElement("i");i.setAttribute("aria-hidden","true");i.className="fs-cad";i.textContent="🔒";ic.appendChild(i)}else if(!m&&i&&i.className==="fs-cad")i.remove()})};
    addEventListener("DOMContentLoaded",marque);addEventListener("pageshow",marque);return}
-  style("fs-mdp-css","html.fs-ferme body>*:not(.fs-mdp):not(.fs-home){display:none!important}@media print{.fs-mdp{display:none!important}}");
+  style("fs-mdp-css","html.fs-ferme body>*:not(.fs-mdp):not(.fs-home):not(.fs-nav){display:none!important}@media print{.fs-mdp{display:none!important}}");
   if(!ouvert())H.classList.add("fs-ferme");
   /* ---- empreintes ---- */
   function b64(u){var s="",i;for(i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
@@ -155,6 +155,7 @@
   for(i=0;i<FIC.length;i++)E[FIC[i][3]]=etat(FIC[i],t0);
   css();
   [].forEach.call(cartes,function(a){pose(a,E[a.getAttribute("href")]||null)})}catch(e){}}
+ window.fsEtat=function(page){try{for(var i=0;i<FIC.length;i++)if(FIC[i][0]===page)return etat(FIC[i],iso(new Date()))}catch(e){}return null};
  var FAIT=false;
  window.fsAlertes=function(){dessine();if(FAIT)return;FAIT=true;
   addEventListener("pageshow",dessine);addEventListener("storage",dessine);D.addEventListener("visibilitychange",function(){if(!D.hidden)dessine()})};
@@ -169,8 +170,8 @@
  var SVG='<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#1a3366"/><rect x="136" y="102" width="238" height="314" rx="18" fill="#fff"/><rect x="198" y="84" width="114" height="60" rx="16" fill="#c71414"/><circle cx="256" cy="111" r="11" fill="#fff"/>'
   +'<path d="M244 206.5h86M244 276.5h52M244 346.5h86" stroke="#b8c3d6" stroke-width="17" stroke-linecap="round" fill="none"/>'
   +'<g fill="none" stroke="#2e9e4f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M173 206l13 13 19-26"/><path d="M173 276l13 13 19-26"/><path d="M173 346l13 13 19-26"/></g></svg>';
- var CSS="html.fs-intro body>*:not(#fsIntro){opacity:0}html.fs-vol .fs-logo,html.fs-vol header h1>span{visibility:hidden}html.fs-vol main>*{opacity:0}"
-  +"html.fs-sec main>*{animation:fsi-sec .45s ease-out both}html.fs-sec a.card>.ic{animation:fsi-ic .45s ease-out both}"
+ var CSS="html.fs-intro body>*:not(#fsIntro){opacity:0}html.fs-vol .fs-logo,html.fs-vol header h1>span{visibility:hidden}html.fs-vol :is(main>*:not(.col),main>.col>*:not(.grille),main .grille>*){opacity:0}"
+  +"html.fs-sec :is(main>*:not(.col),main>.col>*:not(.grille),main .grille>*){animation:fsi-sec .45s ease-out both}html.fs-sec a.card>.ic{animation:fsi-ic .45s ease-out both}"
   +"#fsIntro{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background-color:var(--bg,#f4f6fa);color:var(--ink,#14202e);font:700 20px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .45s ease}"
   +"#fsIntro svg{display:block;width:112px;height:112px;animation:fsi-in .35s ease-out both}#fsIntro span{animation:fsi-in .35s .15s ease-out both}"
   +"#fsIntro g path{stroke-dasharray:52;stroke-dashoffset:52;animation:fsi-ck .22s ease-out forwards}"
@@ -178,7 +179,7 @@
   +"#fsIntro.vol{background-color:transparent;pointer-events:none}#fsIntro.fin{animation:fsi-out .3s ease-in forwards}"
   +"@keyframes fsi-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}@keyframes fsi-ck{to{stroke-dashoffset:0}}@keyframes fsi-out{to{opacity:0}}"
   +"@keyframes fsi-sec{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes fsi-ic{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}"
-  +"@media print{#fsIntro{display:none}html.fs-intro body>*,html.fs-vol main>*{opacity:1!important}}";
+  +"@media print{#fsIntro{display:none}html.fs-intro body>*,html.fs-vol :is(main>*:not(.col),main>.col>*:not(.grille),main .grille>*){opacity:1!important}}";
  function ote(o){if(o&&o.parentNode)o.parentNode.removeChild(o)}
  /* fin simple (fiches, appui, imprévu) : l'écran s'efface */
  function fin(){var o=D.getElementById("fsIntro");clearTimeout(FIN);H.classList.remove("fs-intro");H.classList.remove("fs-vol");if(!o)return;o.className="fin";setTimeout(function(){ote(o)},320)}
@@ -196,7 +197,7 @@
   o.className="vol";FIN=setTimeout(pose,680)}
  /* arrivée : la vraie icône prend le relais, les rubriques de l'accueil apparaissent l'une après l'autre (et l'icône de chaque fiche juste après sa carte) */
  function pose(){
-  var L=[].filter.call(D.querySelectorAll("main>*"),function(e){return e.getClientRects().length>0}),i,e,ic,n=Math.min(L.length,12);
+  var L=[].filter.call(D.querySelectorAll("main>*:not(.col),main>.col>*:not(.grille),main .grille>*"),function(e){return e.getClientRects().length>0}),i,e,ic,n=Math.min(L.length,12);
   ote(D.getElementById("fsIntro"));
   for(i=0;i<L.length;i++){e=L[i];e.style.animationDelay=Math.min(i,12)*60+"ms";ic=e.querySelector(".ic");if(ic&&ic.parentNode===e)ic.style.animationDelay=Math.min(i,12)*60+140+"ms"}
   H.classList.add("fs-sec");H.classList.remove("fs-vol");
@@ -226,6 +227,7 @@
  var D=document,H=D.documentElement,P=window.FS_PAGE||(location.pathname.split("/").pop()||"index").replace(/\.html?$/,""),
   IC={bilan:"🩺",refus:"📝",trousses:'<svg viewBox="2 2 60 60" aria-hidden="true"><path d="M23.5 17v-4a5 5 0 0 1 5-5h7a5 5 0 0 1 5 5v4" fill="none" stroke="#1e6b38" stroke-width="4.5"/><rect x="4" y="15" width="56" height="42" rx="9" fill="#2e9e4f"/><path d="M4 26.5h56" stroke="#237f3f" stroke-width="2.5"/><rect x="27.5" y="31" width="9" height="22" rx="1.8" fill="#fff"/><rect x="21" y="37.5" width="22" height="9" rx="1.8" fill="#fff"/></svg>',formations:"🎓",evacuation:"🚨",controles:"📋",materiel:"🧯"},E=IC[P],FIN=null,SUR=null,MAX=null,L=[],
   CALME=function(){try{return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}catch(x){return false}};
+ window.fsIC=IC;
  var CSS=".fs-fi{display:inline-block;margin-right:.35em;font-size:1.05em;line-height:1;vertical-align:-.06em}.fs-fi svg,#fsLance b svg,#fsVers b svg{display:block;width:1em;height:1em}.fs-fi.sv{vertical-align:-.16em}@media print{.fs-fi{display:none}}"
   +"html.fs-lance body>*:not(#fsLance){opacity:0}html.fs-lvol h1>.fs-fi{visibility:hidden}"
   +"#fsLance,#fsVers{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;background-color:var(--bg,#f4f6fa);transition:background-color .35s ease;-webkit-tap-highlight-color:transparent}"
@@ -277,7 +279,7 @@
   /* place d'arrivée mesurée avant que les rubriques ne bougent : l'icône se pose exactement à sa place, sans saut à la fin */
   if(b&&t&&b.animate&&t.getClientRects().length){a=b.getBoundingClientRect();c=t.getBoundingClientRect()}
   L=blocs();
-  for(i=0;i<L.length;i++)L[i].style.animation=(L[i].tagName==="H1"?"fsl-fondu .45s ease-out ":"fsl-sec .4s ease-out ")+Math.min(i,12)*45+"ms both";/* le titre ne bouge pas : il apparaît en fondu */
+  for(i=0;i<L.length;i++)L[i].style.animation=(L[i].tagName==="H1"||L[i].classList.contains("fs-nav")?"fsl-fondu .45s ease-out ":"fsl-sec .4s ease-out ")+Math.min(i,12)*45+"ms both";/* le titre ne bouge pas : il apparaît en fondu */
   H.classList.remove("fs-lance");o.className="vol";
   clearTimeout(SUR);SUR=setTimeout(propre,12*45+500);
   if(c){b.style.animation="none";b.style.transformOrigin="0 0";
@@ -345,4 +347,84 @@
    if(y<=0&&ly>0&&vs<0){cibles();x=0;v=Math.min(-vs*.8,1300);ressort();vs=0}
    else if(y>=se().scrollHeight-se().clientHeight-1&&ly<y&&vs>0){cibles();x=0;v=-Math.min(vs*.8,1300);ressort();vs=0}}
   ly=y;lt=now},{passive:true});
+})();
+
+/* 10. Sur ordinateur (écran d'au moins 1024 points de large) : un bandeau fixe en haut donne accès à l'accueil et à toutes les fiches,
+   la fiche ouverte y est soulignée et une pastille signale les échéances dépassées (rouge) ou proches (orange).
+   La mise en page large est dans theme.css. Sur téléphone et tablette, le menu n'apparaît pas et rien ne change. */
+(function(){
+ var D=document,H=D.documentElement,P=window.FS_PAGE||(location.pathname.split("/").pop()||"index").replace(/\.html?$/,"");
+ H.setAttribute("data-fs",P);
+ if(H.hasAttribute("data-hub"))return;
+ var F=[["bilan","Bilan secouriste","Bilan"],["refus","Refus de prise en charge","Refus"],["trousses","Inventaire des trousses","Trousses"],["formations","Suivi des formations","Formations"],["evacuation","Exercices d'évacuation","Évacuation"],["controles","Contrôles réglementaires","Contrôles"],["materiel","Matériel incendie","Matériel"]],
+  MAI='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg>',
+  NOM={r:"Échéance dépassée",a:"Échéance proche",l:"Fiche verrouillée : des échéances sont à voir"};
+ function lien(h,ic,n,cur,c){var a=D.createElement("a");a.href=h;a.setAttribute("data-c",c||n);a.title=n;a.innerHTML='<span class="fs-nav-ic">'+ic+'</span><span class="fs-nav-n"></span>';a.querySelector(".fs-nav-n").textContent=n;if(cur)a.setAttribute("aria-current","page");return a}
+ function pastilles(){var N=D.querySelector("nav.fs-nav");if(!N||!window.fsEtat)return;
+  [].forEach.call(N.querySelectorAll("a[data-p]"),function(a){var k=fsEtat(a.getAttribute("data-p")),p=a.querySelector(".fs-pt");
+   if(!k){if(p)p.remove();return}
+   if(!p){p=D.createElement("i");p.setAttribute("role","img");a.appendChild(p)}
+   p.className="fs-pt "+k;p.setAttribute("aria-label",NOM[k]);p.title=NOM[k]})}
+ function pose(){if(D.querySelector("nav.fs-nav"))return;
+  var N=D.createElement("nav"),IC=window.fsIC||{},t=D.createElement("a"),i,a;
+  N.className="fs-nav";N.setAttribute("aria-label","Toutes les fiches");
+  t.href="./";t.className="fs-nav-t";t.innerHTML='<img src="icon-192.png" alt="" width="30" height="30"><span>Fiches pratiques</span>';N.appendChild(t);
+  N.appendChild(lien("./",MAI,"Accueil",false,"Accueil"));
+  for(i=0;i<F.length;i++){a=lien(F[i][0]+".html",IC[F[i][0]]||"",F[i][1],F[i][0]===P,F[i][2]);a.setAttribute("data-p",F[i][0]);N.appendChild(a)}
+  var I=D.createElement("i");I.className="fs-nav-ind";I.setAttribute("aria-hidden","true");N.appendChild(I);
+  D.body.insertBefore(N,D.body.firstChild);pastilles();trait(null,false)}
+ /* trait sous l'onglet actif : posé sans mouvement, ou glissant d'un onglet à l'autre (anim) */
+ function trait(a,anim){var N=D.querySelector("nav.fs-nav"),I=N&&N.querySelector(".fs-nav-ind");if(!I)return;
+  a=a||N.querySelector("a[aria-current=page]");if(!a||!a.offsetWidth){I.style.opacity="0";return}
+  I.classList.toggle("anim",!!anim);I.style.opacity="";I.style.width=a.offsetWidth+"px";I.style.transform="translateX("+a.offsetLeft+"px)";N.classList.add("ind")}
+ window.fsTrait=trait;
+ addEventListener("resize",function(){trait(null,false)});addEventListener("load",function(){trait(null,false)});
+ if(D.body&&D.readyState!=="loading")pose();else D.addEventListener("DOMContentLoaded",pose);
+ /* la pastille de la fiche ouverte suit ses changements ; celles des autres fiches, à chaque retour sur la page */
+ var ech=window.fsEch;if(typeof ech==="function")window.fsEch=function(l){ech(l);pastilles()};
+ addEventListener("pageshow",pastilles);addEventListener("storage",pastilles);
+})();
+
+/* 11. Sur ordinateur, passage d'une fiche à l'autre par le bandeau : la fiche quittée s'efface en fondu (le bandeau ne bouge pas),
+   puis la nouvelle fiche apparaît rubrique après rubrique. Vers l'accueil, tout s'efface puis l'accueil apparaît de la même façon.
+   Rien sur écran étroit, ni si l'appareil demande moins d'animations ; le retour en arrière du navigateur reste instantané. */
+(function(){
+ var D=document,H=D.documentElement,P=window.FS_PAGE||(location.pathname.split("/").pop()||"index").replace(/\.html?$/,""),FIN=0,K="fs-pass";
+ function large(){try{return matchMedia("(min-width:1024px)").matches&&!matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}}
+ (function(){var s=D.createElement("style");s.id="fs-pass-css";
+  s.textContent="html.fs-part body>*:not(.fs-nav){opacity:0!important;transition:opacity .16s ease-out}html.fs-part.fs-tout body>.fs-nav{opacity:0!important;transition:opacity .14s ease-out .09s}html.fs-arr body>*:not(.fs-nav){opacity:0}"
+   +"@media print{html.fs-part body>*,html.fs-arr body>*{opacity:1!important}}";(D.head||H).appendChild(s)})();
+ /* arrivée : la page précédente a laissé un repère de moins de 4 s pour cette page */
+ var f=[];try{f=(sessionStorage.getItem(K)||"").split("|");sessionStorage.removeItem(K)}catch(e){}
+ if(f[0]===P&&Date.now()-(+f[1]||0)<4000&&large()){
+  H.classList.add("fs-arr");FIN=setTimeout(function(){H.classList.remove("fs-arr")},2500);/* jamais plus de 2,5 s cachée */
+  var blocs=function(){var r=[],c,i,j,k;
+   if(H.hasAttribute("data-hub")){c=D.querySelector("header");if(c)r.push(c);
+    k=D.querySelectorAll("main>*:not(.col),main>.col>*:not(.grille),main .grille>*");for(i=0;i<k.length;i++)if(k[i].getClientRects().length)r.push(k[i]);return r}
+   c=D.body.children;
+   for(i=0;i<c.length;i++){if(c[i].classList.contains("fs-nav")||c[i].id==="fsLance"||!c[i].getClientRects().length)continue;
+    if(c[i].id==="app"||c[i].id==="list"){k=c[i].children;for(j=0;j<k.length;j++)if(k[j].getClientRects().length)r.push(k[j])}else r.push(c[i])}
+   return r};
+  var montre=function(){requestAnimationFrame(function(){var L=blocs(),i;clearTimeout(FIN);
+   for(i=0;i<L.length;i++)L[i].style.animation=(L[i].tagName==="H1"?"fsl-fondu .4s ease-out ":"fsl-sec .38s ease-out ")+Math.min(i,10)*40+"ms both";
+   H.classList.remove("fs-arr");
+   setTimeout(function(){for(i=0;i<L.length;i++)L[i].style.animation=""},10*40+500)})};
+  if(D.readyState!=="loading")montre();else D.addEventListener("DOMContentLoaded",montre)}
+ /* départ : un clic dans le bandeau */
+ D.addEventListener("click",function(e){
+  if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  var a=e.target.closest&&e.target.closest(".fs-nav a[href]");if(!a||!large())return;
+  e.preventDefault();
+  if(a.getAttribute("aria-current")==="page"){scrollTo({top:0,behavior:"smooth"});return}/* la fiche ouverte : retour en haut */
+  var h=a.getAttribute("href"),c=h==="./"?"index":h.replace(/\.html?$/,"");
+  try{sessionStorage.setItem(K,c+"|"+Date.now())}catch(x){}
+  var v=a.parentNode.querySelector("a[aria-current=page]");if(v)v.removeAttribute("aria-current");a.setAttribute("aria-current","page");
+  if(window.fsTrait)fsTrait(a,true);
+  var ic=a.querySelector(".fs-nav-ic");if(ic&&ic.animate)ic.animate([{transform:"none"},{transform:"scale(1.18)"},{transform:"none"}],{duration:260,easing:"ease-out"});
+  H.classList.add("fs-part");if(c==="index")H.classList.add("fs-tout");
+  setTimeout(function(){location.href=a.href},230)});
+ /* page retrouvée par le bouton retour : elle réapparaît telle quelle */
+ addEventListener("pageshow",function(e){H.classList.remove("fs-part");H.classList.remove("fs-tout");
+  if(e.persisted){var N=D.querySelector("nav.fs-nav"),c=N&&N.querySelector('a[data-p="'+P+'"]'),o=N&&N.querySelector("a[aria-current=page]");
+   if(c&&o!==c){if(o)o.removeAttribute("aria-current");c.setAttribute("aria-current","page")}if(window.fsTrait)fsTrait(null,false)}});
 })();

@@ -78,6 +78,16 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:380px;width:calc(100% 
  body{background:#fff;max-width:none;padding:0}.bar,#form,#chk,#dSav,#dSit,#toast,dialog,.flt,#fQ,.eq .acts,#stSt,.rmp{display:none!important}.po{display:block;text-align:center;font-size:13px;color:#333;margin:0 0 10px}
  .sts{display:flex;gap:16px;justify-content:center;margin:0 0 8px;font-size:13px}.sts .tl{display:block!important;border:0;min-height:0;width:auto;padding:0;background:none}.eq{break-inside:avoid;border:1px solid #888;border-left:5px solid var(--c,#888)}.tag{border:1px solid #555;background:#fff!important;color:#000!important}
  details.bl>summary{background:#fff!important;color:#000!important;border-bottom:2px solid #000}details.bl>summary::after{display:none}.bd{background:#fff!important;color:#000!important;border:1px solid #555}.g{color:#000}.sg .eq{background:#fff}}
+/* « Ajouter un équipement » sur toute la largeur, « Exporter en PDF » et « Imprimer » côte à côte en dessous */
+body>.bar>.btn.go{flex:1 1 100%}
+/* aperçu avant impression et PDF, identique aux fiches « Contrôles » et « Liste inventaire » */
+#printSheet{display:none}
+#printSheet.open{display:block;position:fixed;inset:0;z-index:99;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;padding:env(safe-area-inset-top,0px) 0 24px}
+#printSheet .pbar{position:sticky;top:0;left:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+#printSheet .pbar .btn{flex:1 1 28%}
+#printSheet .ps{display:block;width:calc(100% - 16px);max-width:794px;height:auto;margin:10px auto;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+#printSheet.pa .ps{max-width:1123px}
+@media print{:root{padding:0!important}body.printing>*:not(#printSheet){display:none!important}body.printing{background:#fff;max-width:none;margin:0;padding:0}#printSheet.open{position:static;overflow:visible;background:#fff;padding:0}#printSheet .pbar{display:none}#printSheet .ps{width:210mm;max-width:none;height:296.6mm;margin:0;box-shadow:none;break-after:page;page-break-after:always}#printSheet .ps:last-child{break-after:auto;page-break-after:auto}#printSheet.pa .ps{width:297mm;height:209.6mm}}
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -86,7 +96,7 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:380px;width:calc(100% 
 <h1>MATÉRIEL INCENDIE</h1>
 <p class="sub"><span>Vérification et contrôle visuel de chaque équipement</span><br><span id="stSt">Enregistré automatiquement sur cet appareil</span></p>
 <p class="po" id="pDate"></p>
-<div class="bar"><button class="btn go" data-a="add">＋ Ajouter un équipement</button><button class="btn" data-a="impr">Imprimer</button></div>
+<div class="bar"><button class="btn go" data-a="add">＋ Ajouter un équipement</button><button class="btn" data-a="pdf" id="bPdf" hidden>Exporter en PDF</button><button class="btn" data-a="impr" id="bPrint">Imprimer</button></div>
 <div class="box" id="form" hidden></div>
 <div class="box" id="chk" hidden></div>
 <div class="sts" id="sts"></div>
@@ -165,6 +175,8 @@ const et0=m=>{const next=m.derniere?addM(m.derniere,m.periode):"",j=next?ecart(n
 const RANG={ok:0,soon:1,late:2};
 const et=m=>{const s=et0(m),r=m.mes&&m.vie?addM(m.mes,m.vie*12):"",rj=r?ecart(r):null,rk=!r||m.statut==="Hors service"?"":rj<0?"late":auj()>=addM(r,-AVANT)?"soon":"ok";
  s.k0=s.k;if(rk&&RANG[rk]>RANG[s.k])s.k=rk;return Object.assign(s,{r,rj,rk,d:[s.next,r].filter(Boolean).sort()[0]||""})};
+/* ce qui correspond au site, au type et à la recherche (liste, compteurs et PDF) */
+const garde=(m,q)=>(!FT||m.type===FT)&&(!FSite||(FSite==="-"?!m.site:m.site===FSite))&&(!q||norm([m.num,m.lieu,m.detail,m.type,m.agent,m.agent.replace("₂","2"),m.cap,surRoues(m)?"sur roues":"",sNom(m.site)].join(" ")).includes(q));
 const sNom=id=>D.sites.find(s=>s.id===id)?.n||"",parSite=(a,b)=>a.n.localeCompare(b.n,"fr"),sorted=()=>[...D.sites].sort(parSite);
 /* ---------- petits éléments ---------- */
 let tT,cb=null;const toast=m=>{$("toast").textContent=m;$("toast").hidden=false;clearTimeout(tT);tT=setTimeout(()=>$("toast").hidden=true,4200)},ask=(m,l,f)=>{$("dm").textContent=m;$("dlg").querySelector("[data-a=oui]").textContent=l;cb=f;$("dlg").showModal()};
@@ -182,7 +194,7 @@ function draw(){const L=D.materiel,S=new Map(L.map(m=>[m.id,et(m)])),q=norm($("f
  if(FSite&&FSite!=="-"&&!D.sites.some(s=>s.id===FSite)||FSite==="-"&&(!sans||!D.sites.length))FSite="";
  $("fSite").hidden=!D.sites.length;$("fSite").innerHTML=`<option value="">Tous les sites</option>`+sorted().map(s=>`<option value="${esc(s.id)}">${esc(s.n)}</option>`).join("")+(sans?`<option value="-">Sans site</option>`:"");$("fSite").value=FSite;
  /* ce qui correspond au site, au type et à la recherche ; le filtre d'état ne joue que sur la liste */
- const base=L.filter(m=>(!FT||m.type===FT)&&(!FSite||(FSite==="-"?!m.site:m.site===FSite))&&(!q||norm([m.num,m.lieu,m.detail,m.type,m.agent,m.agent.replace("₂","2"),m.cap,surRoues(m)?"sur roues":"",sNom(m.site)].join(" ")).includes(q))),n=k=>base.filter(m=>S.get(m.id).k===k).length;
+ const base=L.filter(m=>garde(m,q)),n=k=>base.filter(m=>S.get(m.id).k===k).length;
  $("sts").innerHTML=[["","Total",base.length],["late","En retard",n("late")],["soon","À suivre",n("soon")],["ok","À jour",n("ok")]].map(([k,t,c])=>`<button class="tl" ${k?`data-st="${k}"`:""} data-a="fs" data-v="${k}" aria-pressed="${FS===k&&k!==""}"><b>${c}</b>${t}</button>`).join("");
  /* extincteurs à remplacer (date passée ou dans les 6 mois) : bouton-filtre sous les compteurs */
  const aR=m=>{const k=S.get(m.id).rk;return k==="late"||k==="soon"},R=base.filter(aR),rl=R.filter(m=>S.get(m.id).rk==="late").length,bR=$("bRmp");if(!R.length)FR=false;
@@ -208,6 +220,80 @@ function draw(){const L=D.materiel,S=new Map(L.map(m=>[m.id,et(m)])),q=norm($("f
  window.fsRappel&&fsRappel({id:"materiel",derniere:D.sav,donnees:L.length>0});
  /* échéances pour l'accueil (pastille de couleur sur la carte de la fiche) : une par équipement vérifié */
  try{window.fsEch&&fsEch([...L.filter(m=>S.get(m.id).next&&m.statut!=="Hors service").map(m=>({d:S.get(m.id).next,l:30,g:m.type})),...L.filter(m=>S.get(m.id).rk).map(m=>({d:S.get(m.id).r,lm:AVANT,g:"Extincteur à remplacer"}))])}catch(e){}}
+/* ---------- sorties : une composition unique, rendue en PDF (export) ou en SVG (aperçu et impression) ---------- */
+const LOGO=(window.fsOrganisme&&fsOrganisme().logo)||"",LOCAL=window.FS_FORM;
+const lib=()=>window.PDFLib?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src=LOCAL?"pdf-lib.min.js":"https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";s.onload=ok;s.onerror=ko;document.head.append(s)});
+const recorder=()=>{const pages=[];return{pages,addPage([w,h]){const ops=[],pg={w,h,ops,drawText:(s,o)=>ops.push(["drawText",s,o]),drawImage:(s,o)=>ops.push(["drawImage",s,o])};for(const k of["drawRectangle","drawLine"])pg[k]=o=>ops.push([k,o]);pages.push(pg);return pg}}};
+const toPdf=c=>{for(const p of c.pages){const q=c.pd.addPage([p.w,p.h]);for(const[k,...a]of p.ops){if(k==="drawImage"){const{src,...o}=a[1];q.drawImage(a[0],o)}else q[k](...a)}}return c.pd.save()};
+const cwC=new Map(),tw=(f,s,z)=>{let m=cwC.get(f),n=0;m||cwC.set(f,m={});for(const c of s)n+=m[c]??=f.widthOfTextAtSize(c,1000)/1000;return n*z};
+const hexC=c=>"#"+[c.red,c.green,c.blue].map(v=>Math.round(v*255).toString(16).padStart(2,"0")).join(""),r2=v=>Math.round(v*100)/100;
+const toSvg=c=>c.pages.map(p=>`<svg xmlns="http://www.w3.org/2000/svg" class="ps" viewBox="0 0 ${p.w} ${p.h}" font-family="Helvetica,Arial,'Liberation Sans',sans-serif"><rect width="${p.w}" height="${p.h}" fill="#fff"/>${p.ops.map(([k,a,o])=>
+ k==="drawText"?(a.trim()?`<text x="${r2(o.x)}" y="${r2(p.h-o.y)}" font-size="${r2(o.size)}"${o.font===c.B?' font-weight="700"':""} fill="${hexC(o.color)}" textLength="${r2(tw(o.font,a,o.size))}" lengthAdjust="spacingAndGlyphs">${esc(a)}</text>`:"")
+ :k==="drawImage"?`<image href="${o.src}" x="${r2(o.x)}" y="${r2(p.h-o.y-o.height)}" width="${r2(o.width)}" height="${r2(o.height)}"/>`
+ :k==="drawRectangle"?`<rect x="${r2(a.x)}" y="${r2(p.h-a.y-a.height)}" width="${r2(a.width)}" height="${r2(a.height)}" fill="${hexC(a.color)}"/>`
+ :`<line x1="${r2(a.start.x)}" y1="${r2(p.h-a.start.y)}" x2="${r2(a.end.x)}" y2="${r2(p.h-a.end.y)}" stroke="${hexC(a.color)}" stroke-width="${a.thickness}"/>`).join("")}</svg>`).join("");
+/* feuille A4 : bandeaux, lignes à cases, cadres de texte, sauts de page */
+async function feuille(titre,pays){await lib();const{PDFDocument,StandardFonts,rgb}=PDFLib,pd=await PDFDocument.create(),rec=recorder(),F=await pd.embedFont(StandardFonts.Helvetica),Bo=await pd.embedFont(StandardFonts.HelveticaBold),logo=LOGO?await pd.embedPng(LOGO):null;pd.setTitle(titre);pd.setLanguage("fr-FR");
+ const W=pays?841.89:595.28,H=pays?595.28:841.89,M=28,Z=8.8,LH=11.2,BAS=H-28,hx=h=>rgb(parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255),NO=hx("#111111"),GR=hx("#bdbdbd"),BL=hx("#ffffff");let pg=null,y=0,dry=false,hd=null;
+ const okC=new Map(),safe=(s,f)=>[...String(s).replace(/[’‘]/g,"'").replace(/\s/g," ")].map(c=>{let v=okC.get(c);if(v==null){const t=x=>{try{F.widthOfTextAtSize(x,9);return 1}catch{return 0}};v=t(c)?c:t(c.normalize("NFD")[0])?c.normalize("NFD")[0]:t(c.normalize("NFKD")[0])?c.normalize("NFKD")[0]:"?";okC.set(c,v)}return v}).join("");
+ const T=(s,x,yy,z=Z,f=F,c=NO)=>{if(!dry&&s)pg.drawText(s,{x,y:H-yy,size:z,font:f,color:c})},L=(a,b,c,d,col=GR,t=.6)=>{if(!dry)pg.drawLine({start:{x:a,y:H-b},end:{x:c,y:H-d},thickness:t,color:col})},R=(x,yy,w,h,c)=>{if(!dry)pg.drawRectangle({x,y:H-yy-h,width:w,height:h,color:c})};
+ const im=(i,src,x,yy,h,mw)=>{const k=Math.min(h/i.height,mw/i.width);if(!dry)pg.drawImage(i,{x,y:H-yy-i.height*k,width:i.width*k,height:i.height*k,src});return i.width*k};
+ const page=()=>{if(dry)return;const un=!rec.pages.length;pg=rec.addPage([W,H]);y=24;if(logo){const h=un?38:22;im(logo,LOGO,M,y,h,200);y+=h+(un?9:6)}if(hd){const f=hd;hd=null;f();hd=f}},reste=()=>BAS-y,need=h=>{if(!dry&&y+h>BAS)page()};
+ const toks=runs=>{const o=[];for(const r of[].concat(runs)){if(r==null||r==="")continue;if(typeof r==="object"&&"k"in r){o.push({box:1,k:r.k,w:8.4});continue}const f=r.b!==undefined?Bo:F;for(const m of safe(r.b??r,f).split(/( +)/))if(m)o.push({s:m,f,w:tw(f,m,Z),sp:/^ +$/.test(m)})}return o};
+ const wrap=(runs,w)=>{const ls=[[]];let x=0;for(const t of toks(runs)){if(t.sp&&!ls.at(-1).length)continue;if(x+t.w>w&&ls.at(-1).length&&!t.sp){ls.push([]);x=0}if(t.w>w&&t.s){let s="";for(const c of t.s){if(tw(t.f,s+c,Z)>w){ls.at(-1).push({s,f:t.f,w:tw(t.f,s,Z)});ls.push([]);s=""}s+=c}ls.at(-1).push({s,f:t.f,w:tw(t.f,s,Z)});x=tw(t.f,s,Z);continue}ls.at(-1).push(t);x+=t.w}return ls};
+ const put=(ls,x,yt)=>ls.forEach((l,i)=>{let cx=x;const by=yt+i*LH+Z*.86;for(const t of l){if(t.box){const q=6.6,a=cx,b=by-q+.6;L(a,b,a+q,b,NO,.7);L(a,b+q,a+q,b+q,NO,.7);L(a,b,a,b+q,NO,.7);L(a+q,b,a+q,b+q,NO,.7);if(t.k){L(a+1.3,b+1.3,a+q-1.3,b+q-1.3,NO,1.1);L(a+q-1.3,b+1.3,a+1.3,b+q-1.3,NO,1.1)}}else T(t.s,cx,by,Z,t.f);cx+=t.w}});
+ const api={W,M,Bo,F,hx,T,R,im,pd,need,page,reste,get y(){return y},set y(v){y=v},safe,
+  titre(t){need(34);R(M,y,W-2*M,25,hx("#2f5597"));const s=safe(t,Bo),w=tw(Bo,s,16);T(s,(W-w)/2,y+18,16,Bo,BL);y+=32},
+  bande(t,c,d,dx){if(!dry)y+=7;else y+=7;R(M,y,W-2*M,15,hx(c));T(safe(t,Bo),M+5,y+10.8,9.2,Bo,BL);if(d)T(safe(d,Bo),M+(W-2*M)*dx/100+5,y+10.8,9.2,Bo,BL);y+=15},
+  ligne(ws,cs,hm=0,pad=2.6){const tot=W-2*M,xs=[M];ws.forEach(w=>xs.push(xs.at(-1)+tot*w/100));cs=cs.map(c=>c&&c.t!==undefined?c:{t:c});const ls=cs.map((c,i)=>wrap(c.t,xs[i+1]-xs[i]-8)),h=Math.max(hm,Math.max(...ls.map(l=>l.length))*LH+pad*2);need(h);cs.forEach((c,i)=>c.bg&&c.bg!=="#ffffff"&&R(xs[i],y,xs[i+1]-xs[i],h,hx(c.bg)));L(M,y,W-M,y);L(M,y+h,W-M,y+h);xs.forEach(x=>L(x,y,x,y+h));ls.forEach((l,i)=>{const c=cs[i].c,yt=y+(h-l.length*LH)/2;if(c)l.forEach((r,k)=>{while(r.at(-1)?.sp)r.pop();put([r],xs[i]+(xs[i+1]-xs[i]-r.reduce((n,t)=>n+t.w,0))/2,yt+k*LH)});else put(l,xs[i]+4,yt)});const y0=y;y+=h;return{xs,y0,h}},
+  /* ligne de titre répétée en haut de chaque page du tableau */
+  entete(f){hd=null;if(f){f();hd=f}},
+  cadre(ps){const bords=h=>{L(M,y,M,y+h);L(W-M,y,W-M,y+h)};L(M,y,W-M,y);bords(4);y+=4;for(const p of ps){const o=p&&p.p!==undefined?p:{p},ls=wrap(o.p,W-2*M-14-(o.i||0)),h=ls.length*LH+(o.a||0);if(!dry&&y+h>BAS-4){L(M,y,W-M,y);page();L(M,y,W-M,y);bords(4);y+=4}bords(h);if(o.n)T(o.n,M+7+(o.i||0)-5-tw(F,o.n,Z),y+Z*.86);put(ls,M+7+(o.i||0),y);y+=h}bords(4);y+=4;L(M,y,W-M,y)},
+  /* un bloc reste entier sur une page quand il y tient */
+  bloc(fn){const y0=y;dry=true;y=0;fn();const h=y;dry=false;y=y0;if(h>reste()&&h<BAS-70)page();fn()},
+  fin(pied){rec.pages.forEach((p,i)=>{pg=p;const s=safe("Page "+(i+1)+" / "+rec.pages.length,F);T(safe(pied,F),M,H-18,7.8,F,hx("#666666"));T(s,W-M-tw(F,s,7.8),H-18,7.8,F,hx("#666666"))});return{pd,pages:rec.pages,B:Bo}}};
+ page();return api}
+const gras=x=>({b:String(x??"")}),FE={ok:"#d7efdd",soon:"#fdeecb",late:"#f9d2d2"},TETE="#dfe6f2";
+const RGT={late:0,soon:1,ok:2},triE=(a,b)=>(FR?(a.s.r<b.s.r?-1:a.s.r>b.s.r?1:0):RGT[a.s.k]-RGT[b.s.k])||(a.s.d<b.s.d?-1:a.s.d>b.s.d?1:0)||a.m.lieu.localeCompare(b.m.lieu,"fr");
+const slug=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"site";
+/* ce que la liste montre : mêmes filtres, même ordre (site, puis type, puis état) */
+const choix=()=>{const L=D.materiel,S=new Map(L.map(m=>[m.id,et(m)])),q=norm($("fQ").value.trim()),aR=m=>{const k=S.get(m.id).rk;return k==="late"||k==="soon"};
+ const it=L.filter(m=>garde(m,q)&&(!FS||S.get(m.id).k===FS)&&(!FR||aR(m))).map(m=>({m,s:S.get(m.id)})),g=new Map();for(const x of it){const k=D.sites.length?x.m.site||"":"";(g.get(k)||g.set(k,[]).get(k)).push(x)}
+ const grp=[...sorted().map(s=>s.id),""].filter(k=>g.has(k)).map(k=>({k,n:k?sNom(k):D.sites.length?"Sans site":"",ty:Object.keys(TYPES).filter(t=>g.get(k).some(x=>x.m.type===t)).map(t=>({t,a:g.get(k).filter(x=>x.m.type===t).sort(triE)}))}));
+ const fs=[FSite&&["Site : ",gras(FSite==="-"?"Sans site":sNom(FSite))],FT&&["Type : ",gras(FT)],q&&["Recherche : ",gras("« "+$("fQ").value.trim()+" »")],FS&&["État : ",gras({late:"En retard",soon:"À suivre",ok:"À jour"}[FS])],FR&&[gras("Extincteurs à remplacer")]].filter(Boolean);
+ return{it,grp,fs}};
+const detailE=m=>[m.agent&&[m.agent,m.cap,surRoues(m)?"sur roues":""].filter(Boolean).join(" "),m.detail].filter(Boolean).join(", ");
+async function rapport(){const{it,grp,fs}=choix(),f=await feuille("Matériel incendie",1);f.titre("MATÉRIEL INCENDIE");
+ const te=[...fs,["État au : ",gras(fr(auj()))],[gras(pl(it.length,"équipement"))]];f.ligne(te.map(()=>100/te.length),te);
+ const nk=k=>it.filter(x=>x.s.k===k).length;f.y+=6;f.ligne([34,33,33],[{t:["À jour : ",gras(nk("ok"))],bg:FE.ok,c:1},{t:["À suivre : ",gras(nk("soon"))],bg:FE.soon,c:1},{t:["En retard : ",gras(nk("late"))],bg:FE.late,c:1}]);
+ const W=[9,16,20,9,9,14,11,12],tete=()=>f.ligne(W,["N°","Emplacement","Détail","Dernière vérif.","Échéance","Contrôle visuel","Remplacement","État"].map(t=>({t:gras(t),bg:TETE})));
+ if(!it.length){f.bande("ÉQUIPEMENTS","#1a3366");f.ligne([100],[D.materiel.length?"Aucun équipement ne correspond.":"Aucun équipement enregistré."])}
+ for(const s of grp){const nom=(s.n||"ÉQUIPEMENTS").toUpperCase();let prem=true;f.need(70);f.bande(nom,"#1a3366",pl(s.ty.reduce((n,t)=>n+t.a.length,0),"équipement"),84);f.entete(()=>{if(!prem)f.bande(nom+" (SUITE)","#1a3366");prem=false;tete()});
+  for(const t of s.ty){f.need(40);f.ligne([100],[{t:gras(t.t+" · "+t.a.length),bg:"#f1f4f8"}],0,1.4);
+   for(const{m,s:e}of t.a){const c=m.controles.at(-1),hs=m.statut==="Hors service";
+    f.ligne(W,[gras(m.num||"–"),m.lieu||"–",detailE(m)?[detailE(m),m.remarque?" · Remarque : "+m.remarque:""]:m.remarque?"Remarque : "+m.remarque:"–",m.derniere?fr(m.derniere):"–",e.next&&!hs?fr(e.next):"–",
+     c?{t:fr(c.date)+(c.ok?" · conforme":" · à revoir : "+c.defauts.join(", ")),bg:c.ok?"#ffffff":FE.soon}:"–",
+     m.type!=="Extincteur"?"–":e.r?{t:fr(e.r)+(e.rk==="late"?" · dépassée":e.rk==="soon"?" · à prévoir":""),bg:e.rk==="late"?FE.late:e.rk==="soon"?FE.soon:"#ffffff"}:m.mes&&!m.vie?"Pas de durée fixe":"Mise en service à renseigner",
+     {t:e.t,bg:FE[e.k0]}])}}
+  f.entete(null)}
+ /* extincteurs à remplacer : liste et nombre par agent et contenance, pour la commande */
+ const R=it.filter(x=>x.s.rk==="late"||x.s.rk==="soon").sort((a,b)=>a.s.r<b.s.r?-1:a.s.r>b.s.r?1:0);
+ if(R.length){const W2=[10,18,20,22,14,16],nb=new Map();for(const{m}of R){const l=m.agent?[m.agent,m.cap,surRoues(m)?"sur roues":""].filter(Boolean).join(" "):"Agent non précisé";nb.set(l,(nb.get(l)||0)+1)}
+  f.need(80);f.y+=8;f.bande("EXTINCTEURS À REMPLACER (DURÉE DE VIE DÉPASSÉE OU DANS LES "+AVANT+" MOIS)","#c00000");f.entete(()=>f.ligne(W2,["N°","Site","Emplacement","Agent et contenance","Mise en service","À remplacer avant"].map(t=>({t:gras(t),bg:TETE}))));
+  for(const{m,s:e}of R)f.ligne(W2,[gras(m.num||"–"),sNom(m.site)||"–",m.lieu||"–",detailE(m)||"–",fr(m.mes),{t:fr(e.r),bg:e.rk==="late"?FE.late:FE.soon}]);f.entete(null);
+  f.bloc(()=>{f.y+=4;f.ligne([100],[["Remplacements à prévoir : ",...[...nb].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"fr")).flatMap(([l,n],i)=>[i?" ; ":"",gras(n+" × "),l])]])})}
+ return f.fin("Matériel incendie, édité le "+fr(auj()))}
+const nomF=()=>"materiel-incendie-"+(FSite&&FSite!=="-"?slug(sNom(FSite))+"-":"")+auj();
+let fermeP=()=>{};
+async function planche(c,nom,o={}){fermeP();if(LOGO)try{const i=new Image();i.src=LOGO;await i.decode()}catch{}
+ let box=$("printSheet");if(!box){box=document.createElement("div");box.id="printSheet";document.body.append(box)}
+ const pa=c.pages[0].w>c.pages[0].h;box.classList.toggle("pa",pa);box.innerHTML=`<div class="pbar"><button class="btn pri" id="pbP">Imprimer</button>${DL?'<button class="btn" id="pbD">PDF</button>':""}<button class="btn" id="pbF">Fermer</button></div>`+toSvg(c);
+ const st=document.createElement("style");st.textContent="@page{size:A4 "+(pa?"landscape":"portrait")+";margin:0}";document.head.append(st);box.classList.add("open");document.body.classList.add("printing");box.scrollTop=0;
+ const key=e=>{if(e.key==="Escape"&&!$("dlg").open)fermeP()};document.addEventListener("keydown",key);fermeP=()=>{document.removeEventListener("keydown",key);document.body.classList.remove("printing");box.classList.remove("open");box.innerHTML="";st.remove();fermeP=()=>{}};
+ /* sur ordinateur, print() attend la fermeture de la boîte de dialogue : on referme l'aperçu ; sur téléphone il rend la main aussitôt : l'aperçu reste */
+ const run=async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const t0=performance.now();window.print();if(performance.now()-t0>1500)fermeP()};
+ $("pbP").onclick=run;$("pbF").onclick=()=>fermeP();if($("pbD"))$("pbD").onclick=e=>sortie(e.currentTarget,"pdf",()=>c,nom);if(o.auto)await run()}
+async function sortie(bt,mode,make,n,o){const t=bt.textContent;bt.disabled=true;bt.textContent=mode==="pdf"?"Création du PDF…":"Préparation…";let m=t;try{const c=await make();if(mode==="pdf"){const d=c.octets||(c.octets=await toPdf(c));await DL.save({filename:n+".pdf",data:d});m="PDF prêt ✓"}else await planche(c,n,{auto:1,...o})}catch(e){m=e&&e.code==="declined"?t:mode==="pdf"?"Export impossible":"Impression indisponible"}if(bt.isConnected){bt.textContent=m;setTimeout(()=>{bt.textContent=t;bt.disabled=false},m===t?0:1800)}}
 /* bloc « Sites » : liste, renommer, supprimer, ajouter */
 function drawSit(){const L=sorted(),n=id=>D.materiel.filter(m=>m.site===id).length;
  $("sit").innerHTML=`<p class="cnt">Un site regroupe ses équipements dans la liste (bâtiment, antenne, résidence…). Renommer un site le renomme partout.</p>`
@@ -249,9 +335,11 @@ function controle(id){const m=D.materiel.find(x=>x.id===id);if(!m)return;ferme()
  +L.map((x,i)=>`<label class="tr"><input type="checkbox" data-c="${i}"><span>${esc(x)}</span></label>`).join("")
  +`<label class="f" for="cNote">Note</label><input id="cNote" maxlength="300" autocomplete="off"><div class="bar" style="margin-top:14px"><button class="btn go" data-a="cok">Valider le contrôle</button><button class="btn" data-a="cno">Annuler</button></div>`;
  c.hidden=false;c.scrollIntoView({block:"start"})}
+
 /* ---------- actions ---------- */
 const A={
-add(){form("")},edit(b){form(b.dataset.id)},chk(b){controle(b.dataset.id)},fno:ferme,cno:ferme,impr(){window.print()},
+add(){form("")},edit(b){form(b.dataset.id)},chk(b){controle(b.dataset.id)},fno:ferme,cno:ferme,
+impr(b){sortie(b,"print",rapport,nomF())},pdf(b){if(DL)sortie(b,"pdf",rapport,nomF())},
 fs(b){FS=FS===b.dataset.v?"":b.dataset.v;FR=false;draw()},frp(){FR=!FR;FS="";draw()},
 fsave(){const id=$("form").dataset.id,v=$("fDer").value,der=jr(v),num=$("fNum").value.trim(),lieu=$("fLieu").value.trim();
  if(!num&&!lieu)return toast("Indiquer au moins un numéro ou un emplacement.");
@@ -306,7 +394,7 @@ addEventListener("storage",e=>{if(e.key===CLE&&document.hidden){const d=lire();i
 /* ---------- démarrage ---------- */
 $("fTy").innerHTML=`<option value="">Tous les types</option>`+Object.keys(TYPES).map(k=>`<option>${esc(k)}</option>`).join("");
 D=lire()||D;drawSit();draw();
-(async()=>{try{DL=window.claude?await claude.use("downloads"):null}catch{}})();
+(async()=>{try{DL=window.claude?await claude.use("downloads"):null}catch{}if(DL)$("bPdf").hidden=false})();
 }
 </script>
 </body>

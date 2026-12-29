@@ -10,7 +10,7 @@ a.card:active{background:#e9eef7}a.card .ic{font-size:34px;line-height:1;flex:no
 a.card b{display:block;font-size:18px;color:var(--navy)}a.card span.d{display:block;color:var(--mut);font-size:14px;margin-top:2px}
 a.card .ic{position:relative}a.card .ic svg{display:block;width:1em;height:1em;margin:0 auto}a.card .ic i{position:absolute;right:-7px;bottom:-7px;font-style:normal;font-size:20px;line-height:1;background:var(--card);border-radius:50%;padding:3px;box-shadow:0 0 0 1px var(--line)}
 a.card .go{margin-left:auto;font-size:26px;color:var(--navy);flex:none}
-.sec{margin:20px 2px 10px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.sec:first-child{margin-top:4px}
+.sec{margin:20px 2px 10px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.sec:first-child{margin-top:4px}.col>.sec:first-child{margin-top:20px}
 .note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:18px 0 0;font-size:14px;color:var(--mut)}.note b{color:var(--ink)}
 .note p{margin:6px 0}.ok{color:#1e7b34;font-weight:600}.warn{color:#b45309;font-weight:600}
 button{font:inherit;font-weight:600;border:0;border-radius:10px;background:var(--navy);color:#fff;padding:12px 16px;width:100%;margin-top:8px}
@@ -30,7 +30,9 @@ button:disabled{opacity:.55}button.b2{background:var(--card);color:var(--navy);b
 <header><h1><img class="fs-logo" src="icon-192.png" alt="" width="34" height="34"><span>Fiches pratiques</span></h1></header>
 <main>
 <div class="box of" id="bienv" hidden></div>
+<section class="col col-f">
 <h2 class="sec">Fiches</h2>
+<div class="grille">
 <a class="card" href="bilan.html"><span class="ic">🩺</span><span><b>Fiche bilan secouriste</b><span class="d">Remplir la fiche et l'exporter en PDF</span></span><span class="go">›</span></a>
 <a class="card" href="refus.html"><span class="ic">📝</span><span><b>Fiche refus de prise en charge</b><span class="d">Remplir la fiche et l'exporter en PDF</span></span><span class="go">›</span></a>
 <a class="card" href="trousses.html"><span class="ic"><svg viewBox="2 2 60 60" aria-hidden="true"><path d="M23.5 17v-4a5 5 0 0 1 5-5h7a5 5 0 0 1 5 5v4" fill="none" stroke="#1e6b38" stroke-width="4.5"/><rect x="4" y="15" width="56" height="42" rx="9" fill="#2e9e4f"/><path d="M4 26.5h56" stroke="#237f3f" stroke-width="2.5"/><rect x="27.5" y="31" width="9" height="22" rx="1.8" fill="#fff"/><rect x="21" y="37.5" width="22" height="9" rx="1.8" fill="#fff"/></svg></span><span><b>Inventaire des trousses</b><span class="d">Créer ses trousses et contrôler leur contenu</span></span><span class="go">›</span></a>
@@ -38,6 +40,9 @@ button:disabled{opacity:.55}button.b2{background:var(--card);color:var(--navy);b
 <a class="card" href="evacuation.html"><span class="ic">🚨</span><span><b>Exercices d'évacuation</b><span class="d">Chronométrer un exercice et faire son rapport</span></span><span class="go">›</span></a>
 <a class="card" href="controles.html"><span class="ic">📋</span><span><b>Contrôles réglementaires</b><span class="d">Suivre les vérifications périodiques et leurs échéances</span></span><span class="go">›</span></a>
 <a class="card" href="materiel.html"><span class="ic">🧯</span><span><b>Matériel incendie</b><span class="d">Vérifier chaque équipement et suivre ses échéances</span></span><span class="go">›</span></a>
+</div>
+</section>
+<aside class="col col-a">
 <h2 class="sec">Sauvegarde</h2>
 <div class="box" id="tout">
 <b>Sauvegarde de toutes les fiches</b>
@@ -48,7 +53,7 @@ button:disabled{opacity:.55}button.b2{background:var(--card);color:var(--navy);b
 <p class="d" id="dTout"></p>
 <div class="sep"></div>
 <b class="t">Reprendre une sauvegarde de toutes les fiches</b>
-<p class="d">Sur un nouveau téléphone, par exemple. Seules les fiches contenues dans le fichier sont remplacées.</p>
+<p class="d">Sur un nouvel appareil, par exemple. Seules les fiches contenues dans le fichier sont remplacées.</p>
 <input type="file" id="fTout" accept=".json,application/json" hidden>
 <button id="bChoix" type="button" class="b2">Choisir le fichier…</button>
 <div id="pTout" hidden><p class="d" id="tTout" style="color:var(--ink)"></p><ul class="tl" id="il"></ul>
@@ -62,10 +67,11 @@ button:disabled{opacity:.55}button.b2{background:var(--card);color:var(--navy);b
 <div class="note">
 <p id="off">Mode hors connexion : vérification…</p>
 <p id="sto"></p>
-<p><b>Vos saisies restent sur ce téléphone</b> et ne sont envoyées nulle part. Exportez-les régulièrement (« Exporter toutes les fiches » ci-dessus) pour en garder une copie.</p>
+<p><b>Vos saisies restent sur cet appareil</b> et ne sont envoyées nulle part. Exportez-les régulièrement (« Exporter toutes les fiches » ci-dessus) pour en garder une copie.</p>
 <button id="inst" hidden>Installer sur l'écran d'accueil</button>
 <p id="ios" hidden>iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p>
 </div>
+</aside>
 </main>
 <script>
 (function(){var $=function(i){return document.getElementById(i)};
@@ -154,12 +160,12 @@ button:disabled{opacity:.55}button.b2{background:var(--card);color:var(--navy);b
   i.onload=function(){URL.revokeObjectURL(u);var W=i.naturalWidth,H=i.naturalHeight;if(!W||!H){ko(new Error("Image illisible."));return}var k=Math.min(1,600/W,300/H),d="";
    for(var t=0;t<6;t++){var w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k)),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(i,0,0,w,h);d=c.toDataURL("image/png");if(d.length<600000)break;k*=.7}
    if(d.length>=600000||d.indexOf("data:image/png;base64,")!==0){ko(new Error("Cette image est trop lourde."));return}ok(d)};
-  i.onerror=function(){URL.revokeObjectURL(u);ko(new Error("Image illisible sur ce téléphone : essayez une image PNG ou JPG."))};i.src=u})}
+  i.onerror=function(){URL.revokeObjectURL(u);ko(new Error("Image illisible sur cet appareil : essayez une image PNG ou JPG."))};i.src=u})}
  function formOrg(msg){var first=!vu()&&orgVide(orgLu()),box=first?$("bienv"):$("org");
   $("bienv").hidden=!first;$("bienv").textContent="";$("org").textContent="";$("org").hidden=$("hOrg").hidden=first;
   var o=orgLu(),lg=o.logo;
   box.appendChild(el("b",null,first?"Bienvenue":"Nom et logo de l'organisme"));
-  box.appendChild(el("p","d",first?"Le nom de votre organisme et son logo (facultatifs) apparaîtront sur les PDF. Ils restent sur ce téléphone.":"Ils restent sur ce téléphone et apparaissent sur les PDF."));
+  box.appendChild(el("p","d",first?"Le nom de votre organisme et son logo (facultatifs) apparaîtront sur les PDF. Ils restent sur cet appareil.":"Ils restent sur cet appareil et apparaissent sur les PDF."));
   var l1=el("label",null,"Nom de l'organisme"),nm=el("input");l1.htmlFor="oNom";nm.type="text";nm.id="oNom";nm.maxLength=120;nm.autocomplete="organization";nm.value=o.nom;
   var l2=el("label",null,"Logo (facultatif)"),zone=el("div","lg"),im=el("div","im"),fi=el("input"),bc=el("button","b2","Choisir une image…"),br=el("button","b2","Retirer le logo");
   fi.type="file";fi.accept="image/*";fi.hidden=true;fi.id="oFile";bc.type=br.type="button";bc.id="oPick";br.id="oDel";
@@ -171,7 +177,7 @@ button:disabled{opacity:.55}button.b2{background:var(--card);color:var(--navy);b
   br.onclick=function(){lg="";montre();m.className="msg";m.textContent="Logo retiré : touchez « Enregistrer »."};
   zone.appendChild(im);zone.appendChild(bc);zone.appendChild(br);
   var bs=el("button",null,"Enregistrer");bs.type="button";bs.id="oSave";
-  bs.onclick=function(){var n=nm.value.replace(/\s+/g," ").trim();if(!orgEcrit({nom:n,logo:lg})){m.className="msg warn";m.textContent="Enregistrement impossible : la mémoire du téléphone est pleine.";return}
+  bs.onclick=function(){var n=nm.value.replace(/\s+/g," ").trim();if(!orgEcrit({nom:n,logo:lg})){m.className="msg warn";m.textContent="Enregistrement impossible : la mémoire de l'appareil est pleine.";return}
    formOrg(n||lg?"Enregistré ✓ : "+(n&&lg?"le nom et le logo apparaîtront":n?"le nom apparaîtra":"le logo apparaîtra")+" sur les prochains PDF.":"Enregistré ✓ : aucun nom ni logo.");liste()};
   box.appendChild(l1);box.appendChild(nm);box.appendChild(l2);box.appendChild(zone);box.appendChild(fi);
   if(!first)box.appendChild(el("p","d","Le logo s'imprime sur les PDF des exercices d'évacuation, des contrôles, des formations et des trousses, et sur l'impression du matériel. Le nom remplit la case « Entreprise / établissement » de la fiche bilan."));
@@ -217,7 +223,7 @@ button:disabled{opacity:.55}button.b2{background:var(--card);color:var(--navy);b
    var li=el("li",ferme(f.p)?"l":"oui");li.appendChild(el("span","n",f.n));if(ferme(f.p))verrou(li,f,apercu);else li.appendChild(el("span","pill",c));ul.appendChild(li)});
   var og=orgPropre(o.organisme);if(og){n++;var li=el("li","oui");li.appendChild(el("span","n","Organisme"));li.appendChild(el("span","pill",orgTxt(og)));ul.appendChild(li)}
   if(!n){rien();msgI("Ce fichier ne contient aucune fiche à reprendre.","warn");return}
-  var d=new Date(o.date);$("tTout").textContent=(isNaN(d)?"Sauvegarde":"Sauvegarde du "+quand(d))+" : ces fiches seront remplacées sur ce téléphone. Les autres ne changent pas.";$("pTout").hidden=false}
+  var d=new Date(o.date);$("tTout").textContent=(isNaN(d)?"Sauvegarde":"Sauvegarde du "+quand(d))+" : ces fiches seront remplacées sur cet appareil. Les autres ne changent pas.";$("pTout").hidden=false}
  /* une fiche, ouverte dans une page cachée, importe sa partie avec son propre import */
  function dansFiche(f,txt){return new Promise(function(ok,ko){var fr=el("iframe"),t0=Date.now(),iv=0,fini=false;
   fr.setAttribute("aria-hidden","true");fr.tabIndex=-1;fr.style.cssText="position:absolute;left:-9999px;top:0;width:400px;height:300px;border:0;visibility:hidden";

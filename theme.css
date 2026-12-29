@@ -79,3 +79,75 @@ a.card:active,.bar button:active{transform:scale(.985)}
 .sg{transition:--p .45s ease-out,border-color .3s ease,background-color .3s ease}
 .it{transition:border-color .25s ease,background-color .25s ease}
 }
+
+/* ===== Ordinateur (écran d'au moins 1024 points de large) =====
+   Fiches : bandeau fixe en haut (posé par app.js) avec l'accueil et toutes les fiches, contenu plus large,
+   champs courts sur deux colonnes dans les fiches bilan et refus.
+   Accueil : fiches en tuiles sur 4 colonnes, sauvegarde et organisme côte à côte en dessous.
+   Téléphone, tablette, PDF et impression ne changent pas. */
+.fs-nav{display:none}
+@media screen and (min-width:1024px){
+:root{--larg:1080px}
+
+/* bandeau du haut */
+.fs-nav{display:flex;align-items:stretch;gap:2px;position:fixed;top:0;left:0;right:0;z-index:30;box-sizing:border-box;height:62px;padding:0 max(24px,calc((100% - 1240px) / 2));background:var(--card);border-bottom:1px solid var(--line);font:600 14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.fs-nav a{position:relative;box-sizing:border-box;display:flex;align-items:center;gap:8px;height:62px;margin:0;padding:0 13px;border:0;border-radius:0;white-space:nowrap;color:var(--ink);text-decoration:none;transition:background-color .15s ease,color .2s ease}
+.fs-nav a:hover{background:var(--chip)}
+.fs-nav a[aria-current=page]{color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.fs-nav.ind a[aria-current=page]{box-shadow:none}
+.fs-nav-ind{position:absolute;left:0;bottom:0;height:3px;width:0;border-radius:3px 3px 0 0;background:var(--acc);pointer-events:none}
+.fs-nav-ind.anim{transition:transform .22s cubic-bezier(.3,.8,.3,1),width .22s cubic-bezier(.3,.8,.3,1)}
+.fs-nav a.fs-nav-t{gap:10px;margin-right:auto;padding:0 18px 0 0;font-size:17px;font-weight:700}
+.fs-nav a.fs-nav-t:hover{background:none}
+.fs-nav a.fs-nav-t img{width:30px;height:30px;flex:none}
+.fs-nav .fs-nav-ic{flex:none;width:22px;height:auto;min-width:0;min-height:0;font-size:20px;line-height:1;text-align:center;color:var(--mut);transition:color .2s ease}
+.fs-nav .fs-nav-ic svg{display:block;width:1em;height:1em;margin:0 auto}
+.fs-nav a[aria-current=page] .fs-nav-ic{color:var(--acc)}
+.fs-nav .fs-nav-n{display:none}
+.fs-nav a[data-c]:not(.fs-nav-t)::after{content:attr(data-c)}
+.fs-nav .fs-pt{position:absolute;left:30px;top:17px;width:8px;height:8px;border-radius:50%;background:#d97706;box-shadow:0 0 0 2px var(--card)}
+.fs-nav .fs-pt.r{background:#c71414}.fs-nav .fs-pt.l{background:#8a96a8}
+
+/* fiches : contenu centré sous le bandeau */
+html:not([data-hub]) body{max-width:none!important;margin:0!important;padding:100px max(40px,calc((100% - var(--larg)) / 2)) 72px!important}
+a.fs-home{display:none!important}
+body>h1{text-align:left!important;font-size:26px!important;margin:4px 0 6px!important}
+body>.sub,body>p.sub{text-align:left!important;font-size:14px}
+.bar{justify-content:flex-start}
+.bar button{flex:0 1 auto!important;padding-inline:18px!important}
+.bar button.w{width:auto!important}
+details:not(details details)>summary{cursor:pointer}
+details:not(details details)>summary:hover{filter:brightness(.98)}
+dialog{max-width:620px!important}
+
+/* fiches bilan et refus : les champs courts se rangent deux par deux ; textes longs, listes de choix et schémas gardent toute la largeur */
+:is([data-fs=bilan],[data-fs=refus]) details .b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;align-items:start}
+:is([data-fs=bilan],[data-fs=refus]) details .b>*{grid-column:1/-1}
+:is([data-fs=bilan],[data-fs=refus]) details .b>div:not([class]):has(label):not(:has(textarea,canvas,svg,.ch,.row,button:nth-of-type(4))){grid-column:auto}
+:is([data-fs=bilan],[data-fs=refus]) details .b .row{column-gap:28px}
+[data-fs=bilan] details .b>svg{max-width:520px;justify-self:center}
+:is([data-fs=bilan],[data-fs=refus]) details .b>canvas{max-width:640px}
+
+/* accueil : tuiles sur 4 colonnes, puis sauvegarde et organisme côte à côte */
+[data-hub] header{box-sizing:border-box;max-width:1240px;margin:0 auto;padding:40px 40px 6px!important}
+[data-hub] header h1{font-size:28px!important}
+[data-hub] main{max-width:1240px!important;box-sizing:border-box;padding:4px 40px 64px!important}
+[data-hub] .grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+[data-hub] .grille a.card{flex-direction:column;align-items:flex-start;gap:14px;margin:0!important;padding:22px 20px!important;min-height:178px!important}
+[data-hub] .grille a.card .go{display:none}
+[data-hub] .grille a.card .ic{width:auto;font-size:38px}
+[data-hub] a.card:hover{border-color:var(--acc)!important}
+[data-hub] .col-a{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:start;margin-top:14px}
+[data-hub] .col-a>.sec:first-child{grid-column:1;grid-row:1}
+[data-hub] #tout{grid-column:1;grid-row:2 / span 2}
+[data-hub] #hOrg{grid-column:2;grid-row:1}
+[data-hub] #org{grid-column:2;grid-row:2}
+[data-hub] .col-a>.note{grid-column:2;grid-row:3}
+[data-hub] .col-a .box{padding:18px}
+}
+/* petit écran d'ordinateur : le bandeau ne montre que les icônes (le nom de la fiche ouverte reste), l'accueil passe sur 3 colonnes */
+@media screen and (min-width:1024px) and (max-width:1279px){
+.fs-nav a:not([aria-current=page]):not(.fs-nav-t)::after{content:none}
+.fs-nav a{padding:0 12px}
+[data-hub] .grille{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
