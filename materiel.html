@@ -80,6 +80,12 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:380px;width:calc(100% 
  details.bl>summary{background:#fff!important;color:#000!important;border-bottom:2px solid #000}details.bl>summary::after{display:none}.bd{background:#fff!important;color:#000!important;border:1px solid #555}.g{color:#000}.sg .eq{background:#fff}}
 /* « Ajouter un équipement » sur toute la largeur, « Exporter en PDF » et « Imprimer » côte à côte en dessous */
 body>.bar>.btn.go{flex:1 1 100%}
+.cks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 0 6px}
+.cks label{display:flex;align-items:flex-start;gap:8px;margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:400;line-height:1.25;cursor:pointer}
+.cks input{flex:none;width:19px;height:19px;margin:1px 0 0;accent-color:var(--acc)}
+.cks span{min-width:0;font-size:14px}.cks b{display:block;font-weight:600}.cks small{display:block;margin-top:1px;font-size:12px;color:var(--mut)}
+p.f{margin-bottom:4px}
+.dmc{display:inline-block;width:.8em;height:.8em;border-radius:3px;margin:0 .35em -.05em 0;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 /* aperçu avant impression et PDF, identique aux fiches « Contrôles » et « Liste inventaire » */
 #printSheet{display:none}
 #printSheet.open{display:block;position:fixed;inset:0;z-index:99;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;padding:env(safe-area-inset-top,0px) 0 24px}
@@ -122,15 +128,23 @@ const CLE=window.FS_FORM.key;
 /* ---------- types d'équipement : périodicité proposée (en mois, modifiable) et points du contrôle visuel ---------- */
 const TYPES={
  "Extincteur":{p:12,c:["Présent à sa place","Accessible, rien devant","Signalé (panneau visible)","Goupille et plomb en place","Manomètre dans le vert (si équipé)","Étiquette de vérification à jour","Pas de choc, de rouille ni de fuite","Mode d’emploi lisible"]},
+ "Couverture anti-feu":{p:12,c:["Présente à sa place, accessible et signalée","Étui fermé et intact","Languettes de tirage visibles","Pas de trace d’utilisation"]},
  "RIA":{p:12,c:["Accessible","Signalé","Tuyau bien enroulé, sans fuite","Robinet et lance en bon état","Pas de fuite au robinet d’arrêt","Mode d’emploi lisible","Étiquette de vérification à jour"]},
+ "Colonne sèche / humide":{p:12,c:["Raccord pompiers accessible et signalé","Bouchons et chaînettes en place","Prises d’étage accessibles","Coffret fermé, pas de dégradation"]},
+ "Poteau / bouche d’incendie (privé)":{p:12,c:["Accessible, rien de garé devant","Signalé et visible","Bouchons et capot en place","Pas de fuite ni de dégradation"]},
+ "Sprinkleurs (extinction à eau)":{p:12,c:["Poste de contrôle accessible","Vannes ouvertes et cadenassées","Manomètres à la bonne pression","Têtes non obstruées (stockage à distance)"]},
+ "Extinction automatique à gaz":{p:12,c:["Commande manuelle accessible et signalée","Panneaux d’avertissement en place","Bouteilles fixées, manomètres au vert","Porte du local qui se ferme"]},
  "Éclairage de sécurité":{p:12,c:["Voyant de charge allumé","Aucun voyant de défaut (orange ou jaune)","Pictogramme lisible","Fixation correcte","Pas de dégât","Étiquette de vérification à jour"]},
  "SSI (système de sécurité incendie)":{p:12,c:["Centrale accessible et dégagée","Voyant « sous tension » allumé","Aucun voyant de défaut ou de dérangement","Aucune zone hors service (sauf travaux prévus)","Clé ou code d’accès disponible","Étiquette ou rapport de vérification à jour"]},
  "Dispositif d’alarme de type 4 (DAT4)":{p:6,c:["Présent à sa place, accessible et signalé","Boîtier intact","Pile ou alimentation en état","Signal entendu partout au dernier essai"]},
  "Déclencheur manuel":{p:6,c:["Accessible et signalé","Vitre ou membrane intacte","Clé de réarmement disponible","A bien déclenché l’alarme au dernier essai"]},
+ "Détecteur de fumée (DAAF)":{p:12,c:["Présent à sa place, fixé au plafond","Voyant de fonctionnement qui clignote","Bouton test : l’alarme sonne","Ni recouvert, ni peint, ni encrassé"]},
  "Porte coupe-feu":{p:12,c:["Se ferme seule complètement","Ni calée ni bloquée ouverte","Joints et ferme-porte en bon état","Pas de dégradation"]},
  "Désenfumage":{p:12,c:["Commande accessible et signalée","Consigne de manœuvre affichée et lisible","Ouvrants non obstrués","Pas de dégradation visible"]},
+ "Clapet coupe-feu":{p:12,c:["Trappe de visite accessible","Clapet en position ouverte (attente)","Pas de dégradation visible"]},
  "Plan d’évacuation / consigne":{p:12,c:["Affiché et lisible","À jour (locaux, issues)","Repère « Vous êtes ici » juste","Numéros d’urgence affichés"]},
  "Issue de secours":{p:1,c:["Passage libre sur toute la largeur","Porte qui s’ouvre facilement vers la sortie","Signalisation et éclairage de sécurité visibles"]},
+ "Coupure d’urgence (gaz, électricité)":{p:12,c:["Accessible et dégagée","Signalée (pancarte, plan)","Position ouverte ou fermée lisible","Pas de dégradation"]},
  "Autre":{p:12,c:["Présent","Accessible","En bon état"]}},STA=["OK","Anomalie","Hors service"];
 /* types retirés : les équipements déjà saisis (et les sauvegardes importées) passent au type qui les remplace */
 const ANCIENS={"Alarme / déclencheur manuel":"Déclencheur manuel","Éclairage de sécurité (BAES)":"Éclairage de sécurité"};
@@ -148,10 +162,58 @@ const RIA_DN=["DN 19","DN 25","DN 33"],RIA_LG=["20 m","30 m"];
 const TB="Éclairage de sécurité",BL_TY=["BAES","BAEH","BA (bloc d’ambiance)"],BL_TE=["SATI","Non SATI"],BL_AU=["1 h","5 h"];
 /* ---------- désenfumage : naturel ou mécanique, élément, commande, pilotage par le SSI ---------- */
 const TD="Désenfumage",DS_TY=["Naturel","Mécanique"],DS_EL=["Exutoire","Ouvrant","Volet"],DS_CO=["Manuelle","Pneumatique","Électrique"],DS_SSI=["Oui","Non"];
-/* points du contrôle visuel : la cartouche CO₂ ne concerne que la commande pneumatique */
-const points=m=>m.type===TD&&m.cmd==="Pneumatique"?[...TYPES[TD].c,"Cartouche CO₂ en place"]:TYPES[m.type].c;
-const caracTx=m=>m.type===TD?[m.dsf,m.elt&&m.elt.toLowerCase(),m.cmd&&"commande "+m.cmd.toLowerCase(),m.ssi==="Oui"?"piloté par le SSI":m.ssi==="Non"?"non piloté par le SSI":""].filter(Boolean).join(", "):m.type==="RIA"?[m.dn,m.lg&&"tuyau "+m.lg].filter(Boolean).join(", "):m.type===TB?[m.bloc,m.sati,m.auto&&"autonomie "+m.auto].filter(Boolean).join(", "):"";
-const avecMes=m=>m.type==="RIA"||m.type===TB||m.type===TD;
+/* ---------- déclencheur manuel : couleur selon l'usage, mécanisme, raccordement, capot ---------- */
+const TM="Déclencheur manuel",DM_CO={"Rouge":{u:"alarme incendie",c:"#d42020"},"Vert":{u:"déverrouillage d’issue de secours",c:"#1e8a3c"},"Jaune":{u:"commande d’extinction automatique",c:"#e8b800"},"Bleu":{u:"extinction CO₂ ou gaz inertes",c:"#1f5fb4"},"Blanc":{u:"arrêt d’urgence, coupure, désenfumage",c:"#ffffff"},"Orange":{u:"alarme générale",c:"#ef7d14"},"Noir":{u:"PPMS, attentat",c:"#1d1d1d"}},
+ DM_ME=["Membrane réarmable","Vitre à briser"],DM_RE=["SSI","DAT4","Autre"],DM_CA=["Oui","Non"];
+const dmCoul=m=>m.coul?m.coul+" ("+DM_CO[m.coul].u+")":"";
+/* ---------- SSI : catégorie, équipement d'alarme, équipements qui le composent, fonctions mises en sécurité ---------- */
+const TS="SSI (système de sécurité incendie)",SS_CA=["A","B","C","D","E"],SS_EA=["Type 1","Type 2a","Type 2b","Type 3","Type 4"],
+ SS_EQ=[["SDI","système de détection incendie"],["ECS","équipement de contrôle et de signalisation"],["CMSI","centralisateur de mise en sécurité incendie"],["UGA","unité de gestion d’alarme"],["UCMC","unité de commande manuelle centralisée"],["US","unité de signalisation"],["DAS","dispositifs actionnés de sécurité"],["AES","alimentation électrique de sécurité"],["DS / DL","diffuseurs sonores et lumineux"],["Tableau répétiteur","report d’alarme"]],
+ SS_FO=["Désenfumage","Compartimentage (portes coupe-feu)","Arrêt de la ventilation","Déverrouillage des issues","Rappel des ascenseurs"],SS_EQK=SS_EQ.map(x=>x[0]);
+const ssiEq=m=>m.type===TS&&m.equi.length?"Équipements : "+m.equi.join(", "):"",ssiFo=m=>m.type===TS&&m.fonc.length?"Mise en sécurité : "+m.fonc.map(x=>x.toLowerCase()).join(", "):"";
+const cases=(id,L,sel)=>`<div class="cks" id="${id}">${L.map(([k,l])=>`<label><input type="checkbox" value="${esc(k)}"${sel.includes(k)?" checked":""}><span><b>${esc(k)}</b>${l?`<small>${esc(l)}</small>`:""}</span></label>`).join("")}</div>`;
+const coches=(id,L)=>[...document.querySelectorAll("#"+id+" input:checked")].map(i=>i.value).filter(k=>L.includes(k));
+/* ---------- DAT4 : dispositif, alimentation, dernier changement de pile ---------- */
+const TA="Dispositif d’alarme de type 4 (DAT4)",DA_DI=["Boîtier autonome avec déclencheur","Sirène ou diffuseur sonore autonome","Cloche","Corne ou trompe","Sifflet","Autre"],
+ DA_AL=["Pile","Secteur avec batterie","Sans alimentation (manuel)"],DA_TX={"Pile":"à pile","Secteur avec batterie":"secteur avec batterie","Sans alimentation (manuel)":"sans alimentation (manuel)"};
+/* ---------- porte coupe-feu, plan d'évacuation, issue de secours ---------- */
+const TP="Porte coupe-feu",PF_DEG=["EI 30","EI 60","EI 90","EI 120"],PF_TY=["Battante","Coulissante","À guillotine","Rideau"],PF_VA=["1 vantail","2 vantaux"],
+ PF_FO=["Normalement fermée (ferme-porte)","Normalement ouverte (ventouse)"],PF_AS=[["SSI","SSI"],["DAD","DAD (détecteur autonome déclencheur)"],["Aucun","Non asservie"]],PF_ASK=PF_AS.map(x=>x[0]);
+const TPL="Plan d’évacuation / consigne",PL_DOC=["Plan d’évacuation","Plan d’intervention (pompiers)","Consigne de sécurité","Plan et consigne"];
+const TI="Issue de secours",IS_OU=["Barre anti-panique","Poignée ou béquille","Ventouse et déclencheur vert"],IS_UP=["1 UP","2 UP","3 UP","Plus de 3 UP"],IS_BA=["Oui","Non"];
+const optV=(L,sel)=>L.map(([k,l])=>`<option value="${esc(k)}"${k===sel?" selected":""}>${esc(l)}</option>`).join("");
+/* ---------- huit autres types : leurs champs sont décrits ici, le formulaire, la fiche, la recherche et le PDF suivent ---------- */
+const MS=["mes","Date de mise en service","Mise en service","en service depuis le"];
+const CH={
+ "Couverture anti-feu":{s:[["tail","Taille",["1 × 1 m","1,2 × 1,2 m","1,2 × 1,8 m","1,8 × 1,8 m"],x=>"taille "+x]],d:[MS]},
+ "Colonne sèche / humide":{s:[["col","Type",["Colonne sèche","Colonne humide"]]],d:[MS]},
+ "Poteau / bouche d’incendie (privé)":{s:[["pot","Type",["Poteau d’incendie","Bouche d’incendie"]],["dnp","Diamètre",["DN 80","DN 100","DN 150"]]],d:[MS]},
+ "Sprinkleurs (extinction à eau)":{s:[["spk","Type d’installation",["Sous eau","Sous air","Mixte"],x=>"installation "+x.toLowerCase()]],d:[MS]},
+ "Extinction automatique à gaz":{s:[["gaz","Agent extincteur",["CO₂","Gaz inerte (azote, argon…)","Agent chimique"]]],d:[MS]},
+ "Détecteur de fumée (DAAF)":{s:[["ali","Alimentation",["Pile 10 ans (scellée)","Pile remplaçable","Secteur avec pile de secours"]]],d:[MS,["rmp","À remplacer avant le (date sur le détecteur)","À remplacer avant le","à remplacer avant le"]]},
+ "Clapet coupe-feu":{s:[["cdeg","Degré coupe-feu",["EI 30","EI 60","EI 90","EI 120"]],["ccmd","Commande",["Fusible thermique","Électromagnétique (télécommandé)"],x=>x==="Fusible thermique"?"à fusible thermique":"électromagnétique"],["cssi","Piloté par le SSI",["Oui","Non"],x=>x==="Oui"?"piloté par le SSI":"non piloté par le SSI"]],d:[MS]},
+ "Coupure d’urgence (gaz, électricité)":{s:[["ener","Énergie",["Gaz","Électricité","Eau","Ventilation"]],["ccou","Commande",["Vanne manuelle","Bouton d’arrêt d’urgence","Électrovanne pilotée"],x=>x.toLowerCase()]],d:[]}};
+/* champs propres à ces types (la date de mise en service « mes » est commune à d'autres types : elle n'est pas remise à zéro ici) */
+const CH0=Object.fromEntries(Object.values(CH).flatMap(c=>[...c.s.map(x=>x[0]),...c.d.map(x=>x[0])]).filter(k=>k!=="mes").map(k=>[k,""]));
+const chTx=m=>{const c=CH[m.type];return c?c.s.filter(([k])=>m[k]).map(([k,,,f])=>f?f(m[k]):m[k]).join(", "):""};
+const chDates=m=>{const c=CH[m.type];return c?c.d.map(([k,,cl,pl])=>({k,cl,pl,v:m[k]})):[]};
+const chForm=v=>Object.keys(CH).map((t,i)=>`<div data-ch="${esc(t)}" ${v.type===t?"":"hidden"}>`+CH[t].s.map(([k,l,L])=>`<label class="f" for="fG${i}${k}">${esc(l)}</label><select id="fG${i}${k}"><option value="">— Choisir —</option>${opt(L,v.type===t?v[k]:"")}</select>`).join("")
+ +CH[t].d.map(([k,l])=>`<label class="f" for="fG${i}${k}">${esc(l)}</label><input id="fG${i}${k}" type="date" min="1970-01-01" max="2099-12-31" value="${esc(v.type===t?v[k]||"":"")}">`).join("")+"</div>").join("");
+/* points du contrôle visuel : la cartouche CO₂ ne concerne que la commande pneumatique ; pour un déclencheur,
+   le capot n'est contrôlé que s'il y en a un, et « l'alarme » ne concerne que les déclencheurs d'alarme (rouge, orange) */
+const points=m=>{if(m.type===TP){let L=TYPES[TP].c;if(m.vant==="2 vantaux")L=[...L,"Le vantail principal se ferme en dernier (sélecteur)"];
+  return m.asv==="SSI"||m.asv==="DAD"?[...L,"Ventouse et fermeture sur alarme fonctionnent au dernier essai"]:L}
+ if(m.type===TI&&m.ouv==="Ventouse et déclencheur vert")return[...TYPES[TI].c,"Déclencheur vert accessible et fonctionnel"];
+ if(m.type===TA){let L=TYPES[TA].c;if(m.alim==="Sans alimentation (manuel)")L=L.filter(x=>x!=="Pile ou alimentation en état");
+  return["Cloche","Corne ou trompe","Sifflet"].includes(m.disp)?L.map(x=>x==="Boîtier intact"?"En bon état":x):L}
+ if(m.type===TD&&m.cmd==="Pneumatique")return[...TYPES[TD].c,"Cartouche CO₂ en place"];
+ if(m.type===TM){let L=TYPES[TM].c;if(m.coul&&m.coul!=="Rouge"&&m.coul!=="Orange")L=L.map(x=>x==="A bien déclenché l’alarme au dernier essai"?"A bien fonctionné au dernier essai":x);return m.capot==="Oui"?[...L,"Capot de protection en place"]:L}
+ return TYPES[m.type].c};
+const caracTx=m=>CH[m.type]?chTx(m):m.type===TP?[m.deg,m.ptyp&&"porte "+m.ptyp.toLowerCase(),m.vant,m.fct&&(m.fct.startsWith("Normalement fermée")?"normalement fermée":"fermée sur alarme (ventouse)"),{SSI:"asservie au SSI",DAD:"asservie à un DAD",Aucun:"non asservie"}[m.asv]].filter(Boolean).join(", ")
+ :m.type===TPL?m.doc
+ :m.type===TI?[m.ouv==="Ventouse et déclencheur vert"?"Verrouillage par ventouse et déclencheur vert":m.ouv,m.up&&(m.up==="1 UP"?"1 unité de passage":m.up==="Plus de 3 UP"?"plus de 3 unités de passage":m.up.replace(" UP"," unités de passage")),m.baes==="Oui"?"signalée par un BAES":m.baes==="Non"?"sans BAES":""].filter(Boolean).join(", ")
+ :m.type===TA?[m.disp,m.alim&&DA_TX[m.alim]].filter(Boolean).join(", "):m.type===TS?[m.cat&&"catégorie "+m.cat,m.ea&&"équipement d’alarme "+m.ea.toLowerCase()].filter(Boolean).join(", "):m.type===TM?[dmCoul(m),m.meca&&m.meca.toLowerCase(),m.relie&&(m.relie==="Autre"?"relié à un autre système":"relié au "+m.relie),m.capot==="Oui"?"avec capot":m.capot==="Non"?"sans capot":""].filter(Boolean).join(", "):m.type===TD?[m.dsf,m.elt&&m.elt.toLowerCase(),m.cmd&&"commande "+m.cmd.toLowerCase(),m.ssi==="Oui"?"piloté par le SSI":m.ssi==="Non"?"non piloté par le SSI":""].filter(Boolean).join(", "):m.type==="RIA"?[m.dn,m.lg&&"tuyau "+m.lg].filter(Boolean).join(", "):m.type===TB?[m.bloc,m.sati,m.auto&&"autonomie "+m.auto].filter(Boolean).join(", "):"";
+const avecMes=m=>m.type==="RIA"||m.type===TB||m.type===TD||m.type===TS||m.type===TA||m.type===TP;
 const capsDe=a=>Object.hasOwn(AGENTS,a)?[...AGENTS[a].p,...AGENTS[a].r]:[],surRoues=m=>Object.hasOwn(AGENTS,m.agent)&&AGENTS[m.agent].r.includes(m.cap);
 /* ---------- dates ---------- */
 const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),auj=()=>iso(new Date()),fr=s=>s?s.split("-").reverse().join("/"):"",dt=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)},ecart=s=>Math.round((dt(s)-dt(auj()))/864e5);
@@ -161,7 +223,15 @@ const dans=j=>j<0?"en retard de "+pl(-j,"jour"):j===0?"aujourd'hui":"dans "+pl(j
 /* ---------- données ; relecture (appareil ou fichier) : seuls les éléments bien formés sont gardés ---------- */
 const ISO=/^\d{4}-\d\d-\d\d$/,IDS=/^[\w-]{1,40}$/,tx=(v,n=300)=>v==null||typeof v==="object"?"":String(v).trim().slice(0,n),jr=v=>typeof v==="string"&&ISO.test(v)&&v>="2000"&&v<"2100"&&iso(dt(v))===v?v:"";
 const jm=v=>typeof v==="string"&&ISO.test(v)&&v>="1970"&&v<"2100"&&iso(dt(v))===v?v:"";
-const ext=(t,m)=>{const z={agent:"",cap:"",mes:"",vie:null,dn:"",lg:"",bloc:"",sati:"",auto:"",dsf:"",elt:"",cmd:"",ssi:""};
+const ext=(t,m)=>{if(Object.hasOwn(CH,t)){const c=CH[t],o={agent:"",cap:"",mes:"",vie:null};for(const[k,,L]of c.s)o[k]=L.includes(m[k])?m[k]:"";for(const[k]of c.d)o[k]=jm(m[k]);return o}
+ const z={agent:"",cap:"",mes:"",vie:null,dn:"",lg:"",bloc:"",sati:"",auto:"",dsf:"",elt:"",cmd:"",ssi:"",coul:"",meca:"",relie:"",capot:"",cat:"",ea:"",equi:[],fonc:[],disp:"",alim:"",pile:"",deg:"",ptyp:"",vant:"",fct:"",asv:"",doc:"",maj:"",ouv:"",up:"",baes:""};
+ const de=(v,L)=>L.includes(v)?v:"";
+ if(t===TP)return{...z,deg:de(m.deg,PF_DEG),ptyp:de(m.ptyp,PF_TY),vant:de(m.vant,PF_VA),fct:de(m.fct,PF_FO),asv:de(m.asv,PF_ASK),mes:jm(m.mes)};
+ if(t===TPL)return{...z,doc:de(m.doc,PL_DOC),maj:jm(m.maj)};
+ if(t===TI)return{...z,ouv:de(m.ouv,IS_OU),up:de(m.up,IS_UP),baes:de(m.baes,IS_BA)};
+ if(t===TA){const al=DA_AL.includes(m.alim)?m.alim:"";return{...z,disp:DA_DI.includes(m.disp)?m.disp:"",alim:al,pile:al==="Pile"?jm(m.pile):"",mes:jm(m.mes)}}
+ if(t===TS){const L=(a,K)=>Array.isArray(a)?K.filter(k=>a.includes(k)):[];return{...z,cat:SS_CA.includes(m.cat)?m.cat:"",ea:SS_EA.includes(m.ea)?m.ea:"",equi:L(m.equi,SS_EQK),fonc:L(m.fonc,SS_FO),mes:jm(m.mes)}}
+ if(t===TM)return{...z,coul:Object.hasOwn(DM_CO,m.coul)?m.coul:"",meca:DM_ME.includes(m.meca)?m.meca:"",relie:DM_RE.includes(m.relie)?m.relie:"",capot:DM_CA.includes(m.capot)?m.capot:""};
  if(t===TD)return{...z,dsf:DS_TY.includes(m.dsf)?m.dsf:"",elt:DS_EL.includes(m.elt)?m.elt:"",cmd:DS_CO.includes(m.cmd)?m.cmd:"",ssi:DS_SSI.includes(m.ssi)?m.ssi:"",mes:jm(m.mes)};
  if(t==="RIA")return{...z,dn:RIA_DN.includes(m.dn)?m.dn:"",lg:RIA_LG.includes(m.lg)?m.lg:"",mes:jm(m.mes)};
  if(t===TB)return{...z,bloc:BL_TY.includes(m.bloc)?m.bloc:"",sati:BL_TE.includes(m.sati)?m.sati:"",auto:BL_AU.includes(m.auto)?m.auto:"",mes:jm(m.mes)};
@@ -191,10 +261,13 @@ const et0=m=>{const next=m.derniere?addM(m.derniere,m.periode):"",j=next?ecart(n
  return{k:"ok",t:"À jour",next,j}};
 /* remplacement d'un extincteur : mise en service + durée de vie ; orange 6 mois avant, rouge une fois la date passée */
 const RANG={ok:0,soon:1,late:2};
-const et=m=>{const s=et0(m),r=m.mes&&m.vie?addM(m.mes,m.vie*12):"",rj=r?ecart(r):null,rk=!r||m.statut==="Hors service"?"":rj<0?"late":auj()>=addM(r,-AVANT)?"soon":"ok";
+/* le détecteur de fumée a une date de remplacement écrite dessus : elle suit les mêmes pastilles que les extincteurs */
+const TF="Détecteur de fumée (DAAF)";
+const modeleR=m=>m.type===TF?"Détecteur de fumée"+(m.ali?", "+m.ali.toLowerCase():""):m.agent?[m.agent,m.cap,surRoues(m)?"sur roues":""].filter(Boolean).join(" "):"Extincteur, agent non précisé";
+const et=m=>{const s=et0(m),r=m.type===TF?m.rmp||"":m.mes&&m.vie?addM(m.mes,m.vie*12):"",rj=r?ecart(r):null,rk=!r||m.statut==="Hors service"?"":rj<0?"late":auj()>=addM(r,-AVANT)?"soon":"ok";
  s.k0=s.k;if(rk&&RANG[rk]>RANG[s.k])s.k=rk;return Object.assign(s,{r,rj,rk,d:[s.next,r].filter(Boolean).sort()[0]||""})};
 /* ce qui correspond au site, au type et à la recherche (liste, compteurs et PDF) */
-const garde=(m,q)=>(!FT||m.type===FT)&&(!FSite||(FSite==="-"?!m.site:m.site===FSite))&&(!q||norm([m.num,m.lieu,m.detail,m.type,m.agent,m.agent.replace("₂","2"),m.cap,surRoues(m)?"sur roues":"",m.dn,m.lg,m.bloc,m.sati,m.auto,caracTx(m),sNom(m.site)].join(" ")).includes(q));
+const garde=(m,q)=>(!FT||m.type===FT)&&(!FSite||(FSite==="-"?!m.site:m.site===FSite))&&(!q||norm([m.num,m.lieu,m.detail,m.type,m.agent,m.agent.replace("₂","2"),m.cap,surRoues(m)?"sur roues":"",m.dn,m.lg,m.bloc,m.sati,m.auto,caracTx(m),ssiEq(m),ssiFo(m),sNom(m.site)].join(" ")).includes(q));
 const sNom=id=>D.sites.find(s=>s.id===id)?.n||"",parSite=(a,b)=>a.n.localeCompare(b.n,"fr"),sorted=()=>[...D.sites].sort(parSite);
 /* ---------- petits éléments ---------- */
 let tT,cb=null;const toast=m=>{$("toast").textContent=m;$("toast").hidden=false;clearTimeout(tT);tT=setTimeout(()=>$("toast").hidden=true,4200)},ask=(m,l,f)=>{$("dm").textContent=m;$("dlg").querySelector("[data-a=oui]").textContent=l;cb=f;$("dlg").showModal()};
@@ -202,9 +275,13 @@ const opt=(l,v)=>l.map(k=>`<option ${k===v?"selected":""}>${esc(k)}</option>`).j
 /* ---------- affichage ---------- */
 const carte=({m,s})=>{const c=m.controles.at(-1),de=[m.agent&&[m.agent,m.cap.replace(" ","\u00a0"),surRoues(m)?"sur\u00a0roues":""].filter(Boolean).join(" "),caracTx(m).replace(/ (?=\d|m\b)/g,"\u00a0"),m.detail].filter(Boolean).join(" · ");
  return`<div class="eq" data-st="${s.k}"><div class="t"><b>${esc(m.num||"Sans numéro")}</b><span>${esc(m.type)}</span></div>`
- +(m.lieu||de?`<p>${esc(m.lieu)}${m.lieu&&de?" · ":""}${de?`<span style="color:var(--mut)">${esc(de)}</span>`:""}</p>`:"")
+ +(m.lieu||de?`<p>${esc(m.lieu)}${m.lieu&&de?" · ":""}${de?`<span style="color:var(--mut)">${m.type===TM&&m.coul?`<i class="dmc" style="background:${DM_CO[m.coul].c}" aria-hidden="true"></i>`:""}${esc(de)}</span>`:""}</p>`:"")
  +`<span class="tag" data-st="${s.k0}">${esc(s.t)}</span>${m.statut==="Anomalie"&&s.t!=="Anomalie signalée"?'<span class="tag o">Anomalie</span>':""}${s.rk==="late"?'<span class="tag r">Durée de vie dépassée</span>':s.rk==="soon"?'<span class="tag o">Remplacement à prévoir</span>':""}`
  +(s.next&&m.statut!=="Hors service"?`<small>Dernière vérification : <b>${fr(m.derniere)}</b> · échéance le <b>${fr(s.next)}</b> (${dans(s.j)})</small>`:"")
+ +chDates(m).map(d=>`<small>${esc(d.cl)} : ${d.v?`<b>${fr(d.v)}</b>`:"à renseigner"}</small>`).join("")
+ +(m.type===TPL?`<small>Dernière mise à jour du plan : ${m.maj?`<b>${fr(m.maj)}</b>`:"à renseigner"}</small>`:"")
+ +(m.type===TA&&m.alim==="Pile"?`<small>Dernier changement de pile : ${m.pile?`<b>${fr(m.pile)}</b>`:"à renseigner"}</small>`:"")
+ +(ssiEq(m)?`<small>${esc(ssiEq(m))}</small>`:"")+(ssiFo(m)?`<small>${esc(ssiFo(m))}</small>`:"")
  +(avecMes(m)?`<small>Mise en service : ${m.mes?`<b>${fr(m.mes)}</b>`:"à renseigner"}</small>`:"")
  +(m.type==="Extincteur"?`<small>Mise en service : ${m.mes?`<b>${fr(m.mes)}</b>`:"à renseigner"}${s.r?` · à remplacer avant le <b>${fr(s.r)}</b> (${dansL(s.rj)})`:m.mes&&!m.vie?" · pas de durée de vie fixe":""}</small>`:"")
  +(c?`<small>Dernier contrôle visuel : <b>${fr(c.date)}</b>${c.ok?" · conforme":" · à revoir : "+esc(c.defauts.join(", "))}</small>`:"")+(m.remarque?`<small>Remarque : ${esc(m.remarque)}</small>`:"")
@@ -215,9 +292,9 @@ function draw(){const L=D.materiel,S=new Map(L.map(m=>[m.id,et(m)])),q=norm($("f
  /* ce qui correspond au site, au type et à la recherche ; le filtre d'état ne joue que sur la liste */
  const base=L.filter(m=>garde(m,q)),n=k=>base.filter(m=>S.get(m.id).k===k).length;
  $("sts").innerHTML=[["","Total",base.length],["late","En retard",n("late")],["soon","À suivre",n("soon")],["ok","À jour",n("ok")]].map(([k,t,c])=>`<button class="tl" ${k?`data-st="${k}"`:""} data-a="fs" data-v="${k}" aria-pressed="${FS===k&&k!==""}"><b>${c}</b>${t}</button>`).join("");
- /* extincteurs à remplacer (date passée ou dans les 6 mois) : bouton-filtre sous les compteurs */
+ /* matériel à remplacer (extincteurs et détecteurs de fumée : date passée ou dans les 6 mois) : bouton-filtre sous les compteurs */
  const aR=m=>{const k=S.get(m.id).rk;return k==="late"||k==="soon"},R=base.filter(aR),rl=R.filter(m=>S.get(m.id).rk==="late").length,bR=$("bRmp");if(!R.length)FR=false;
- bR.hidden=!R.length;bR.setAttribute("aria-pressed",FR);bR.innerHTML=`<span>Extincteurs à remplacer</span>${rl?`<i class="bd r" title="durée de vie dépassée">${rl}</i>`:""}${R.length-rl?`<i class="bd o" title="dans les 6 mois">${R.length-rl}</i>`:""}`;
+ bR.hidden=!R.length;bR.setAttribute("aria-pressed",FR);bR.innerHTML=`<span>Matériel à remplacer</span>${rl?`<i class="bd r" title="durée de vie dépassée">${rl}</i>`:""}${R.length-rl?`<i class="bd o" title="dans les 6 mois">${R.length-rl}</i>`:""}`;
  const RG={late:0,soon:1,ok:2},tri=(a,b)=>(FR?(a.s.r<b.s.r?-1:a.s.r>b.s.r?1:0):RG[a.s.k]-RG[b.s.k])||(a.s.d<b.s.d?-1:a.s.d>b.s.d?1:0)||a.m.lieu.localeCompare(b.m.lieu,"fr"),
   it=base.filter(m=>(!FS||S.get(m.id).k===FS)&&(!FR||aR(m))).map(m=>({m,s:S.get(m.id)}));
  /* par type, dans l'ordre de la liste des types */
@@ -231,14 +308,14 @@ function draw(){const L=D.materiel,S=new Map(L.map(m=>[m.id,et(m)])),q=norm($("f
   h=ordre.map(k=>{const a=g.get(k),late=a.filter(x=>x.s.k==="late").length,soon=a.filter(x=>x.s.k==="soon").length,ouvert=OP[k]??(filtre||ordre.length===1);
    return`<details class="bl sg" data-sid="${esc(k)}" ${ouvert?"open":""}><summary data-sid="${esc(k)}"><span>${esc(k?sNom(k):"Sans site")}</span><i class="bd" title="équipements">${a.length}</i>${late?`<i class="bd r" aria-label="${pl(late,"équipement")} en retard" title="en retard">${late}</i>`:""}${soon?`<i class="bd o" aria-label="${pl(soon,"équipement")} à suivre" title="à suivre">${soon}</i>`:""}</summary><div class="b">${parType(a)}</div></details>`}).join("")}
  if(FR&&it.length){/* résumé pour la commande : nombre par agent et contenance */
-  const nb=new Map();for(const{m}of it){const l=m.agent?[m.agent,m.cap,surRoues(m)?"sur roues":""].filter(Boolean).join(" "):"Agent non précisé";nb.set(l,(nb.get(l)||0)+1)}
+  const nb=new Map();for(const{m}of it){const l=modeleR(m);nb.set(l,(nb.get(l)||0)+1)}
   h=`<div class="rsm"><p>Remplacements à prévoir</p><ul>${[...nb].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"fr")).map(([l,n])=>`<li><b>${n} ×</b> ${esc(l)}</li>`).join("")}</ul></div>`+h}
  $("list").innerHTML=h;
  $("pDate").textContent="État au "+fr(auj())+" · "+pl(L.length,"équipement");
  $("savI").textContent=D.sav?"Dernier export : "+quand(D.sav)+".":"Aucun export fait depuis cet appareil.";
  window.fsRappel&&fsRappel({id:"materiel",derniere:D.sav,donnees:L.length>0});
  /* échéances pour l'accueil (pastille de couleur sur la carte de la fiche) : une par équipement vérifié */
- try{window.fsEch&&fsEch([...L.filter(m=>S.get(m.id).next&&m.statut!=="Hors service").map(m=>({d:S.get(m.id).next,l:30,g:m.type})),...L.filter(m=>S.get(m.id).rk).map(m=>({d:S.get(m.id).r,lm:AVANT,g:"Extincteur à remplacer"}))])}catch(e){}}
+ try{window.fsEch&&fsEch([...L.filter(m=>S.get(m.id).next&&m.statut!=="Hors service").map(m=>({d:S.get(m.id).next,l:30,g:m.type})),...L.filter(m=>S.get(m.id).rk).map(m=>({d:S.get(m.id).r,lm:AVANT,g:m.type===TF?"Détecteur de fumée à remplacer":"Extincteur à remplacer"}))])}catch(e){}}
 /* ---------- sorties : une composition unique, rendue en PDF (export) ou en SVG (aperçu et impression) ---------- */
 const LOGO=(window.fsOrganisme&&fsOrganisme().logo)||"",LOCAL=window.FS_FORM;
 const lib=()=>window.PDFLib?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src=LOCAL?"pdf-lib.min.js":"https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";s.onload=ok;s.onerror=ko;document.head.append(s)});
@@ -279,9 +356,9 @@ const slug=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().re
 const choix=()=>{const L=D.materiel,S=new Map(L.map(m=>[m.id,et(m)])),q=norm($("fQ").value.trim()),aR=m=>{const k=S.get(m.id).rk;return k==="late"||k==="soon"};
  const it=L.filter(m=>garde(m,q)&&(!FS||S.get(m.id).k===FS)&&(!FR||aR(m))).map(m=>({m,s:S.get(m.id)})),g=new Map();for(const x of it){const k=D.sites.length?x.m.site||"":"";(g.get(k)||g.set(k,[]).get(k)).push(x)}
  const grp=[...sorted().map(s=>s.id),""].filter(k=>g.has(k)).map(k=>({k,n:k?sNom(k):D.sites.length?"Sans site":"",ty:Object.keys(TYPES).filter(t=>g.get(k).some(x=>x.m.type===t)).map(t=>({t,a:g.get(k).filter(x=>x.m.type===t).sort(triE)}))}));
- const fs=[FSite&&["Site : ",gras(FSite==="-"?"Sans site":sNom(FSite))],FT&&["Type : ",gras(FT)],q&&["Recherche : ",gras("« "+$("fQ").value.trim()+" »")],FS&&["État : ",gras({late:"En retard",soon:"À suivre",ok:"À jour"}[FS])],FR&&[gras("Extincteurs à remplacer")]].filter(Boolean);
+ const fs=[FSite&&["Site : ",gras(FSite==="-"?"Sans site":sNom(FSite))],FT&&["Type : ",gras(FT)],q&&["Recherche : ",gras("« "+$("fQ").value.trim()+" »")],FS&&["État : ",gras({late:"En retard",soon:"À suivre",ok:"À jour"}[FS])],FR&&[gras("Matériel à remplacer")]].filter(Boolean);
  return{it,grp,fs}};
-const detailE=m=>[m.agent&&[m.agent,m.cap,surRoues(m)?"sur roues":""].filter(Boolean).join(" "),caracTx(m),avecMes(m)&&m.mes&&"en service depuis le "+fr(m.mes),m.detail].filter(Boolean).join(", ");
+const detailE=m=>[m.agent&&[m.agent,m.cap,surRoues(m)?"sur roues":""].filter(Boolean).join(" "),caracTx(m),m.type===TA&&m.pile&&"pile changée le "+fr(m.pile),m.type===TPL&&m.maj&&"mis à jour le "+fr(m.maj),...chDates(m).filter(d=>d.v&&d.k!=="rmp").map(d=>d.pl+" "+fr(d.v)),ssiEq(m),ssiFo(m),avecMes(m)&&m.mes&&"en service depuis le "+fr(m.mes),m.detail].filter(Boolean).join(", ");
 async function rapport(){const{it,grp,fs}=choix(),f=await feuille("Matériel incendie",1);f.titre("MATÉRIEL INCENDIE");
  const te=[...fs,["État au : ",gras(fr(auj()))],[gras(pl(it.length,"équipement"))]];f.ligne(te.map(()=>100/te.length),te);
  const nk=k=>it.filter(x=>x.s.k===k).length;f.y+=6;f.ligne([34,33,33],[{t:["À jour : ",gras(nk("ok"))],bg:FE.ok,c:1},{t:["À suivre : ",gras(nk("soon"))],bg:FE.soon,c:1},{t:["En retard : ",gras(nk("late"))],bg:FE.late,c:1}]);
@@ -292,14 +369,14 @@ async function rapport(){const{it,grp,fs}=choix(),f=await feuille("Matériel inc
    for(const{m,s:e}of t.a){const c=m.controles.at(-1),hs=m.statut==="Hors service";
     f.ligne(W,[gras(m.num||"–"),m.lieu||"–",detailE(m)?[detailE(m),m.remarque?" · Remarque : "+m.remarque:""]:m.remarque?"Remarque : "+m.remarque:"–",m.derniere?fr(m.derniere):"–",e.next&&!hs?fr(e.next):"–",
      c?{t:fr(c.date)+(c.ok?" · conforme":" · à revoir : "+c.defauts.join(", ")),bg:c.ok?"#ffffff":FE.soon}:"–",
-     m.type!=="Extincteur"?"–":e.r?{t:fr(e.r)+(e.rk==="late"?" · dépassée":e.rk==="soon"?" · à prévoir":""),bg:e.rk==="late"?FE.late:e.rk==="soon"?FE.soon:"#ffffff"}:m.mes&&!m.vie?"Pas de durée fixe":"Mise en service à renseigner",
+     m.type!=="Extincteur"&&m.type!==TF?"–":e.r?{t:fr(e.r)+(e.rk==="late"?" · dépassée":e.rk==="soon"?" · à prévoir":""),bg:e.rk==="late"?FE.late:e.rk==="soon"?FE.soon:"#ffffff"}:m.type===TF?"Date à renseigner":m.mes&&!m.vie?"Pas de durée fixe":"Mise en service à renseigner",
      {t:e.t,bg:FE[e.k0]}])}}
   f.entete(null)}
- /* extincteurs à remplacer : liste et nombre par agent et contenance, pour la commande */
+ /* matériel à remplacer : liste et nombre par modèle, pour la commande */
  const R=it.filter(x=>x.s.rk==="late"||x.s.rk==="soon").sort((a,b)=>a.s.r<b.s.r?-1:a.s.r>b.s.r?1:0);
- if(R.length){const W2=[10,18,20,22,14,16],nb=new Map();for(const{m}of R){const l=m.agent?[m.agent,m.cap,surRoues(m)?"sur roues":""].filter(Boolean).join(" "):"Agent non précisé";nb.set(l,(nb.get(l)||0)+1)}
-  f.need(80);f.y+=8;f.bande("EXTINCTEURS À REMPLACER (DURÉE DE VIE DÉPASSÉE OU DANS LES "+AVANT+" MOIS)","#c00000");f.entete(()=>f.ligne(W2,["N°","Site","Emplacement","Agent et contenance","Mise en service","À remplacer avant"].map(t=>({t:gras(t),bg:TETE}))));
-  for(const{m,s:e}of R)f.ligne(W2,[gras(m.num||"–"),sNom(m.site)||"–",m.lieu||"–",detailE(m)||"–",fr(m.mes),{t:fr(e.r),bg:e.rk==="late"?FE.late:FE.soon}]);f.entete(null);
+ if(R.length){const W2=[10,18,20,22,14,16],nb=new Map();for(const{m}of R){const l=modeleR(m);nb.set(l,(nb.get(l)||0)+1)}
+  f.need(80);f.y+=8;f.bande("MATÉRIEL À REMPLACER (DURÉE DE VIE DÉPASSÉE OU DANS LES "+AVANT+" MOIS)","#c00000");f.entete(()=>f.ligne(W2,["N°","Site","Emplacement","Modèle","Mise en service","À remplacer avant"].map(t=>({t:gras(t),bg:TETE}))));
+  for(const{m,s:e}of R)f.ligne(W2,[gras(m.num||"–"),sNom(m.site)||"–",m.lieu||"–",modeleR(m),m.mes?fr(m.mes):"–",{t:fr(e.r),bg:e.rk==="late"?FE.late:FE.soon}]);f.entete(null);
   f.bloc(()=>{f.y+=4;f.ligne([100],[["Remplacements à prévoir : ",...[...nb].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"fr")).flatMap(([l,n],i)=>[i?" ; ":"",gras(n+" × "),l])]])})}
  return f.fin("Matériel incendie, édité le "+fr(auj()))}
 const nomF=()=>"materiel-incendie-"+(FSite&&FSite!=="-"?slug(sNom(FSite))+"-":"")+auj();
@@ -332,7 +409,7 @@ const capOpts=(a,c)=>{const s=$("fCap"),A=Object.hasOwn(AGENTS,a)?AGENTS[a]:null
  s.disabled=false;s.innerHTML=`<option value="">—</option>`+(A.r.length?`<optgroup label="Portatif">${o(A.p)}</optgroup><optgroup label="Sur roues">${o(A.r)}</optgroup>`:o(A.p))};
 const rpl=()=>{const e=$("fRpl");if(!e)return;const mes=jm($("fMes").value),vv=$("fVie").value,v=Math.round(+vv),ok=vv!==""&&v>=1&&v<=30,r=ok&&mes?addM(mes,v*12):"";
  e.textContent=r?fr(r):!ok?"Pas de durée fixe":"Date de mise en service à indiquer";e.className="calc"+(r?(ecart(r)<0?" late":""):" vide")};
-function form(id){const m=id?D.materiel.find(x=>x.id===id):null,v=m||{type:"Extincteur",periode:TYPES.Extincteur.p,statut:"OK",site:D.sites.some(s=>s.id===FSite)?FSite:"",agent:"",cap:"",mes:"",vie:null,dn:"",lg:"",bloc:"",sati:"",auto:"",dsf:"",elt:"",cmd:"",ssi:""};ferme();const f=$("form");f.dataset.id=id||"";
+function form(id){const m=id?D.materiel.find(x=>x.id===id):null,v=m||{type:"Extincteur",periode:TYPES.Extincteur.p,statut:"OK",site:D.sites.some(s=>s.id===FSite)?FSite:"",agent:"",cap:"",mes:"",vie:null,dn:"",lg:"",bloc:"",sati:"",auto:"",dsf:"",elt:"",cmd:"",ssi:"",coul:"",meca:"",relie:"",capot:"",cat:"",ea:"",equi:[],fonc:[],disp:"",alim:"",pile:"",deg:"",ptyp:"",vant:"",fct:"",asv:"",doc:"",maj:"",ouv:"",up:"",baes:""};ferme();const f=$("form");f.dataset.id=id||"";
  const g=m&&m.type==="Extincteur"&&!m.agent?devine(m.detail):{},ag=v.agent||g.a||"",cap=v.cap||g.c||"",vie=v.agent?v.vie:ag?AGENTS[ag].v:null,
   det=g.a&&norm(v.detail).replace(/₂/g,"2").split(/[^a-z0-9]+/).filter(Boolean).every(w=>/^\d+(kg|l)?$/.test(w)||MOTS.includes(w))?"":v.detail;
  f.innerHTML=`<h2>${m?"Modifier l'équipement":"Nouvel équipement"}</h2>
@@ -351,13 +428,34 @@ function form(id){const m=id?D.materiel.find(x=>x.id===id):null,v=m||{type:"Exti
  <div id="fDs" ${v.type===TD?"":"hidden"}><div class="row"><div><label class="f" for="fDsT">Désenfumage</label><select id="fDsT"><option value="">— Choisir —</option>${opt(DS_TY,v.dsf)}</select></div><div><label class="f" for="fDsE">Élément</label><select id="fDsE"><option value="">— Choisir —</option>${opt(DS_EL,v.elt)}</select></div></div>
  <div class="row"><div><label class="f" for="fDsC">Commande</label><select id="fDsC"><option value="">— Choisir —</option>${opt(DS_CO,v.cmd)}</select></div><div><label class="f" for="fDsS">Piloté par le SSI</label><select id="fDsS"><option value="">— Choisir —</option>${opt(DS_SSI,v.ssi)}</select></div></div>
  <label class="f" for="fMesD">Date de mise en service</label><input id="fMesD" type="date" min="1970-01-01" max="2099-12-31" value="${esc(v.type===TD?v.mes:"")}"></div>
+ <div id="fDm" ${v.type===TM?"":"hidden"}><label class="f" for="fDmC">Couleur (selon l’usage)</label><select id="fDmC"><option value="">— Choisir —</option>${Object.keys(DM_CO).map(k=>`<option value="${k}"${v.coul===k?" selected":""}>${k} – ${esc(DM_CO[k].u)}</option>`).join("")}</select>
+ <label class="f" for="fDmM">Mécanisme</label><select id="fDmM"><option value="">— Choisir —</option>${opt(DM_ME,v.meca)}</select>
+ <div class="row"><div><label class="f" for="fDmR">Relié à</label><select id="fDmR"><option value="">— Choisir —</option>${opt(DM_RE,v.relie)}</select></div><div><label class="f" for="fDmP">Capot de protection</label><select id="fDmP"><option value="">— Choisir —</option>${opt(DM_CA,v.capot)}</select></div></div></div>
+ <div id="fSs" ${v.type===TS?"":"hidden"}><div class="row"><div><label class="f" for="fSsC">Catégorie</label><select id="fSsC"><option value="">— Choisir —</option>${opt(SS_CA,v.cat)}</select></div><div><label class="f" for="fSsA">Équipement d’alarme</label><select id="fSsA"><option value="">— Choisir —</option>${opt(SS_EA,v.ea)}</select></div></div>
+ <p class="f" id="lSsE">Équipements du SSI</p>${cases("fSsE",SS_EQ,v.equi)}
+ <p class="f" id="lSsF">Fonctions mises en sécurité</p>${cases("fSsF",SS_FO.map(x=>[x,""]),v.fonc)}
+ <label class="f" for="fMesS">Date de mise en service</label><input id="fMesS" type="date" min="1970-01-01" max="2099-12-31" value="${esc(v.type===TS?v.mes:"")}"></div>
+ <div id="fDa" ${v.type===TA?"":"hidden"}><label class="f" for="fDaD">Dispositif</label><select id="fDaD"><option value="">— Choisir —</option>${opt(DA_DI,v.disp)}</select>
+ <label class="f" for="fDaA">Alimentation</label><select id="fDaA"><option value="">— Choisir —</option>${opt(DA_AL,v.alim)}</select>
+ <div id="fDaPw" ${v.alim==="Pile"?"":"hidden"}><label class="f" for="fDaP">Dernier changement de pile</label><input id="fDaP" type="date" min="1970-01-01" max="2099-12-31" value="${esc(v.type===TA?v.pile:"")}"></div>
+ <label class="f" for="fMesA">Date de mise en service</label><input id="fMesA" type="date" min="1970-01-01" max="2099-12-31" value="${esc(v.type===TA?v.mes:"")}"></div>
+ <div id="fPf" ${v.type===TP?"":"hidden"}><div class="row"><div><label class="f" for="fPfD">Degré coupe-feu</label><select id="fPfD"><option value="">— Choisir —</option>${opt(PF_DEG,v.deg)}</select></div><div><label class="f" for="fPfV">Vantaux</label><select id="fPfV"><option value="">— Choisir —</option>${opt(PF_VA,v.vant)}</select></div></div>
+ <label class="f" for="fPfT">Type de porte</label><select id="fPfT"><option value="">— Choisir —</option>${opt(PF_TY,v.ptyp)}</select>
+ <label class="f" for="fPfF">Fonctionnement</label><select id="fPfF"><option value="">— Choisir —</option>${opt(PF_FO,v.fct)}</select>
+ <label class="f" for="fPfA">Asservie à</label><select id="fPfA"><option value="">— Choisir —</option>${optV(PF_AS,v.asv)}</select>
+ <label class="f" for="fMesP">Date de mise en service</label><input id="fMesP" type="date" min="1970-01-01" max="2099-12-31" value="${esc(v.type===TP?v.mes:"")}"></div>
+ <div id="fPl" ${v.type===TPL?"":"hidden"}><label class="f" for="fPlD">Document</label><select id="fPlD"><option value="">— Choisir —</option>${opt(PL_DOC,v.doc)}</select>
+ <label class="f" for="fPlM">Dernière mise à jour du plan</label><input id="fPlM" type="date" min="1970-01-01" max="2099-12-31" value="${esc(v.maj)}"></div>
+ <div id="fIs" ${v.type===TI?"":"hidden"}><label class="f" for="fIsO">Ouverture</label><select id="fIsO"><option value="">— Choisir —</option>${opt(IS_OU,v.ouv)}</select>
+ <div class="row"><div><label class="f" for="fIsU">Largeur</label><select id="fIsU"><option value="">— Choisir —</option>${optV(IS_UP.map(x=>[x,x==="1 UP"?"1 unité de passage":x==="Plus de 3 UP"?"Plus de 3 UP":x.replace(" UP"," unités")]),v.up)}</select></div><div><label class="f" for="fIsB">Signalée par un BAES</label><select id="fIsB"><option value="">— Choisir —</option>${opt(IS_BA,v.baes)}</select></div></div></div>
+ ${chForm(v)}
  <label class="f" for="fLieu">Emplacement</label><input id="fLieu" maxlength="160" value="${esc(v.lieu)}" placeholder="RDC · couloir accueil" autocomplete="off">
  <label class="f" for="fDet">Détail</label><input id="fDet" maxlength="160" value="${esc(det)}" placeholder="Marque, modèle, n° de série…" autocomplete="off">
  <div class="row"><div><label class="f" for="fDer">Dernière vérification (prestataire)</label><input id="fDer" type="date" min="2000-01-01" max="2099-12-31" value="${esc(v.derniere)}"></div><div><label class="f" for="fPer">Périodicité (mois)</label><input id="fPer" type="number" min="1" max="120" inputmode="numeric" value="${v.periode}"></div></div>
  <label class="f" for="fSta">État</label><select id="fSta">${opt(STA,v.statut)}</select>
  <label class="f" for="fRem">Remarque</label><input id="fRem" maxlength="300" value="${esc(v.remarque)}" autocomplete="off">
  <div class="bar" style="margin-top:14px"><button class="btn go" data-a="fsave">Enregistrer</button><button class="btn" data-a="fno">Annuler</button></div>`+(m?`<button class="btn w dng" data-a="fdel">Supprimer cet équipement</button>`:"");
- $("fTyp").dataset.p=v.periode;capOpts(ag,cap);$("fVie").dataset.v=ag?String(AGENTS[ag].v??""):"";rpl();f.hidden=false;f.scrollIntoView({block:"start"});if(!m)$("fNum").focus()}
+ $("fDaA").onchange=()=>{$("fDaPw").hidden=$("fDaA").value!=="Pile"};$("fTyp").dataset.p=v.periode;capOpts(ag,cap);$("fVie").dataset.v=ag?String(AGENTS[ag].v??""):"";rpl();f.hidden=false;f.scrollIntoView({block:"start"});if(!m)$("fNum").focus()}
 function controle(id){const m=D.materiel.find(x=>x.id===id);if(!m)return;ferme();const c=$("chk"),L=points(m);c.dataset.id=id;
  c.innerHTML=`<h2>Contrôle visuel · ${esc(m.num||m.type)}</h2><p class="cnt" style="margin-bottom:6px">${esc(m.type)}${m.site?" · "+esc(sNom(m.site)):""}${m.lieu?" · "+esc(m.lieu):""}. Cocher ce qui est conforme.</p>`
  +L.map((x,i)=>`<label class="tr"><input type="checkbox" data-c="${i}"><span>${esc(x)}</span></label>`).join("")
@@ -373,7 +471,7 @@ fsave(){const id=$("form").dataset.id,v=$("fDer").value,der=jr(v),num=$("fNum").
  if(!num&&!lieu)return toast("Indiquer au moins un numéro ou un emplacement.");
  if(v&&!der||$("fDer").validity.badInput)return toast("La date de vérification n'est pas complète.");
  const t=$("fTyp").value,p=Math.round(+$("fPer").value);if(!(p>=1&&p<=120))return toast("La périodicité va de 1 à 120 mois.");
- let ex={agent:"",cap:"",mes:"",vie:null,dn:"",lg:"",bloc:"",sati:"",auto:"",dsf:"",elt:"",cmd:"",ssi:""};
+ let ex={agent:"",cap:"",mes:"",vie:null,dn:"",lg:"",bloc:"",sati:"",auto:"",dsf:"",elt:"",cmd:"",ssi:"",coul:"",meca:"",relie:"",capot:"",cat:"",ea:"",equi:[],fonc:[],disp:"",alim:"",pile:"",deg:"",ptyp:"",vant:"",fct:"",asv:"",doc:"",maj:"",ouv:"",up:"",baes:""};
  if(t==="Extincteur"){const mv=$("fMes").value,mes=jm(mv),vv=$("fVie").value.trim(),vie=Math.round(+vv),a=$("fAg").value;
   if(mv&&!mes||$("fMes").validity.badInput)return toast("La date de mise en service n'est pas complète.");
   if(vv&&!(vie>=1&&vie<=30))return toast("La durée de vie va de 1 à 30 ans.");
@@ -387,6 +485,22 @@ fsave(){const id=$("form").dataset.id,v=$("fDer").value,der=jr(v),num=$("fNum").
  if(t===TD){const mv=$("fMesD").value,mes=jm(mv),vl=(id,L)=>L.includes($(id).value)?$(id).value:"";
   if(mv&&!mes||$("fMesD").validity.badInput)return toast("La date de mise en service n'est pas complète.");
   ex={...ex,dsf:vl("fDsT",DS_TY),elt:vl("fDsE",DS_EL),cmd:vl("fDsC",DS_CO),ssi:vl("fDsS",DS_SSI),mes}}
+ ex={...ex,...CH0};
+ if(Object.hasOwn(CH,t)){const i=Object.keys(CH).indexOf(t);
+  for(const[k,,L]of CH[t].s){const x=$("fG"+i+k).value;ex[k]=L.includes(x)?x:""}
+  for(const[k,l]of CH[t].d){const e=$("fG"+i+k),x=e.value,j=jm(x);if(x&&!j||e.validity.badInput)return toast("La date « "+l.replace(/ \(.*\)$/,"")+" » n'est pas complète.");ex[k]=j}}
+ const vx=(id,L)=>L.includes($(id).value)?$(id).value:"",dt=(id,nom)=>{const x=$(id).value,j=jm(x);return x&&!j||$(id).validity.badInput?{err:"La date "+nom+" n'est pas complète."}:{j}};
+ if(t===TP){const d=dt("fMesP","de mise en service");if(d.err)return toast(d.err);ex={...ex,deg:vx("fPfD",PF_DEG),ptyp:vx("fPfT",PF_TY),vant:vx("fPfV",PF_VA),fct:vx("fPfF",PF_FO),asv:vx("fPfA",PF_ASK),mes:d.j}}
+ if(t===TPL){const d=dt("fPlM","de mise à jour du plan");if(d.err)return toast(d.err);ex={...ex,doc:vx("fPlD",PL_DOC),maj:d.j}}
+ if(t===TI)ex={...ex,ouv:vx("fIsO",IS_OU),up:vx("fIsU",IS_UP),baes:vx("fIsB",IS_BA)};
+ if(t===TA){const mv=$("fMesA").value,mes=jm(mv),al=DA_AL.includes($("fDaA").value)?$("fDaA").value:"",pv=al==="Pile"?$("fDaP").value:"",pile=jm(pv);
+  if(mv&&!mes||$("fMesA").validity.badInput)return toast("La date de mise en service n'est pas complète.");
+  if(pv&&!pile||al==="Pile"&&$("fDaP").validity.badInput)return toast("La date de changement de pile n'est pas complète.");
+  ex={...ex,disp:DA_DI.includes($("fDaD").value)?$("fDaD").value:"",alim:al,pile,mes}}
+ if(t===TS){const mv=$("fMesS").value,mes=jm(mv),vl=(id,L)=>L.includes($(id).value)?$(id).value:"";
+  if(mv&&!mes||$("fMesS").validity.badInput)return toast("La date de mise en service n'est pas complète.");
+  ex={...ex,cat:vl("fSsC",SS_CA),ea:vl("fSsA",SS_EA),equi:coches("fSsE",SS_EQK),fonc:coches("fSsF",SS_FO),mes}}
+ if(t===TM){const vl=(id,L)=>L.includes($(id).value)?$(id).value:"";ex={...ex,coul:vl("fDmC",Object.keys(DM_CO)),meca:vl("fDmM",DM_ME),relie:vl("fDmR",DM_RE),capot:vl("fDmP",DM_CA)}}
  let site=$("fSiF").value;
  if(site==="+"){const nom=$("fSiN").value.trim();if(!nom)return toast("Écrire le nom du nouveau site.");const ex=D.sites.find(s=>norm(s.n)===norm(nom));
   if(ex)site=ex.id;else{if(D.sites.length>=200)return toast("Le nombre de sites est limité à 200.");site=uid();D.sites.push({id:site,n:nom.slice(0,120)})}}
@@ -415,7 +529,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&
 $("fQ").addEventListener("input",draw);document.addEventListener("input",e=>{if(e.target.id==="fMes"||e.target.id==="fVie")rpl()});$("fTy").addEventListener("change",()=>{FT=$("fTy").value;draw()});$("fSite").addEventListener("change",()=>{FSite=$("fSite").value;draw()});
 $("sit").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="sNew"){e.preventDefault();A.sadd()}});
 /* au changement de type, la périodicité proposée suit, sauf si elle a été modifiée à la main */
-document.addEventListener("change",e=>{const t=e.target;if(t.id==="fTyp"){const p=$("fPer");if(+p.value===+t.dataset.p)p.value=TYPES[t.value].p;t.dataset.p=TYPES[t.value].p;$("fExt").hidden=t.value!=="Extincteur";$("fRia").hidden=t.value!=="RIA";$("fBl").hidden=t.value!==TB;$("fDs").hidden=t.value!==TD}
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="fTyp"){const p=$("fPer");if(+p.value===+t.dataset.p)p.value=TYPES[t.value].p;t.dataset.p=TYPES[t.value].p;$("fExt").hidden=t.value!=="Extincteur";$("fRia").hidden=t.value!=="RIA";$("fBl").hidden=t.value!==TB;$("fDs").hidden=t.value!==TD;$("fDm").hidden=t.value!==TM;$("fSs").hidden=t.value!==TS;$("fDa").hidden=t.value!==TA;$("fPf").hidden=t.value!==TP;$("fPl").hidden=t.value!==TPL;$("fIs").hidden=t.value!==TI;document.querySelectorAll("#form [data-ch]").forEach(b=>b.hidden=b.dataset.ch!==t.value)}
  if(t.id==="fAg"){capOpts(t.value,$("fCap").value);const f=$("fVie"),d=Object.hasOwn(AGENTS,t.value)?String(AGENTS[t.value].v??""):"";if(f.value===f.dataset.v)f.value=d;f.dataset.v=d;rpl()}
  if(t.id==="fMes"||t.id==="fVie")rpl();
  if(t.id==="fSiF"){$("fSiW").hidden=t.value!=="+";if(t.value==="+")$("fSiN").focus()}
