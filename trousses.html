@@ -364,7 +364,7 @@ function row(i,j){const r=ROWS[i][j];
   m.onclick=()=>setQ(i,j,(cur()||0)-1);
   p.onclick=()=>setQ(i,j,(cur()||0)+1);
   /* ✓ valide la quantité saisie (sans la modifier) ; touche à nouveau pour annuler la validation */
-  ok.onclick=()=>{if(cur()===undefined){inp.focus();return}const k=i+"-"+j;if(D.v[k])delete D.v[k];else D.v[k]=true;save();refresh()};
+  ok.onclick=()=>{if(cur()===undefined){window.fsMarque?fsMarque(inp):inp.focus();return}const k=i+"-"+j;if(D.v[k])delete D.v[k];else D.v[k]=true;save();refresh()};
   inp.oninput=()=>{const t=inp.value.trim();setQ(i,j,t===""?null:parseInt(t,10))};
   inp.onblur=()=>{const q=qv(i,j);inp.value=q===undefined?"":q};
   qt=el("div",{class:"qt"},m,inp,p,ok);sm=el("small",{},r.ps?"Prévu : "+r.ps:"Quantité non précisée");
@@ -578,8 +578,8 @@ function lsRowAdd(o,q,k,p,d){const a=el("input",{type:"text",placeholder:lsTy===
 function lsReadRows(){const lines=[];let err="";
  [...lsRows.children].some((r,i)=>{const a=r.children[0],b=r.children[1],raw=nm0(a.value),o=nm0(raw.replace(WIN_OK,"")).slice(0,OBJ_MAX),qs=b.value.trim();
   if(!o&&!qs&&!raw)return false;
-  if(!o){err="Ligne "+(i+1)+(raw?" : cet objet ne contient que des caractères non pris en charge (emoji, symboles…).":" : écris le nom de l'objet.");a.focus();return true}
-  const q=Number(qs);if(!/^\d{1,3}$/.test(qs)||q<1){err="Ligne "+(i+1)+" : quantité prévue à saisir (nombre entier de 1 à 999).";b.focus();return true}
+  if(!o){err="Ligne "+(i+1)+(raw?" : cet objet ne contient que des caractères non pris en charge (emoji, symboles…).":" : écrivez le nom de l'objet.");window.fsMarque?fsMarque(a):a.focus();return true}
+  const q=Number(qs);if(!/^\d{1,3}$/.test(qs)||q<1){err="Ligne "+(i+1)+" : quantité prévue à saisir (nombre entier de 1 à 999).";window.fsMarque?fsMarque(b):b.focus();return true}
   {const k=catOf(r.children[3].value,lsTy),d=nm0(nm0(r.children[5].value).replace(WIN_OK,"")).slice(0,OBJ_MAX),l=peApp(k,lsTy)?[o,q,k,r.children[4].querySelector("input").checked?0:1]:[o,q,k];if(d){if(l.length<4)l.push(null);l.push(d)}lines.push(l)}return false});
  /* rangées par catégorie (ordre stable) ; dans une catégorie, les lignes d'un même objet se suivent, à la place de la première : l'éditeur montre l'ordre de la liste */
  {const ci=x=>catsOf(lsTy).findIndex(c=>c[0]===x[2]),g=x=>ci(x)+"|"+x[0].toLowerCase(),pos={};lines.forEach((x,i)=>{if(!(g(x) in pos))pos[g(x)]=i});
@@ -609,7 +609,7 @@ lsEditBtn.onclick=()=>{const n=D.trousse,c=lsPerso(n);if(!c)return;
  lsHead.textContent="Inventaire de « "+n+" » : modifie les objets et les quantités prévues.";lsHead.hidden=false;lsFields.hidden=true;
  c.l.forEach(l=>lsRowAdd(l[0],l[1],l[2],lsP(l,lsTy),l[4]));lsOk.textContent="Enregistrer les modifications";lsModChange()};
 function lsSaveEdit(){const n=lsEdit,c=lsPerso(n);if(!c){lsCloseForm(true);return}
- const r=lsReadRows();if(r.err)return lsMsgSet(r.err,"err");if(!r.lines.length)return lsMsgSet("Gardez au moins une ligne (objet et quantité prévue).","err");
+ const r=lsReadRows();if(r.err)return lsMsgSet(r.err,"err");if(!r.lines.length)return window.fsMarque&&fsMarque(lsRows.children[0]&&lsRows.children[0].children[0]),lsMsgSet("Gardez au moins une ligne (objet et quantité prévue).","err");
  const same=sigq(sigOf(persoItems(c.l,c.t)))===sigq(sigOf(persoItems(r.lines,c.t))),b=D.t[n],has=!!(b&&(b.gone||(b.q&&Object.keys(b.q).length)));
  if(!same&&has&&lsOk.dataset.ask!==n){clearTimeout(lsT2);lsOk.dataset.ask=n;lsOk.textContent="Confirmer : la fiche de « "+n+" » sera effacée";lsT2=setTimeout(()=>{delete lsOk.dataset.ask;lsOk.textContent="Enregistrer les modifications"},5000);return}
  if(!same&&has&&nStarted(stateObj())>0){writeCopy("mod");cpUp()}
@@ -619,18 +619,18 @@ function lsSaveEdit(){const n=lsEdit,c=lsPerso(n);if(!c){lsCloseForm(true);retur
  lsMsgSet("Inventaire de « "+n+" » modifié"+(same?" : la fiche est conservée.":(has?" : la fiche a été effacée (copie de sécurité faite).":".")),"ok")}
 lsOk.onclick=()=>{if(lsEdit)return lsSaveEdit();
  const{full,n}=lsFull(),low=full.toLowerCase();
- if(!n)return lsMsgSet("Écris le nom de la trousse ou de l'appareil.","err");
- if(full.length<2||full.length>60)return lsMsgSet("Le nom doit faire entre 2 et 60 caractères.","err");
- if(!nameOk(full))return lsMsgSet("Ce nom n'est pas possible : choisissez-en un autre.","err");
- if(TROUSSES.some(x=>x.toLowerCase()===low))return lsMsgSet("« "+full+" » existe déjà dans la liste.","err");
- if(D.purged.some(x=>x.toLowerCase()===low))return lsMsgSet("« "+full+" » a été supprimée définitivement : choisissez un autre nom.","err");
- if(D.bin.some(x=>x.n.toLowerCase()===low))return lsMsgSet("« "+full+" » est dans les trousses retirées : remets-la dans la liste ou supprime-la définitivement.","err");
- if(D.hidden.some(x=>x.toLowerCase()===low))return lsMsgSet("« "+full+" » est dans les trousses retirées : utilisez « Remettre dans la liste ».","err");
+ if(!n)return window.fsMarque&&fsMarque(lsNom),lsMsgSet("Écrivez le nom de la trousse ou de l'appareil.","err");
+ if(full.length<2||full.length>60)return window.fsMarque&&fsMarque(lsNom),lsMsgSet("Le nom doit faire entre 2 et 60 caractères.","err");
+ if(!nameOk(full))return window.fsMarque&&fsMarque(lsNom),lsMsgSet("Ce nom n'est pas possible : choisissez-en un autre.","err");
+ if(TROUSSES.some(x=>x.toLowerCase()===low))return window.fsMarque&&fsMarque(lsNom),lsMsgSet("« "+full+" » existe déjà dans la liste.","err");
+ if(D.purged.some(x=>x.toLowerCase()===low))return window.fsMarque&&fsMarque(lsNom),lsMsgSet("« "+full+" » a été supprimée définitivement : choisissez un autre nom.","err");
+ if(D.bin.some(x=>x.n.toLowerCase()===low))return window.fsMarque&&fsMarque(lsNom),lsMsgSet("« "+full+" » est dans les trousses retirées : remettez-la dans la liste ou supprimez-la définitivement.","err");
+ if(D.hidden.some(x=>x.toLowerCase()===low))return window.fsMarque&&fsMarque(lsNom),lsMsgSet("« "+full+" » est dans les trousses retirées : utilisez « Remettre dans la liste ».","err");
  if(D.custom.length>=LISTE_MAX)return lsMsgSet("Limite atteinte : "+LISTE_MAX+" trousses ajoutées au maximum.","err");
  const k=lsMod.value;let ent;
- if(/^perso/.test(k)){const r=lsReadRows();if(r.err)return lsMsgSet(r.err,"err");if(!r.lines.length)return lsMsgSet(lsTy==="dae"?"Ajoutez au moins une ligne à contrôler.":"Ajoutez au moins une ligne (objet et quantité prévue).","err");ent={n:full,k:"perso",l:r.lines};if(lsTy==="dae")ent.t="dae"}
+ if(/^perso/.test(k)){const r=lsReadRows();if(r.err)return lsMsgSet(r.err,"err");if(!r.lines.length)return window.fsMarque&&fsMarque(lsRows.children[0]&&lsRows.children[0].children[0]),lsMsgSet(lsTy==="dae"?"Ajoutez au moins une ligne à contrôler.":"Ajoutez au moins une ligne (objet et quantité prévue).","err");ent={n:full,k:"perso",l:r.lines};if(lsTy==="dae")ent.t="dae"}
  else if(MODELES.some(m=>m[0]===k&&!/^perso/.test(k)))ent={n:full,k};
- else return lsMsgSet("Choisissez un inventaire.","err");
+ else return window.fsMarque&&fsMarque(lsMod),lsMsgSet("Choisissez un inventaire.","err");
  D.custom.push(ent);rebuildList();refreshList();
  lsCloseForm(true);
  tr.value=full;tr.onchange();persist();

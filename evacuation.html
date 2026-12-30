@@ -125,6 +125,8 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:380px;width:calc(100% 
 <script>window.FS_FORM={key:"fs_evacuation",admin:false}</script>
 <script>
 {
+/* montre la case à remplir (app.js, section 12) : id ou élément */
+const mq=(...l)=>{if(window.fsMarque)fsMarque(...l.map(x=>typeof x==="string"?document.getElementById(x):x))};
 const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* FS_FORM={key,admin} est posé par la page sur GitHub ; sans lui, c'est l'aperçu dans Claude */
 const LOCAL=window.FS_FORM||null;let VP=false,CLE=LOCAL?LOCAL.key:"evac_apercu_v3";
@@ -308,19 +310,19 @@ const finEd=()=>{S=X.c=X.c0;delete X.c0;delete X.ed;va(X.id,false);O.hist=1;draw
 /* supprime un exercice enregistré, son rapport et ses points à suivre ; l'exercice en cours du site n'est pas touché */
 const supprime=i=>{const r=X.h[i],n=r.act.filter(a=>!a.ok).length;ask(`Supprimer l'exercice du ${fr(r.date)} ?${n?` Ses ${n>1?n+" points":"1 point"} à suivre ${n>1?"seront supprimés":"sera supprimé"} aussi.`:""}`,"Supprimer",()=>{ferme();X.h.splice(i,1);if(ed(X))finEd();else{save();["hist","pts","res"].forEach(maj);tete()}toast("Exercice du "+fr(r.date)+" supprimé")})};
 const A={
-nouv(){if(!X)return toast(D.s.length?"Choisissez d'abord le site.":"Ajoutez d'abord un site.");const f=()=>{S=X.c=neuf(S);va(X.id);vers("info");veille();toast("Nouvelle fiche prête pour "+nom(X))};deb(S)?ask("L'exercice non enregistré de ce site sera effacé. Les exercices déjà enregistrés sont gardés.","Effacer et recommencer",f):f()},
+nouv(){if(!X)return D.s.length&&mq("sel"),toast(D.s.length?"Choisissez d'abord le site.":"Ajoutez d'abord un site.");const f=()=>{S=X.c=neuf(S);va(X.id);vers("info");veille();toast("Nouvelle fiche prête pour "+nom(X))};deb(S)?ask("L'exercice non enregistré de ce site sera effacé. Les exercices déjà enregistrés sont gardés.","Effacer et recommencer",f):f()},
 pdf(bt){const q=quoi();sortie(bt,"pdf",q.f,q.n)},impr(bt){const q=quoi();sortie(bt,"print",q.f,q.n,{r:q.r})},
 plus(){const x={id:uid(),ry:6,h:[],c:neuf()};D.s.push(x);va(x.id);vers("site");$("b_site").querySelector("[data-k=site]").focus()},
 sup(){const n=X.h.length;ask(`Retirer « ${nom(X)} »${n?` et ses ${pl(n,"exercice enregistré","exercices enregistrés")}`:""} ?`,"Retirer",()=>{const n=nom(X);D.s.splice(D.s.indexOf(X),1);va("");veille();toast("Site retiré : "+n)})},
 go(){S.t={decl:Date.now()};edit=false;save();O.info=O.scen=O.site=0;O.chr=1;draw();$("d_chr").scrollIntoView({block:"start"});veille()},
 undo(){const k=Object.keys(S.t).sort((a,c)=>S.t[c]-S.t[a]||ST.findIndex(s=>s[0]===c)-ST.findIndex(s=>s[0]===a))[0];if(!k)return;const f=()=>{delete S.t[k];if(S.ev[k]==="Fait")delete S.ev[k];save();["chr","ev","res"].forEach(maj);bandeaux();veille()};k==="decl"?ask("Annuler le déclenchement remet le chronomètre à zéro.","Remettre à zéro",f):(f(),toast("Étape annulée : "+(ST.find(s=>s[0]===k)[1]||S.libre||"étape libre")))},
 edit(){edit=!edit;maj("chr");maj("res");bandeaux()},
-rem(){const x=$("rem").value.trim();if(!x)return toast("Écrivez d'abord la remarque.");S.rem.push({t:rt||Date.now(),x});rt=0;save();maj("chr")},
+rem(){const x=$("rem").value.trim();if(!x)return mq("rem"),toast("Écrivez d'abord la remarque.");S.rem.push({t:rt||Date.now(),x});rt=0;save();maj("chr")},
 com(bt){bt.hidden=true;const i=bt.closest(".q").querySelector("input");i.hidden=false;i.focus()},
 tous(){MA.forEach(m=>{if(!S.mat[m[0]])S.mat[m[0]]="Oui"});save();maj("mat");maj("res")},
 ret(){S.ret.push({p:"",n:"",s:"",r:""});save();maj("ret")},act(){S.act.push({x:"",q:"",d:"",ok:false,src:""});save();maj("com")},
 sigx(){S.sig=S.sigt="";save();sign();maj("res")},theo0(){S.theo="";save();maj("scen");$("b_scen").querySelector(".th").open=true},
-form(){const n=$("fnom").value.trim();if(!n)return toast("Écrivez d'abord le nom.");if(!D.f.includes(n))D.f.push(n);if(!S.form.includes(n))S.form.push(n);save();maj("info")},
+form(){const n=$("fnom").value.trim();if(!n)return mq("fnom"),toast("Écrivez d'abord le nom.");if(!D.f.includes(n))D.f.push(n);if(!S.form.includes(n))S.form.push(n);save();maj("info")},
 enr(){if(ed(X)){X.h[X.ed]=clone(S);finEd();return toast("Modifications enregistrées")}const f=()=>{X.h.push(clone(S));S=X.c=neuf(S);va(X.id,false);vers("hist");veille();toast("Exercice enregistré")};if(!deb(S))return toast("Cette fiche est encore vide.");const s=secs(S);s===null||s<0?ask(s===null?"Le temps d'évacuation n'est pas chronométré. Enregistrer quand même ?":"La fin de l'évacuation est notée avant le déclenchement. Enregistrer quand même ?","Enregistrer",f):f()},
 aband(){ask("Abandonner les modifications de cet exercice ?","Abandonner",finEd)},supx(){supprime(X.ed)},
 imp(){$("dSav").open=true;$("dSav").scrollIntoView();$("fRes").click()},
@@ -329,7 +331,7 @@ fus(){imp&&pose(fusion(imp),"Sauvegarde ajoutée. "+nb(fusion(imp))+" dans la pa
 non(){cb=null;$("dlg").close()},oui(){$("dlg").close();const f=cb;cb=null;f?.()}};
 document.addEventListener("click",e=>{const bt=e.target.closest("button");if(!bt)return;const d=bt.dataset;
  if(d.vp)return bascule(d.vp==="1");if(d.a)return A[d.a](bt);if(d.f)return va(d.f);if(d.va)return vers(d.va);
- if(d.la){const t=d.la,n=$("la_"+t).value.trim();if(!n)return toast("Écrivez d'abord le texte.");if(D.l[t].some(x=>x[1].trim().toLowerCase()===n.toLowerCase()))return toast("Déjà dans la liste.");D.l[t].push([uid(),n]);LO[t]=true;listes(D.l);save();maj(BLK[t]);maj("res");$("la_"+t).focus();return}
+ if(d.la){const t=d.la,n=$("la_"+t).value.trim();if(!n)return mq("la_"+t),toast("Écrivez d'abord le texte.");if(D.l[t].some(x=>x[1].trim().toLowerCase()===n.toLowerCase()))return mq("la_"+t),toast("Déjà dans la liste.");D.l[t].push([uid(),n]);LO[t]=true;listes(D.l);save();maj(BLK[t]);maj("res");$("la_"+t).focus();return}
  if(d.lx){const[t,i]=d.lx.split("."),[c,n]=D.l[t][i],R=D.s.flatMap(x=>[...x.h,x.c,x.c0]).filter(r=>r&&CH[t].some(z=>r[z]?.[c])),f=()=>{D.l[t].splice(+i,1);for(const r of R)for(const z of CH[t])delete r[z][c];LO[t]=true;listes(D.l);save();maj(BLK[t]);maj("res")};R.length?ask(`« ${n} » est déjà rempli dans ${pl(R.length,"exercice")}. Le retirer efface aussi ces réponses.`,"Retirer",f):f();return}
  if(d.s){S.t[d.s]=Date.now();if(["doute","grille","appel"].includes(d.s)&&EV.some(x=>x[0]===d.s)&&!S.ev[d.s])S.ev[d.s]="Fait";save();if(d.s==="end"){O.ev=O.mat=O.com=O.sig=1;draw();vers("res");veille()}else{["chr","ev","res"].forEach(maj);bandeaux()}if(d.s==="fin")toast("Évacuation en "+mots(secs(S)));return}
  if(d.x){S[d.x].splice(+d.i,1);save();maj(d.x==="rem"?"chr":d.x==="act"?"com":"ret");maj("res");return}

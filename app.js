@@ -78,6 +78,7 @@
   function el(t,p,k){var e=D.createElement(t),n;for(n in p||{}){if(n==="t")e.textContent=p[n];else if(n==="c")e.className=p[n];else if(n==="f")e.onclick=p[n];else e.setAttribute(n,p[n])}(k||[]).forEach(function(x){x&&e.appendChild(x)});return e}
   function pose(porte,kids){if(!hote){hote=el("div",{c:"fs-mdp"});R=hote.attachShadow({mode:"open"});D.body.appendChild(hote)}R.textContent="";R.appendChild(el("style",{t:CSS}));
    if(porte)R.appendChild(el("div",{c:"b0"},kids));else{var d=el("details",{},[el("summary",{t:"MOT DE PASSE DE LA FICHE"}),el("div",{c:"b"},kids)]);d.open=DET;d.ontoggle=function(){DET=d.open};R.appendChild(d)}}
+  function mk(e){if(window.fsMarque)fsMarque(e)}
   function champ(id,l,ac){var i=el("input",{type:"password",id:id,maxlength:"64",autocomplete:ac||"new-password",autocapitalize:"off",spellcheck:"false"});return{i:i,k:[el("label",{"for":id,t:l}),i]}}
   function voir(a){var c=el("input",{type:"checkbox",id:"voir"});c.onchange=function(){a.forEach(function(x){x.i.type=c.checked?"text":"password"})};return el("label",{c:"v"},[c,el("span",{t:a.length>1?"Afficher les mots de passe":"Afficher le mot de passe"})])}
   function suite(b,er,f){/* un seul envoi à la fois, message en cas d'erreur */return function(){if(b.disabled)return;er.hidden=true;b.disabled=true;var non=function(m){er.textContent=m;er.hidden=false;b.disabled=false};
@@ -94,17 +95,17 @@
    else K.push(el("p",{t:"Cette fiche s'ouvre sans mot de passe."}),el("button",{c:"p",id:"met",t:"Mettre un mot de passe",f:mettre}));
    K.push(el("p",{c:"m",style:"margin-top:12px",t:"Ce réglage vaut pour cette fiche, sur cet appareil seulement. Le mot de passe empêche de l'ouvrir ; les saisies ne sont pas chiffrées."}));pose(false,K)}
   function retour(){return el("button",{id:"ann",t:"Annuler",f:function(){bloc()}})}
-  function mettre(){DET=true;var a=champ("nv","Nouveau mot de passe ("+MIN+" caractères minimum)"),e=err(),b=el("button",{c:"p",id:"okb",t:"Enregistrer"}),f=suite(b,e,function(non){if(a.i.value.length<MIN)return non("Il faut au moins "+MIN+" caractères.");return garde(false,a.i.value,function(){bloc("Mot de passe enregistré.")},"Mot de passe enregistré.")});
+  function mettre(){DET=true;var a=champ("nv","Nouveau mot de passe ("+MIN+" caractères minimum)"),e=err(),b=el("button",{c:"p",id:"okb",t:"Enregistrer"}),f=suite(b,e,function(non){if(a.i.value.length<MIN)return mk(a.i),non("Il faut au moins "+MIN+" caractères.");return garde(false,a.i.value,function(){bloc("Mot de passe enregistré.")},"Mot de passe enregistré.")});
    b.onclick=f;entree([a],f);pose(false,a.k.concat([voir([a]),e,b,retour()]));a.i.focus()}
-  function changer(){DET=true;var v=champ("ac","Mot de passe actuel","current-password"),a=champ("nv","Nouveau mot de passe ("+MIN+" caractères minimum)"),e=err(),b=el("button",{c:"p",id:"okb",t:"Enregistrer"}),f=suite(b,e,function(non){if(!v.i.value)return non("Saisissez le mot de passe actuel.");if(a.i.value.length<MIN)return non("Il faut au moins "+MIN+" caractères.");return ok(lu(P).p,v.i.value).then(function(g){if(!g)return non("Mot de passe actuel incorrect.");return garde(false,a.i.value,function(){bloc("Mot de passe changé.")},"Mot de passe changé, l'ancien code de secours ne fonctionne plus.")})});
+  function changer(){DET=true;var v=champ("ac","Mot de passe actuel","current-password"),a=champ("nv","Nouveau mot de passe ("+MIN+" caractères minimum)"),e=err(),b=el("button",{c:"p",id:"okb",t:"Enregistrer"}),f=suite(b,e,function(non){if(!v.i.value)return mk(v.i),non("Saisissez le mot de passe actuel.");if(a.i.value.length<MIN)return mk(a.i),non("Il faut au moins "+MIN+" caractères.");return ok(lu(P).p,v.i.value).then(function(g){if(!g)return mk(v.i),non("Mot de passe actuel incorrect.");return garde(false,a.i.value,function(){bloc("Mot de passe changé.")},"Mot de passe changé, l'ancien code de secours ne fonctionne plus.")})});
    b.onclick=f;entree([v,a],f);pose(false,v.k.concat(a.k,[voir([v,a]),e,b,retour()]));v.i.focus()}
-  function retirer(){DET=true;var v=champ("ac","Mot de passe actuel","current-password"),e=err(),b=el("button",{c:"p",id:"okb",t:"Retirer le mot de passe"}),f=suite(b,e,function(non){if(!v.i.value)return non("Saisissez le mot de passe actuel.");return ok(lu(P).p,v.i.value).then(function(g){if(!g)return non("Mot de passe actuel incorrect.");if(!ecrit(null))throw new Error("plein");ss(SES+P,null);bloc("Mot de passe retiré.")})});
+  function retirer(){DET=true;var v=champ("ac","Mot de passe actuel","current-password"),e=err(),b=el("button",{c:"p",id:"okb",t:"Retirer le mot de passe"}),f=suite(b,e,function(non){if(!v.i.value)return mk(v.i),non("Saisissez le mot de passe actuel.");return ok(lu(P).p,v.i.value).then(function(g){if(!g)return mk(v.i),non("Mot de passe actuel incorrect.");if(!ecrit(null))throw new Error("plein");ss(SES+P,null);bloc("Mot de passe retiré.")})});
    b.onclick=f;entree([v],f);pose(false,v.k.concat([voir([v]),e,b,retour()]));v.i.focus()}
   /* ---- fiche fermée ---- */
-  function porte(msg){var v=champ("pw","Mot de passe","current-password"),e=err(),b=el("button",{c:"p",id:"okb",t:"Ouvrir"}),f=suite(b,e,function(non){if(!v.i.value)return non("Saisissez le mot de passe.");return ok(lu(P).p,v.i.value).then(function(g){if(!g){v.i.value="";v.i.focus();return non("Mot de passe incorrect.")}ss(SES+P,lu(P).p.h);ouvre()})});
+  function porte(msg){var v=champ("pw","Mot de passe","current-password"),e=err(),b=el("button",{c:"p",id:"okb",t:"Ouvrir"}),f=suite(b,e,function(non){if(!v.i.value)return mk(v.i),non("Saisissez le mot de passe.");return ok(lu(P).p,v.i.value).then(function(g){if(!g){v.i.value="";v.i.focus();mk(v.i);return non("Mot de passe incorrect.")}ss(SES+P,lu(P).p.h);ouvre()})});
    b.onclick=f;entree([v],f);pose(true,[el("h2",{t:"🔒 "+(D.title||"Cette fiche")}),el("p",{c:"m",t:"Cette fiche est protégée par un mot de passe sur cet appareil."})].concat(v.k,[e,b,el("button",{id:"oubli",t:"Mot de passe oublié ?",f:oubli})]));setTimeout(function(){v.i.focus()},30)}
   function oubli(){var m=lu(P),e=err(),b=el("button",{c:"p",id:"okb",t:"Enregistrer ce mot de passe"}),c=el("input",{type:"text",id:"sec",autocomplete:"off",autocapitalize:"characters",spellcheck:"false",placeholder:"XXXX-XXXX-XXXX"}),a=champ("nv","Nouveau mot de passe ("+MIN+" caractères minimum)"),
-    f=suite(b,e,function(non){if(!norme(c.value))return non("Saisissez le code de secours.");if(a.i.value.length<MIN)return non("Il faut au moins "+MIN+" caractères.");return(bon(m.r)?ok(m.r,norme(c.value)):Promise.resolve(false)).then(function(g){if(!g)return non("Code de secours incorrect.");return garde(true,a.i.value,ouvre,"Mot de passe changé, l'ancien code de secours ne fonctionne plus.")})});
+    f=suite(b,e,function(non){if(!norme(c.value))return mk(c),non("Saisissez le code de secours.");if(a.i.value.length<MIN)return mk(a.i),non("Il faut au moins "+MIN+" caractères.");return(bon(m.r)?ok(m.r,norme(c.value)):Promise.resolve(false)).then(function(g){if(!g)return mk(c),non("Code de secours incorrect.");return garde(true,a.i.value,ouvre,"Mot de passe changé, l'ancien code de secours ne fonctionne plus.")})});
    b.onclick=f;entree([c,a],f);
    pose(true,[el("h2",{t:"Mot de passe oublié"}),el("p",{t:"Saisissez le code de secours reçu avec le mot de passe, puis choisissez un nouveau mot de passe."}),el("label",{"for":"sec",t:"Code de secours"}),c].concat(a.k,[voir([a]),e,b,
     DON.length?el("button",{id:"perdu",t:"J'ai aussi perdu le code de secours",f:perdu}):null,el("button",{id:"ann",t:"Retour",f:function(){porte()}})]));c.focus()}
@@ -377,7 +378,7 @@
  function trait(a,anim){var N=D.querySelector("nav.fs-nav"),I=N&&N.querySelector(".fs-nav-ind");if(!I)return;
   a=a||N.querySelector("a[aria-current=page]");if(!a||!a.offsetWidth){I.style.opacity="0";return}
   I.classList.toggle("anim",!!anim);I.style.opacity="";I.style.width=a.offsetWidth+"px";I.style.transform="translateX("+a.offsetLeft+"px)";N.classList.add("ind")}
- window.fsTrait=trait;
+ window.fsTrait=trait;window.fsPose=pose;/* le carrousel pose le bandeau dès le début du glissement (section 11) */
  addEventListener("resize",function(){trait(null,false)});addEventListener("load",function(){trait(null,false)});
  if(D.body&&D.readyState!=="loading")pose();else D.addEventListener("DOMContentLoaded",pose);
  /* la pastille de la fiche ouverte suit ses changements ; celles des autres fiches, à chaque retour sur la page */
@@ -410,7 +411,8 @@
  if(VT){if(f[0]===P&&Date.now()-(+f[1]||0)<4000&&large()&&(f[2]==="fs-d"||f[2]==="fs-g"))DIR=f[2];
   addEventListener("pagereveal",function(e){var v=e.viewTransition;if(!v)return;
    v.ready.catch(function(){});/* un glissement annulé (retour, cartes, rechargement) n'est pas une erreur */
-   if(DIR)v.types.add(DIR);else v.skipTransition()})}
+   /* le bandeau doit exister avant la première image de la nouvelle page, sinon il glisse avec la fiche */
+   if(DIR){if(window.fsPose&&D.body)try{fsPose()}catch(x){}v.types.add(DIR)}else v.skipTransition()})}
  if(!DIR&&f[0]===P&&Date.now()-(+f[1]||0)<4000&&large()){
   H.classList.add("fs-arr");FIN=setTimeout(function(){H.classList.remove("fs-arr")},2500);/* jamais plus de 2,5 s cachée */
   var blocs=function(){var r=[],c,i,j,k;
@@ -444,4 +446,33 @@
  addEventListener("pageshow",function(e){H.classList.remove("fs-part");H.classList.remove("fs-tout");
   if(e.persisted){var N=D.querySelector("nav.fs-nav"),c=N&&N.querySelector('a[data-p="'+P+'"]'),o=N&&N.querySelector("a[aria-current=page]");
    if(c&&o!==c){if(o)o.removeAttribute("aria-current");c.setAttribute("aria-current","page")}if(window.fsTrait)fsTrait(null,false)}});
+})();
+
+/* 12. Case à remplir : quand une fiche refuse parce qu'une case est vide ou fausse, fsMarque(case, …) la montre.
+   Sur téléphone (moins de 1024 points) la case tremble une fois ; sur ordinateur un halo rouge clignote deux fois.
+   Dans les deux cas : bord et fond rouges 2 s (ou jusqu'à ce que la case soit remplie), rubrique ouverte, page déroulée, curseur dans la case.
+   « Limiter les animations » sur l'appareil : la case devient rouge, sans mouvement. Les cases « required » du navigateur sont marquées aussi. */
+(function(){var D=document,R="var(--red,#c71414)",RM="(prefers-reduced-motion:reduce)",T=typeof WeakMap=="function"?new WeakMap():null;
+ function style(r){var z=r&&r.host&&r.querySelector?r:null;if(z?z.querySelector("#fs-mq"):D.getElementById("fs-mq"))return;var s=D.createElement("style");s.id="fs-mq";
+  s.textContent="@keyframes fsmq-s{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}"
+  +"@keyframes fsmq-h{0%{box-shadow:0 0 0 0 rgba(199,20,20,.7)}70%,100%{box-shadow:0 0 0 12px rgba(199,20,20,0)}}"
+  +".fs-mq{border-color:"+R+"!important;background-color:var(--tint,#fde8e8)!important;transition:border-color .4s,background-color .4s}"
+  +".fs-mq:not(input,select,textarea){border-radius:12px}"/* un groupe de boutons marqué : coins arrondis comme les cases */
+  +".fs-mq:focus,.fs-mq:focus-visible{outline:2px solid "+R+"!important;outline-offset:1px}"
+  +".fs-mq.fs-mq-s{animation:fsmq-s .34s ease-in-out}.fs-mq.fs-mq-h{animation:fsmq-h .6s ease-out 2}"
+  +"@media "+RM+"{.fs-mq.fs-mq-s,.fs-mq.fs-mq-h{animation:none!important}}";if(z)z.appendChild(s);else(D.head||D.documentElement).appendChild(s)}
+ function ote(e){if(T)clearTimeout(T.get(e));e.classList.remove("fs-mq","fs-mq-s","fs-mq-h")}
+ /* remplie : une case de saisie qui a une valeur, ou tout autre élément (groupe de boutons) dès qu'on y touche */
+ function suivie(e){if(e.__fsMq)return;e.__fsMq=1;var f=function(){if(!("value" in e)||e.value!=="")ote(e)};e.addEventListener("input",f);e.addEventListener("change",f)}
+ window.fsMarque=function(){var L=[],i,e,d,grand=matchMedia("(min-width:1024px)").matches;
+  for(i=0;i<arguments.length;i++){e=arguments[i];if(e&&e.nodeType===1&&e.isConnected&&L.indexOf(e)<0)L.push(e)}
+  if(!L.length)return;style();
+  for(i=0;i<L.length;i++){e=L[i];if(e.getRootNode)style(e.getRootNode());for(d=e.parentElement&&e.parentElement.closest("details");d;d=d.parentElement&&d.parentElement.closest("details"))d.open=true;
+   ote(e);void e.offsetWidth;e.classList.add("fs-mq",grand?"fs-mq-h":"fs-mq-s");suivie(e);
+   if(T)T.set(e,setTimeout(ote.bind(null,e),2000))}
+  e=L[0];var r=e.getBoundingClientRect(),N=grand&&D.querySelector("nav.fs-nav"),h=N?N.getBoundingClientRect().bottom:0,dlg=e.closest("dialog");
+  if(r.top<h+8||r.bottom>innerHeight-90||dlg)try{e.scrollIntoView({block:"center",behavior:matchMedia(RM).matches?"auto":"smooth"})}catch(x){e.scrollIntoView()}
+  if(e.matches("input,select,textarea,button,[tabindex]"))try{e.focus({preventScroll:true})}catch(x){}};
+ /* cases « required » : le navigateur signale chaque case fausse d'un formulaire ; elles sont marquées ensemble */
+ var Q=[];D.addEventListener("invalid",function(e){if(!Q.length)setTimeout(function(){var l=Q;Q=[];window.fsMarque.apply(null,l)},0);Q.push(e.target)},true);
 })();

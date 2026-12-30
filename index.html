@@ -167,8 +167,8 @@ button:disabled{opacity:.55}button.b2{background:var(--card);color:var(--navy);b
  /* ligne d'une fiche verrouillée : champ de mot de passe ; une fois le bon saisi, la fiche est comprise (export et import) pendant cette visite */
  function verrou(li,f,apres){li.appendChild(el("span","pill","🔒 Verrouillée"));var w=el("div","pw"),i=el("input"),b=el("button",null,"Inclure"),er=el("p","e");er.hidden=true;er.setAttribute("role","alert");
   i.type="password";i.autocomplete="current-password";i.placeholder="Mot de passe de la fiche";i.setAttribute("aria-label","Mot de passe : "+f.n);b.type="button";
-  var go=function(){if(b.disabled)return;if(!i.value){er.textContent="Saisissez le mot de passe.";er.hidden=false;return}b.disabled=true;
-   verifie(f.p,i.value).then(function(ok){b.disabled=false;if(!ok){i.value="";er.textContent="Mot de passe incorrect.";er.hidden=false;i.focus();return}OUV[f.p]=1;liste();apres&&apres()},
+  var go=function(){if(b.disabled)return;if(!i.value){er.textContent="Saisissez le mot de passe.";er.hidden=false;if(window.fsMarque)fsMarque(i);return}b.disabled=true;
+   verifie(f.p,i.value).then(function(ok){b.disabled=false;if(!ok){i.value="";er.textContent="Mot de passe incorrect.";er.hidden=false;i.focus();if(window.fsMarque)fsMarque(i);return}OUV[f.p]=1;liste();apres&&apres()},
     function(){b.disabled=false;er.textContent="Vérification impossible : ouvrez l'accueil par son adresse en https.";er.hidden=false})};
   b.onclick=go;i.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();go()}};w.appendChild(i);w.appendChild(b);li.appendChild(w);li.appendChild(er)}
  /* ---------- nom et logo de l'organisme ---------- */

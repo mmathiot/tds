@@ -212,6 +212,8 @@ dialog h2{margin:0 0 10px;font-size:19px;color:var(--navy)}
 <script>window.FS_FORM={key:"fs_formations",admin:false}</script>
 <script>
 {
+/* montre la case à remplir (app.js, section 12) : id ou élément */
+const mq=(...l)=>{if(window.fsMarque)fsMarque(...l.map(x=>typeof x==="string"?document.getElementById(x):x))};
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 /* hors de Claude (GitHub) : FS_FORM={key,admin} est posé par la page ; les données restent dans la mémoire de l'appareil */
 const LOCAL=window.FS_FORM||null;
@@ -422,11 +424,11 @@ function openSes(x){cur=x||null;parts=x?x.participants.map(p=>({...p})):[];$("hS
 const hoursHint=()=>{if($("sN").dataset.u)return;const l=sess.filter(x=>x.type===$("sT").value).sort((a,b)=>cmp(b.date,a.date))[0];$("sN").value=l?l.heures:""};
 $("sN").oninput=()=>$("sN").dataset.u="1";$("sT").onchange=()=>{hoursHint();who()};
 /* liste vide : on commence par créer la formation */
-const sansType=()=>{if(cfg.types.length)return false;for(let e=$("types").closest("details");e;e=e.parentElement.closest("details"))e.open=true;if(!draft||!draft.types.length)$("bType").click();const i=$("tn0");i.scrollIntoView({block:"center"});i.focus({preventScroll:true});toast("Commencez par le nom de votre formation, puis « Enregistrer les réglages ».");return true};
+const sansType=()=>{if(cfg.types.length)return false;for(let e=$("types").closest("details");e;e=e.parentElement.closest("details"))e.open=true;if(!draft||!draft.types.length)$("bType").click();const i=$("tn0");i.scrollIntoView({block:"center"});i.focus({preventScroll:true});mq(i);toast("Commencez par le nom de votre formation, puis « Enregistrer les réglages ».");return true};
 $("bSes").onclick=()=>sansType()||openSes();
 $("pN").oninput=()=>{const p=people().find(q=>full(q)===$("pN").value);if(p){$("pN").value=p.nom;$("pP").value=p.prenom}};
 const addOne=()=>{const n=$("pN").value.trim().toUpperCase(),p=$("pP").value.trim();if(!n)return false;if(!addP([{nom:n,prenom:p}]))toast(n+" "+p+" est déjà dans la liste.");$("pN").value=$("pP").value="";return true};
-$("pA").onclick=()=>{addOne()||toast("Indiquez le nom du participant.");$("pN").focus()};
+$("pA").onclick=()=>{addOne()||(mq("pN"),toast("Indiquez le nom du participant."));$("pN").focus()};
 ["pN","pP"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("pA").click()}}));
 $("pR").onclick=()=>addP(toRenew());$("pL").onclick=()=>{$("pB").hidden=!$("pB").hidden;$("pB").hidden||$("pT").focus()};
 const addList=()=>{const{out,bad}=parse($("pT").value,today());addP(out);$("pT").value=bad.join("\n");return bad};
@@ -571,7 +573,7 @@ function openEd(id){const r=rows.find(x=>x.id===id);if(!r)return;editing=r;$("eN
 ["eT","eD"].forEach(i=>$(i).addEventListener("input",eView));
 ["list"].forEach(i=>$(i).addEventListener("click",e=>{const a=e.target.closest("[data-att]");if(a)return openAtt(a.dataset.att);const b=e.target.closest("[data-id]");if(b)openEd(b.dataset.id)}));
 $("fEd").onsubmit=async e=>{e.preventDefault();const o=editing,r={nom:$("eN").value.trim().toUpperCase(),prenom:$("eP").value.trim(),type:$("eT").value,date:$("eD").value,...(o.heures?{heures:o.heures}:{})};
- if(!r.nom||!okDate(r.date))return toast("Indiquez un nom et une date valides.");
+ if(!r.nom||!okDate(r.date))return mq(r.nom?"eD":"eN"),toast("Indiquez un nom et une date valides.");
  const v=$("eS").value,k0=aid(o),s0=(siteOf(o)||{id:""}).id;
  try{let u=null;if(r.nom!==o.nom||r.prenom!==o.prenom)u=await renameAll(k0,r.nom,r.prenom);if(stb(r)!==stb({...clean(o),nom:r.nom,prenom:r.prenom}))await col.doc(o.id).set(r);if(v!==s0)await setSite(r,v);$("dEd").close();
   toast("Modification enregistrée.",async()=>{try{if(v!==s0)await setSite(r,s0);if(u)await u();else await col.doc(o.id).set(clean(o));if(u)await col.doc(o.id).set(clean(o))}catch(x){fail(x)}})}catch(x){fail(x)}};
@@ -617,10 +619,10 @@ $("types").onclick=e=>{const b=e.target.closest("[data-rm]");if(b){draft.types.s
 
 $("bType").onclick=()=>{draft.types.push({id:"t"+Date.now().toString(36),nom:"",mois:0,objectifs:[],contenu:"",attest:false,rec:""});cfgForm();dirty();$("tn"+(draft.types.length-1)).focus()};
 $("bCfg").onclick=async()=>{const c=draft,bad=c.types.some(t=>!t.nom.trim()||!Number.isInteger(t.mois)||t.mois<1||t.mois>240);
- if(bad){$("cfgM").textContent="Chaque formation doit avoir un nom et une validité en mois entiers.";return}
- if(siteD){siteD.forEach(x=>x.nom=x.nom.trim());if(siteD.some(x=>!x.nom)){$("cfgM").textContent="Indiquez le nom de chaque site, ou supprimez la ligne vide.";return}}
- if(orgD){orgD.organismes.forEach(o=>{for(const k of["organisme","court","adresse","ville"])o[k]=o[k].trim()});if(orgD.organismes.length>1&&orgD.organismes.some(o=>!o.organisme&&!o.court)){$("cfgM").textContent="Indiquez le nom de chaque organisme, ou supprimez la fiche vide.";return}}
- if(orgD){orgD.formateurs.forEach(f=>{for(const k of["nom","qualite","tel"])f[k]=f[k].trim()});if(orgD.formateurs.some(f=>!f.nom)){$("cfgM").textContent="Indiquez le nom de chaque formateur, ou supprimez la fiche vide.";return}}
+ if(bad){const bi=c.types.findIndex(t=>!t.nom.trim()||!Number.isInteger(t.mois)||t.mois<1||t.mois>240);mq((c.types[bi].nom.trim()?"tm":"tn")+bi);$("cfgM").textContent="Chaque formation doit avoir un nom et une validité en mois entiers.";return}
+ if(siteD){siteD.forEach(x=>x.nom=x.nom.trim());if(siteD.some(x=>!x.nom)){mq($("sitF").querySelector('input[data-i="'+siteD.findIndex(x=>!x.nom)+'"]'));$("cfgM").textContent="Indiquez le nom de chaque site, ou supprimez la ligne vide.";return}}
+ if(orgD){orgD.organismes.forEach(o=>{for(const k of["organisme","court","adresse","ville"])o[k]=o[k].trim()});if(orgD.organismes.length>1&&orgD.organismes.some(o=>!o.organisme&&!o.court)){mq("o"+orgD.organismes.findIndex(o=>!o.organisme&&!o.court)+"-organisme");$("cfgM").textContent="Indiquez le nom de chaque organisme, ou supprimez la fiche vide.";return}}
+ if(orgD){orgD.formateurs.forEach(f=>{for(const k of["nom","qualite","tel"])f[k]=f[k].trim()});if(orgD.formateurs.some(f=>!f.nom)){mq("f-n"+orgD.formateurs.findIndex(f=>!f.nom));$("cfgM").textContent="Indiquez le nom de chaque formateur, ou supprimez la fiche vide.";return}}
  c.types.forEach(t=>t.nom=t.nom.trim());$("bCfg").disabled=true;
  try{await cfgDoc.set(c);if(orgD){const nO=normOrg(orgD);
    /* le premier organisme change : les sessions qui s'y rattachaient sans copie la gardent avant qu'il disparaisse */
