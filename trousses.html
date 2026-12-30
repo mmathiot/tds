@@ -425,9 +425,9 @@ function refresh(){
  if(!sumBox)return;sumBox.textContent="";
  const n=done(),ms=missing();
  sumBox.append(el("p",{class:"cnt"},(BIN()?"Lignes contrôlées : ":"Lignes validées : ")+n+" / "+TOTAL));
- if(pend()){sumBox.append(el("p",{class:"cnt pd"},pend()+(BIN()?" ligne(s) à valider avec ✓ ou « Conforme » / « Non conforme » (touche une ligne pour y aller)":" ligne(s) saisie(s) à valider avec ✓ (touche une ligne pour y aller)")));
+ if(pend()){sumBox.append(el("p",{class:"cnt pd"},pend()+(BIN()?" ligne(s) à valider avec ✓ ou « Conforme » / « Non conforme » (touchez une ligne pour y aller)":" ligne(s) saisie(s) à valider avec ✓ (touchez une ligne pour y aller)")));
   pendList().forEach(m=>{const b=el("button",{type:"button",class:"pq"},el("b",{},m.sec+" · "+m.name),el("small",{},ptxt(m)));b.onclick=()=>goLine(m.i,m.j);sumBox.append(b)})}
- if(ms.length){sumBox.append(el("label",{class:"f"},(BIN()?"À réapprovisionner / remplacer (":"À réapprovisionner (")+ms.length+") – touche une ligne pour y aller"));
+ if(ms.length){sumBox.append(el("label",{class:"f"},(BIN()?"À réapprovisionner / remplacer (":"À réapprovisionner (")+ms.length+") – touchez une ligne pour y aller"));
   ms.forEach(m=>{const b=el("button",{type:"button",class:"mq"},el("b",{},m.sec+" · "+m.name),el("small",{},mtxt(m)));b.onclick=()=>goLine(m.i,m.j);sumBox.append(b)})}
  else sumBox.append(el("p",{class:"cnt"},n||pend()?(BIN()?"Aucun manque ni non-conformité signalé.":"Aucun manque signalé."):(BIN()?"Aucune ligne contrôlée pour l’instant.":"Aucune ligne saisie pour l’instant.")));
  const un=untList();
@@ -588,7 +588,7 @@ function lsReadRows(){const lines=[];let err="";
 function lsModChange(){const cp=lsEdit?null:lsCopyOf(lsMod.value),ty=lsEdit?((lsPerso(lsEdit)||{}).t||""):cp?(cp.t||""):(lsMod.value==="persodae"?"dae":"");
  lsLines.hidden=!(lsEdit||/^perso/.test(lsMod.value));
  if(ty!==lsTy){const old=[...lsRows.children].map(r=>[r.children[0].value,r.children[1].value,r.children[5].value]).filter(x=>x[0]||x[1]);lsTy=ty;lsRows.textContent="";old.forEach(([o,q,d])=>lsRowAdd(o,q,undefined,undefined,d))}   /* changement de type : on garde ce qui est déjà écrit */
- lsLinesLab.textContent=(lsTy==="dae"?"Lignes à contrôler":"Objets et quantités prévues")+(cp?" (copie de « "+cp.n+" » : modifiable)":"");lsHint.textContent=lsTy==="dae"?"État et Signalétique : conforme ou non conforme. Consommables : quantité et date de péremption (coche « Sans péremption » s'il n'y en a pas). Accessoires : quantité.":"Chaque objet a une date de péremption à saisir pendant le contrôle ; coche « Sans péremption » pour ceux qui n'en ont pas. Un même objet sur plusieurs lignes (ex. Pansements : assortis, à découper) : ses lignes sont regroupées sous lui.";lsHint.hidden=false;
+ lsLinesLab.textContent=(lsTy==="dae"?"Lignes à contrôler":"Objets et quantités prévues")+(cp?" (copie de « "+cp.n+" » : modifiable)":"");lsHint.textContent=lsTy==="dae"?"État et Signalétique : conforme ou non conforme. Consommables : quantité et date de péremption (cochez « Sans péremption » s'il n'y en a pas). Accessoires : quantité.":"Chaque objet a une date de péremption à saisir pendant le contrôle ; cochez « Sans péremption » pour ceux qui n'en ont pas. Un même objet sur plusieurs lignes (ex. Pansements : assortis, à découper) : ses lignes sont regroupées sous lui.";lsHint.hidden=false;
  if(!lsLines.hidden&&!lsRows.children.length)lsRowAdd();lsCntUp()}
 function lsCloseForm(clear){if(lsEdit)clear=true;lsEdit=null;lsForm.hidden=true;lsAddBtn.setAttribute("aria-expanded","false");lsHead.hidden=true;lsFields.hidden=false;
  lsOk.textContent="Ajouter à la liste";delete lsOk.dataset.ask;clearTimeout(lsT2);
@@ -609,7 +609,7 @@ lsEditBtn.onclick=()=>{const n=D.trousse,c=lsPerso(n);if(!c)return;
  lsHead.textContent="Inventaire de « "+n+" » : modifie les objets et les quantités prévues.";lsHead.hidden=false;lsFields.hidden=true;
  c.l.forEach(l=>lsRowAdd(l[0],l[1],l[2],lsP(l,lsTy),l[4]));lsOk.textContent="Enregistrer les modifications";lsModChange()};
 function lsSaveEdit(){const n=lsEdit,c=lsPerso(n);if(!c){lsCloseForm(true);return}
- const r=lsReadRows();if(r.err)return lsMsgSet(r.err,"err");if(!r.lines.length)return lsMsgSet("Garde au moins une ligne (objet et quantité prévue).","err");
+ const r=lsReadRows();if(r.err)return lsMsgSet(r.err,"err");if(!r.lines.length)return lsMsgSet("Gardez au moins une ligne (objet et quantité prévue).","err");
  const same=sigq(sigOf(persoItems(c.l,c.t)))===sigq(sigOf(persoItems(r.lines,c.t))),b=D.t[n],has=!!(b&&(b.gone||(b.q&&Object.keys(b.q).length)));
  if(!same&&has&&lsOk.dataset.ask!==n){clearTimeout(lsT2);lsOk.dataset.ask=n;lsOk.textContent="Confirmer : la fiche de « "+n+" » sera effacée";lsT2=setTimeout(()=>{delete lsOk.dataset.ask;lsOk.textContent="Enregistrer les modifications"},5000);return}
  if(!same&&has&&nStarted(stateObj())>0){writeCopy("mod");cpUp()}
@@ -621,20 +621,20 @@ lsOk.onclick=()=>{if(lsEdit)return lsSaveEdit();
  const{full,n}=lsFull(),low=full.toLowerCase();
  if(!n)return lsMsgSet("Écris le nom de la trousse ou de l'appareil.","err");
  if(full.length<2||full.length>60)return lsMsgSet("Le nom doit faire entre 2 et 60 caractères.","err");
- if(!nameOk(full))return lsMsgSet("Ce nom n'est pas possible : choisis-en un autre.","err");
+ if(!nameOk(full))return lsMsgSet("Ce nom n'est pas possible : choisissez-en un autre.","err");
  if(TROUSSES.some(x=>x.toLowerCase()===low))return lsMsgSet("« "+full+" » existe déjà dans la liste.","err");
- if(D.purged.some(x=>x.toLowerCase()===low))return lsMsgSet("« "+full+" » a été supprimée définitivement : choisis un autre nom.","err");
+ if(D.purged.some(x=>x.toLowerCase()===low))return lsMsgSet("« "+full+" » a été supprimée définitivement : choisissez un autre nom.","err");
  if(D.bin.some(x=>x.n.toLowerCase()===low))return lsMsgSet("« "+full+" » est dans les trousses retirées : remets-la dans la liste ou supprime-la définitivement.","err");
- if(D.hidden.some(x=>x.toLowerCase()===low))return lsMsgSet("« "+full+" » est dans les trousses retirées : utilise « Remettre dans la liste ».","err");
+ if(D.hidden.some(x=>x.toLowerCase()===low))return lsMsgSet("« "+full+" » est dans les trousses retirées : utilisez « Remettre dans la liste ».","err");
  if(D.custom.length>=LISTE_MAX)return lsMsgSet("Limite atteinte : "+LISTE_MAX+" trousses ajoutées au maximum.","err");
  const k=lsMod.value;let ent;
- if(/^perso/.test(k)){const r=lsReadRows();if(r.err)return lsMsgSet(r.err,"err");if(!r.lines.length)return lsMsgSet(lsTy==="dae"?"Ajoute au moins une ligne à contrôler.":"Ajoute au moins une ligne (objet et quantité prévue).","err");ent={n:full,k:"perso",l:r.lines};if(lsTy==="dae")ent.t="dae"}
+ if(/^perso/.test(k)){const r=lsReadRows();if(r.err)return lsMsgSet(r.err,"err");if(!r.lines.length)return lsMsgSet(lsTy==="dae"?"Ajoutez au moins une ligne à contrôler.":"Ajoutez au moins une ligne (objet et quantité prévue).","err");ent={n:full,k:"perso",l:r.lines};if(lsTy==="dae")ent.t="dae"}
  else if(MODELES.some(m=>m[0]===k&&!/^perso/.test(k)))ent={n:full,k};
- else return lsMsgSet("Choisis un inventaire.","err");
+ else return lsMsgSet("Choisissez un inventaire.","err");
  D.custom.push(ent);rebuildList();refreshList();
  lsCloseForm(true);
  tr.value=full;tr.onchange();persist();
- lsMsgSet("« "+full+" » ajoutée à la liste et sélectionnée : tu peux commencer l'inventaire.","ok")};
+ lsMsgSet("« "+full+" » ajoutée à la liste et sélectionnée : vous pouvez commencer l'inventaire.","ok")};
 function lsRetire(n){
  if(nStarted(stateObj())>0){writeCopy("sup");cpUp()}
  lsCloseForm(false);
@@ -642,7 +642,7 @@ function lsRetire(n){
  D.trousse="";selectBank("");delete D.t[n];delete D.last[n];
  if(ic>=0){D.bin.push(D.custom.splice(ic,1)[0]);if(D.bin.length>LISTE_MAX)D.bin.shift()}else if(!D.hidden.includes(n))D.hidden.push(n);
  rebuildList();dt.value=D.date||"";vf.value=D.ver||"";refreshList();render();save();persist();
- lsMsgSet("« "+n+" » retirée de la liste"+" : tu peux la remettre avec « Remettre dans la liste »"+(ic>=0?" (son inventaire est conservé).":"."),"ok")}
+ lsMsgSet("« "+n+" » retirée de la liste"+" : vous pouvez la remettre avec « Remettre dans la liste »"+(ic>=0?" (son inventaire est conservé).":"."),"ok")}
 lsDel.onclick=()=>{const n=D.trousse;if(!n)return;
  if(lsDel.dataset.ask===n){lsDelOff();lsRetire(n);return}
  clearTimeout(lsT);lsDel.dataset.ask=n;const b=D.t[n],has=!!(b&&(b.gone||(b.q&&Object.keys(b.q).length)));
@@ -697,7 +697,7 @@ function readBackup(txt){let o;try{o=JSON.parse(String(txt).replace(/^﻿/,""))}
  /* fichier « toutes les fiches » de l'accueil : on reprend la partie de cette fiche */
  if(o&&o.format==="fiches-pratiques"){o=o.fiches&&typeof o.fiches==="object"?o.fiches[FMT]:null;if(!o)return{err:"Ce fichier ne contient pas l'inventaire des trousses."}}
  if(!o||typeof o!=="object"||o.format!==FMT)return{err:"Ce n'est pas une sauvegarde de ces fiches."};
- if(typeof o.version==="number"&&o.version>FMTV)return{err:"Cette sauvegarde vient d'une version plus récente de la page : ouvre la dernière version pour l'importer."};
+ if(typeof o.version==="number"&&o.version>FMTV)return{err:"Cette sauvegarde vient d'une version plus récente de la page : ouvrez la dernière version pour l'importer."};
  const c=cleanImport(o);if(!c)return{err:"La sauvegarde est incomplète : aucune fiche trouvée."};
  return{data:c,when:typeof o.exporte==="string"?o.exporte:""}}
 /* remplace tout l'état (sauvegarde importée ou annulation) et réaffiche */
@@ -718,7 +718,7 @@ bkExpBtn.onclick=async()=>{const txt=bkTxt(),name=bkName();bkMsg("");
   if(DL)await DL.save({filename:name,data:txt});
   else{const u=window.URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=el("a",{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>window.URL.revokeObjectURL(u),4000)}
   markExp();bkMsg("Sauvegarde exportée ✓ : "+name,"ok")
- }catch(e){bkMsg(e&&e.code==="declined"?"Export annulé.":"Export impossible ici : ouvre la page dans ton navigateur (Chrome, Safari…) pour télécharger le fichier.",e&&e.code==="declined"?"":"err")}};
+ }catch(e){bkMsg(e&&e.code==="declined"?"Export annulé.":"Export impossible ici : ouvrez la page dans votre navigateur (Chrome, Safari…) pour télécharger le fichier.",e&&e.code==="declined"?"":"err")}};
 /* lecture d'une sauvegarde : rien n'est remplacé avant la confirmation */
 function bkPrepare(txt){bkMsg("");bkP.textContent="";PEND=null;const r=readBackup(txt);
  if(r.err){bkMsg(r.err,"err");return}
@@ -744,7 +744,7 @@ const p2=x=>String(x).padStart(2,"0"),fdt=iso=>{const d=new Date(iso);return isN
 const cpP=el("p",{class:"bkm",id:"cpTxt"}),cpBtn=el("button",{type:"button",id:"cpRest"},"Restaurer cette copie");
 let cpT;const cpOff=()=>{clearTimeout(cpT);delete cpBtn.dataset.ask;cpBtn.textContent="Restaurer cette copie"};
 const cpUp=()=>{const c=readCopy();cpOff();
- cpP.textContent=c?"Copie du "+fdt(c.at)+" ("+c.n+" fiche"+(c.n>1?"s":"")+"), "+(WHY[c.why]||"")+".":"Aucune copie pour l'instant : appuie sur « Sauvegarder » ci-dessus.";
+ cpP.textContent=c?"Copie du "+fdt(c.at)+" ("+c.n+" fiche"+(c.n>1?"s":"")+"), "+(WHY[c.why]||"")+".":"Aucune copie pour l'instant : appuyez sur « Sauvegarder » ci-dessus.";
  cpBtn.hidden=!c};
 const restoreCopy=()=>{const c=readCopy();if(!c)return false;PREV=JSON.stringify(backupObj().donnees);loadState(JSON.parse(JSON.stringify(c.d)));bkUndo.hidden=false;bkExp();bkMsg("Copie du "+fdt(c.at)+" restaurée ✓ : les fiches de cet appareil sont revenues à cet état.","ok");return true};
 cpBtn.onclick=()=>{if(!readCopy())return;
@@ -752,13 +752,14 @@ cpBtn.onclick=()=>{if(!readCopy())return;
  clearTimeout(cpT);cpBtn.dataset.ask="1";cpBtn.textContent="Confirmer : remplacer les fiches de cet appareil ?";cpT=setTimeout(cpOff,5000)};
 cpUp();
 const olP=el("p",{class:"bkm",id:"olTxt"}),olBtn=el("button",{type:"button",id:"olRest"},"Restaurer la copie en ligne");olBtn.hidden=true;
+const bkI=el("p",{class:"bkm",id:"bkIntro"},"Les fiches restent sur cet appareil et ne sont envoyées nulle part. Exportez-les pour en garder un fichier ou les retrouver sur un autre appareil."),olG=el("div",{class:"g",id:"olG"},"Copie en ligne");olG.hidden=olP.hidden=true;
 const bSv=el("button",{type:"button",class:"pri",id:"bSv"},"Sauvegarder"),svM=el("div",{class:"stbox",id:"svMsg",hidden:""});
 app.append(el("details",{},el("summary",{},"SAUVEGARDE DES FICHES"),el("div",{class:"b"},
- el("p",{class:"bkm"},"Les fiches sont enregistrées sur cet appareil, et copiées en ligne sur ton compte Claude (copie privée) quand la page est ouverte depuis Claude. Exporte-les pour en garder un fichier ou les retrouver sur un autre appareil."),
+ bkI,
  el("div",{class:"bk"},bSv),svM,
  bkE,el("div",{class:"bk"},bkExpBtn),
  el("div",{class:"g"},"Copie de sécurité de cet appareil"),cpP,el("div",{class:"bk"},cpBtn),
- el("div",{class:"g"},"Copie en ligne (compte Claude)"),olP,el("div",{class:"bk"},olBtn),
+ olG,olP,el("div",{class:"bk"},olBtn),
  el("div",{class:"g"},"Importer une sauvegarde"),el("p",{class:"bkm"},"Le fichier « toutes les fiches » de l'accueil convient aussi."),el("div",{class:"bk"},bkPick),bkFile,bkP,bkM,bkUndo)));
 
 /* résumé texte */
@@ -805,13 +806,13 @@ const sb=document.getElementById("stBox");let sbT,svT;const svFlash=t=>{clearTim
 /* message du bouton : dans la section ; bandeau du haut (top) : seulement pour « données disparues » */
 const stBox=(m,k,btn,top)=>{const x=top?sb:svM;clearTimeout(sbT);x.textContent="";x.append(el("span",{},m));if(btn)x.append(btn);x.className="stbox "+k;x.setAttribute("role",k==="err"?"alert":"status");x.hidden=false;if(k==="ok"&&!btn)sbT=setTimeout(()=>{x.hidden=true},9000)};
 stUp=()=>{const s=document.getElementById("stSt");if(!s)return;
- if(storeErr){s.textContent="⚠ Enregistrement impossible sur cet appareil : les dernières saisies ne sont pas conservées. Exporte les fiches (section « Sauvegarde des fiches »).";s.className="warn"}
+ if(storeErr){s.textContent="⚠ Enregistrement impossible sur cet appareil : les dernières saisies ne sont pas conservées. Exportez les fiches (section « Sauvegarde des fiches »).";s.className="warn"}
  else{s.className="";s.textContent=(lastSaved?"Saisie enregistrée automatiquement sur cet appareil · dernier enregistrement à "+hm(lastSaved):"Saisie enregistrée automatiquement sur cet appareil")+olTxt()}
  olUp()};
 stUp();
 bSv.onclick=()=>{persist();let ok=!storeErr;
  if(ok){try{ok=localStorage.getItem(KEY)===JSON.stringify(stateObj())}catch(e){ok=false}}
- if(!ok){storeErr=true;stUp();svFlash("Échec ✗");stBox("⚠ Sauvegarde impossible : cet appareil refuse d'enregistrer (stockage bloqué ou plein). Utilise « Exporter les fiches » ci-dessous pour garder une copie.","err");return}
+ if(!ok){storeErr=true;stUp();svFlash("Échec ✗");stBox("⚠ Sauvegarde impossible : cet appareil refuse d'enregistrer (stockage bloqué ou plein). Utilisez « Exporter les fiches » ci-dessous pour garder une copie.","err");return}
  const n=nStarted(stateObj()),old=readCopy(),pl=(k,a,b)=>k>1?b:a;
  if(n===0){stBox("Aucune fiche commencée : rien à sauvegarder pour l'instant."+(old&&old.n>0?" La copie de sécurité du "+fdt(old.at)+" ("+old.n+" fiche"+pl(old.n,"","s")+") est conservée.":""),"ok")}
  else if(writeCopy("bouton")){svFlash("Sauvegardé ✓");stBox("Sauvegardé ✓ à "+hm(Date.now())+" : "+n+" fiche"+pl(n,"","s")+" commencée"+pl(n,"","s")+", enregistrée"+pl(n,"","s")+" sur cet appareil avec une copie de sécurité.","ok")}
@@ -838,8 +839,9 @@ const olPack=async txt=>{if(txt.length<120000)return{s:txt};
  if(typeof CompressionStream!=="function")throw new Error("trop volumineux");
  const z=b64(await gz(new TextEncoder().encode(txt),true));if(z.length>240000)throw new Error("trop volumineux");return{s:z,z:1}};
 const olUnpack=async d=>d.z===1?new TextDecoder().decode(await gz(Uint8Array.from(atob(d.s),c=>c.charCodeAt(0)),false)):d.s;
-olTxt=()=>olSt==="none"?" · pas de copie en ligne ici":olSt==="ok"?" · copie en ligne à jour ("+hm(olAt)+")":olSt==="err"?" · ⚠ copie en ligne impossible (nouvel essai automatique)":olSt==="ask"?" · copie en ligne : choisis une version (en haut)":" · copie en ligne : connexion…";
-olUp=()=>{olP.textContent=olSt==="none"?"Pas de copie en ligne ici : elle n'existe que si la page est ouverte depuis ton compte Claude (connecté).":olSt==="ok"?"Copie en ligne à jour : dernier envoi à "+hm(olAt)+" ("+olN+" fiche"+(olN>1?"s":"")+" commencée"+(olN>1?"s":"")+"). Elle est reprise toute seule si les données de cet appareil disparaissent.":olSt==="err"?"⚠ La copie en ligne n'a pas pu être envoyée (connexion ?). Nouvel essai automatique ; les fiches restent enregistrées sur cet appareil.":olSt==="ask"?"En attente de ton choix (bandeau en haut de la page).":"Connexion à la copie en ligne…";
+olTxt=()=>olSt==="none"?"":olSt==="ok"?" · copie en ligne à jour ("+hm(olAt)+")":olSt==="err"?" · ⚠ copie en ligne impossible (nouvel essai automatique)":olSt==="ask"?" · copie en ligne : choisissez une version (en haut)":" · copie en ligne : connexion…";
+olUp=()=>{const on=!!olDoc&&olSt!=="none";olG.hidden=olP.hidden=!on;bkI.textContent=on?"Les fiches sont enregistrées sur cet appareil, et une copie privée est gardée en ligne sur votre compte. Exportez-les pour en garder un fichier ou les retrouver sur un autre appareil.":"Les fiches restent sur cet appareil et ne sont envoyées nulle part. Exportez-les pour en garder un fichier ou les retrouver sur un autre appareil.";
+ olP.textContent=!on?"":olSt==="ok"?"Copie en ligne à jour : dernier envoi à "+hm(olAt)+" ("+olN+" fiche"+(olN>1?"s":"")+" commencée"+(olN>1?"s":"")+"). Elle est reprise toute seule si les données de cet appareil disparaissent.":olSt==="err"?"⚠ La copie en ligne n'a pas pu être envoyée (connexion ?). Nouvel essai automatique ; les fiches restent enregistrées sur cet appareil.":olSt==="ask"?"En attente de votre choix (bandeau en haut de la page).":"Connexion à la copie en ligne…";
  olBtn.hidden=!olDoc||olSt==="none"||olSt==="wait"};
 olSched=now=>{if(!olReady||!olDoc)return;clearTimeout(olT);olT=setTimeout(olPush,now===true?0:1500)};
 async function olPush(){
@@ -872,7 +874,7 @@ function olAsk(r){
  a.onclick=()=>{sb.hidden=true;olApply(r,false)};
  b.onclick=()=>{sb.hidden=true;olReady=true;olSt="wait";stUp();olSched(true)};
  const nl=nStarted(stateObj());
- stBox("Deux versions de tes fiches : cet appareil ("+nl+" fiche"+(nl>1?"s":"")+" commencée"+(nl>1?"s":"")+") et la copie en ligne du "+olWhen(r.at)+" ("+r.n+" fiche"+(r.n>1?"s":"")+"). Laquelle garder ?","err",w,true)}
+ stBox("Deux versions de vos fiches : cet appareil ("+nl+" fiche"+(nl>1?"s":"")+" commencée"+(nl>1?"s":"")+") et la copie en ligne du "+olWhen(r.at)+" ("+r.n+" fiche"+(r.n>1?"s":"")+"). Laquelle garder ?","err",w,true)}
 async function olReconcile(){
  olSt="wait";stUp();
  let r;
@@ -1032,6 +1034,8 @@ function reportRows(){
   /* une trousse non commencée n'a ni date ni vérificateur à afficher (ceux d'une fiche simplement ouverte sont des valeurs proposées par défaut) */
   const none=x.state==="none";
   return{n:x.n,state:x.state,ok:x.ok,tot:x.tot,low:x.low,date:none?"":b.date||"",ver:none?"":b.ver||"",miss,exp,gone:x.gone,app,last:x.last,due:x.due,late:x.late}})}
+/* bilan annuel (accueil) : la fiche donne ses données déjà calculées ; rien n'est écrit ni envoyé */
+window.fsBilan=async()=>JSON.stringify({v:1,rows:reportRows().map(r=>({n:r.n,site:siteOf(r.n),app:r.app,state:r.state,low:r.low,last:r.last||"",due:r.due||"",late:!!r.late,miss:r.miss,exp:r.exp.map(e=>({name:e.name,f:e.f,st:e.st,tag:e.tag,n:e.n}))}))});
 window.reportRows=reportRows;
 const RLAB=r=>r.state==="gone"?[r.app?"APPAREIL MANQUANT":"TROUSSE MANQUANTE",BLACK]:r.state==="none"?["Non commencée",GREY]:r.state==="ok"?["OK",GREEN]:r.state==="pend"?["À valider",AMBER]:[(r.app?"Non conforme (":"Manque (")+r.low+")",RED];
 async function composeReport(){

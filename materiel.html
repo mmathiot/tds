@@ -413,7 +413,7 @@ function form(id){const m=id?D.materiel.find(x=>x.id===id):null,v=m||{type:"Exti
  const g=m&&m.type==="Extincteur"&&!m.agent?devine(m.detail):{},ag=v.agent||g.a||"",cap=v.cap||g.c||"",vie=v.agent?v.vie:ag?AGENTS[ag].v:null,
   det=g.a&&norm(v.detail).replace(/₂/g,"2").split(/[^a-z0-9]+/).filter(Boolean).every(w=>/^\d+(kg|l)?$/.test(w)||MOTS.includes(w))?"":v.detail;
  f.innerHTML=`<h2>${m?"Modifier l'équipement":"Nouvel équipement"}</h2>
- <label class="f" for="fSiF" style="margin-top:0">Site</label><select id="fSiF"><option value="">— Aucun site —</option>${sorted().map(s=>`<option value="${esc(s.id)}" ${s.id===v.site?"selected":""}>${esc(s.n)}</option>`).join("")}<option value="+">＋ Nouveau site…</option></select>
+ <label class="f" for="fSiF" style="margin-top:0">Site</label><select id="fSiF"><option value="">— Choisir un site —</option>${sorted().map(s=>`<option value="${esc(s.id)}" ${s.id===v.site?"selected":""}>${esc(s.n)}</option>`).join("")}<option value="+">＋ Nouveau site…</option></select>
  <div id="fSiW" hidden><label class="f" for="fSiN">Nom du nouveau site</label><input id="fSiN" maxlength="120" autocomplete="off"></div>
  <label class="f" for="fTyp">Type</label><select id="fTyp">${opt(Object.keys(TYPES),v.type)}</select>
  <label class="f" for="fNum">Numéro</label><input id="fNum" maxlength="40" value="${esc(v.num)}" placeholder="EXT-01" autocomplete="off">
@@ -502,6 +502,8 @@ fsave(){const id=$("form").dataset.id,v=$("fDer").value,der=jr(v),num=$("fNum").
   ex={...ex,cat:vl("fSsC",SS_CA),ea:vl("fSsA",SS_EA),equi:coches("fSsE",SS_EQK),fonc:coches("fSsF",SS_FO),mes}}
  if(t===TM){const vl=(id,L)=>L.includes($(id).value)?$(id).value:"";ex={...ex,coul:vl("fDmC",Object.keys(DM_CO)),meca:vl("fDmM",DM_ME),relie:vl("fDmR",DM_RE),capot:vl("fDmP",DM_CA)}}
  let site=$("fSiF").value;
+ /* chaque équipement est rattaché à un site (il compte ainsi dans le bilan de sa structure) */
+ if(!site){$("fSiF").focus();return toast("Aucun site sélectionné : choisir le site de l'équipement.")}
  if(site==="+"){const nom=$("fSiN").value.trim();if(!nom)return toast("Écrire le nom du nouveau site.");const ex=D.sites.find(s=>norm(s.n)===norm(nom));
   if(ex)site=ex.id;else{if(D.sites.length>=200)return toast("Le nombre de sites est limité à 200.");site=uid();D.sites.push({id:site,n:nom.slice(0,120)})}}
  const m=id?D.materiel.find(x=>x.id===id):{id:uid(),controles:[]};if(!m)return;
@@ -542,6 +544,8 @@ document.addEventListener("change",e=>{const t=e.target;if(t.id==="fTyp"){const 
 /* à l'impression, tous les sites sont dépliés */
 addEventListener("beforeprint",()=>$$("#list details").forEach(d=>{d.dataset.o=d.open?"1":"0";d.open=true}));addEventListener("afterprint",()=>$$("#list details").forEach(d=>{d.open=d.dataset.o==="1"}));
 addEventListener("storage",e=>{if(e.key===CLE&&document.hidden){const d=lire();if(d){D=d;drawSit();draw()}}});
+/* bilan annuel (accueil) : la fiche donne ses données déjà calculées ; rien n'est écrit ni envoyé */
+window.fsBilan=async()=>JSON.stringify({v:1,sites:D.sites.map(s=>s.n),eq:D.materiel.map(m=>{const e=et(m),c=m.controles.at(-1);return{site:sNom(m.site),num:m.num||"",type:m.type,lieu:m.lieu||"",statut:m.statut,k:e.k,k0:e.k0,t:e.t,next:e.next||"",r:e.r||"",rk:e.rk||"",mes:m.mes||"",mod:modeleR(m),rem:m.remarque||"",ctl:m.controles.map(x=>x.date),ko:c&&!c.ok?c.defauts:[],kod:c&&!c.ok?c.date:""}})});
 /* ---------- démarrage ---------- */
 $("fTy").innerHTML=`<option value="">Tous les types</option>`+Object.keys(TYPES).map(k=>`<option>${esc(k)}</option>`).join("");
 D=lire()||D;drawSit();draw();

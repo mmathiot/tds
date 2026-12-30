@@ -348,6 +348,8 @@ document.addEventListener("change",e=>{const t=e.target,d=t.dataset;if(d.ln){con
  if(d.t){const[i,k]=d.t.split(".");X.h[i].act[k].ok=t.checked;save();maj("pts")}});
 /* même page ouverte dans un autre onglet */
 addEventListener("storage",e=>{if(e.key===CLE&&!tmr&&(document.hidden||!document.hasFocus())){const d=lire();if(d){const c=D.cur;D=d;D.cur=c;draw()}}});
+/* bilan annuel (accueil) : la fiche donne ses données déjà calculées ; rien n'est écrit ni envoyé */
+window.fsBilan=async()=>JSON.stringify({v:1,s:D.s.map(x=>{const p=proch(x);return{site:inf(x).site.trim(),ry:x.ry,next:p?p.d:"",k:etat(x),ex:x.h.map(r=>({date:r.date,nb:r.nb||"",evac:r.evac||"",delai:+r.delai||0,s:secs(r),ret:r.ret.length,oubli:r.ev?.oubli==="Oui",pomp:r.pomp||"",fort:lig(r.fort),act:r.act.map(a=>({x:a.x||"",ok:!!a.ok,q:a.q||"",d:a.d||""}))}))}})});
 /* ---------- démarrage ---------- */
 async function demarre(){D=lire()||netD({});
  const x=D.s.find(enc)||D.s.find(ed);va(x?x.id:"",false);veille()}

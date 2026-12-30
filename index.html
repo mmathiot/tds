@@ -25,6 +25,13 @@ button:disabled{opacity:.55}button.b2{background:var(--card);color:var(--navy);b
 .of label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:12px 0 4px}.of input[type=text]{width:100%;min-height:46px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:inherit}
 .lg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lg .im{flex:1 1 100%;min-height:64px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);border-radius:10px;padding:8px;color:var(--mut);font-size:14px;background:#fff}.lg .im img{max-width:100%;max-height:70px}.lg .im[hidden]{display:none}
 .lg button{flex:1 1 140px;margin:0}.duo{display:flex;gap:8px;flex-wrap:wrap}.duo button{flex:1 1 140px}
+/* bilan annuel et aperçu d'impression (même aperçu que les fiches) */
+.ca>.sec:first-child{margin-top:20px}
+#bil label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:12px 0 4px}#bil select{width:100%;min-height:44px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:inherit}#bil .duo{margin-top:6px}#bilNote{margin-top:10px}
+#printSheet{display:none}#printSheet.open{display:block;position:fixed;inset:0;z-index:99;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;padding:env(safe-area-inset-top,0px) 0 24px}
+#printSheet .pbar{position:sticky;top:0;left:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}#printSheet .pbar button{flex:1 1 28%;width:auto;margin:0}
+#printSheet .ps{display:block;width:calc(100% - 16px);max-width:794px;height:auto;margin:10px auto;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}#printSheet.pa .ps{max-width:1123px}
+@media print{:root{padding:0!important}body.printing>*:not(#printSheet){display:none!important}body.printing{background:#fff;max-width:none;margin:0;padding:0}#printSheet.open{position:static;overflow:visible;background:#fff;padding:0}#printSheet .pbar{display:none}#printSheet .ps{width:210mm;max-width:none;height:296.6mm;margin:0;box-shadow:none;break-after:page;page-break-after:always}#printSheet .ps:last-child{break-after:auto;page-break-after:auto}#printSheet.pa .ps{width:297mm;height:209.6mm}}
 </style>
 <link rel="stylesheet" href="theme.css"></head><body>
 <header><h1><img class="fs-logo" src="icon-192.png" alt="" width="34" height="34"><span>Fiches pratiques</span></h1></header>
@@ -43,6 +50,7 @@ button:disabled{opacity:.55}button.b2{background:var(--card);color:var(--navy);b
 </div>
 </section>
 <aside class="col col-a">
+<div class="ca">
 <h2 class="sec">Sauvegarde</h2>
 <div class="box" id="tout">
 <b>Sauvegarde de toutes les fiches</b>
@@ -62,14 +70,30 @@ button:disabled{opacity:.55}button.b2{background:var(--card);color:var(--navy);b
 <button id="bAvant" type="button" class="b2" hidden>Revenir à l'état d'avant l'import</button>
 <p class="d" style="margin-top:14px">La fiche bilan et la fiche refus n'y sont pas : elles s'enregistrent en PDF.</p>
 </div>
+</div>
+<div class="ca">
+<h2 class="sec">Bilan annuel</h2>
+<div class="box" id="bil">
+<b>Bilan annuel</b>
+<p class="d">Un PDF qui regroupe les trousses, les formations, les exercices d'évacuation, les contrôles et le matériel incendie : pour toutes les structures, ou pour une seule.</p>
+<button id="bilGo" type="button">Préparer le bilan</button>
+<p class="msg" id="bilMsg" role="status"></p>
+<div id="bilOpt" hidden>
+<label for="bilAn">Année</label><select id="bilAn"></select>
+<label for="bilSi">Structure</label><select id="bilSi"></select>
+<div class="duo"><button id="bilPdf" type="button" hidden>Exporter en PDF</button><button id="bilImp" type="button" class="b2">Imprimer</button></div>
+<p class="d" id="bilNote"></p>
+</div>
+</div>
 <h2 class="sec" id="hOrg">Organisme</h2>
 <div class="box of" id="org"></div>
 <div class="note">
 <p id="off">Mode hors connexion : vérification…</p>
 <p id="sto"></p>
 <p><b>Vos saisies restent sur cet appareil</b> et ne sont envoyées nulle part. Exportez-les régulièrement (« Exporter toutes les fiches » ci-dessus) pour en garder une copie.</p>
-<button id="inst" hidden>Installer sur l'écran d'accueil</button>
+<button id="inst" hidden>Installer l'application</button>
 <p id="ios" hidden>iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p>
+</div>
 </div>
 </aside>
 </main>
@@ -250,5 +274,250 @@ button:disabled{opacity:.55}button.b2{background:var(--card);color:var(--navy);b
   Object.keys(AVANT).forEach(function(k){try{if(AVANT[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,AVANT[k])}catch(e){}});
   AVANT=null;delete b.dataset.ok;b.textContent="Revenir à l'état d'avant l'import";b.hidden=true;msgI("État d'avant l'import rétabli.","ok");liste();formOrg();if(window.fsAlertes)fsAlertes()};
  formOrg();liste();addEventListener("pageshow",function(ev){if(ev.persisted){liste();formOrg()}});addEventListener("storage",function(){liste()});
+})();
+</script>
+<script>
+/* Bilan annuel : l'accueil ouvre chaque fiche dans un cadre caché, lui demande son résumé (fsBilan, calculé par la fiche elle-même) et compose un PDF.
+   Rien n'est gardé ni envoyé. Une fiche protégée par mot de passe et pas encore ouverte dans cet onglet reste en dehors du bilan. */
+(function(){"use strict";
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),auj=()=>iso(new Date()),fr=s=>s?s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4):"";
+const addM=(s,n)=>{const[y,m,d]=s.split("-").map(Number),t=new Date(y,m-1+n,1);t.setDate(Math.min(d,new Date(t.getFullYear(),t.getMonth()+1,0).getDate()));return iso(t)};
+const pl=(n,a,b)=>n+" "+(n>1?b||a+"s":a);
+/* ---------- sorties : même moteur que la fiche Matériel incendie (PDF, aperçu et impression) ---------- */
+const LOGO=()=>(window.fsOrganisme&&fsOrganisme().logo)||"";
+const lib=()=>window.PDFLib?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src="pdf-lib.min.js";s.onload=ok;s.onerror=ko;document.head.append(s)});
+const gras=x=>({b:String(x??"")}),FE={ok:"#d7efdd",soon:"#fdeecb",late:"#f9d2d2"},TETE="#dfe6f2",TXC={v:"#1e7b34",o:"#9a6a00",r:"#b11b1b",g:"#5b6878"};
+const recorder=()=>{const pages=[];return{pages,addPage([w,h]){const ops=[],pg={w,h,ops,drawText:(s,o)=>ops.push(["drawText",s,o]),drawImage:(s,o)=>ops.push(["drawImage",s,o])};for(const k of["drawRectangle","drawLine"])pg[k]=o=>ops.push([k,o]);pages.push(pg);return pg}}};
+const toPdf=c=>{for(const p of c.pages){const q=c.pd.addPage([p.w,p.h]);for(const[k,...a]of p.ops){if(k==="drawImage"){const{src,...o}=a[1];q.drawImage(a[0],o)}else q[k](...a)}}return c.pd.save()};
+const cwC=new Map(),tw=(f,s,z)=>{let m=cwC.get(f),n=0;m||cwC.set(f,m={});for(const c of s)n+=m[c]??=f.widthOfTextAtSize(c,1000)/1000;return n*z};
+const hexC=c=>"#"+[c.red,c.green,c.blue].map(v=>Math.round(v*255).toString(16).padStart(2,"0")).join(""),r2=v=>Math.round(v*100)/100;
+const toSvg=c=>c.pages.map(p=>`<svg xmlns="http://www.w3.org/2000/svg" class="ps" viewBox="0 0 ${p.w} ${p.h}" font-family="Helvetica,Arial,'Liberation Sans',sans-serif"><rect width="${p.w}" height="${p.h}" fill="#fff"/>${p.ops.map(([k,a,o])=>
+ k==="drawText"?(a.trim()?`<text x="${r2(o.x)}" y="${r2(p.h-o.y)}" font-size="${r2(o.size)}"${o.font===c.B?' font-weight="700"':""} fill="${hexC(o.color)}" textLength="${r2(tw(o.font,a,o.size))}" lengthAdjust="spacingAndGlyphs">${esc(a)}</text>`:"")
+ :k==="drawImage"?`<image href="${o.src}" x="${r2(o.x)}" y="${r2(p.h-o.y-o.height)}" width="${r2(o.width)}" height="${r2(o.height)}"/>`
+ :k==="drawRectangle"?`<rect x="${r2(a.x)}" y="${r2(p.h-a.y-a.height)}" width="${r2(a.width)}" height="${r2(a.height)}" fill="${hexC(a.color)}"/>`
+ :`<line x1="${r2(a.start.x)}" y1="${r2(p.h-a.start.y)}" x2="${r2(a.end.x)}" y2="${r2(p.h-a.end.y)}" stroke="${hexC(a.color)}" stroke-width="${a.thickness}"/>`).join("")}</svg>`).join("");
+/* feuille A4 : bandeaux, lignes à cases, cadres de texte, sauts de page */
+async function feuille(titre,pays){await lib();const{PDFDocument,StandardFonts,rgb}=PDFLib,pd=await PDFDocument.create(),rec=recorder(),F=await pd.embedFont(StandardFonts.Helvetica),Bo=await pd.embedFont(StandardFonts.HelveticaBold),LG=LOGO(),logo=LG?await pd.embedPng(LG).catch(()=>null):null;pd.setTitle(titre);pd.setLanguage("fr-FR");
+ const W=pays?841.89:595.28,H=pays?595.28:841.89,M=28,Z=8.8,LH=11.2,BAS=H-28,hx=h=>rgb(parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255),NO=hx("#111111"),GR=hx("#bdbdbd"),BL=hx("#ffffff");let pg=null,y=0,dry=false,hd=null;
+ const okC=new Map(),safe=(s,f)=>[...String(s).replace(/[’‘]/g,"'").replace(/\s/g," ")].map(c=>{let v=okC.get(c);if(v==null){const t=x=>{try{F.widthOfTextAtSize(x,9);return 1}catch{return 0}};v=t(c)?c:t(c.normalize("NFD")[0])?c.normalize("NFD")[0]:t(c.normalize("NFKD")[0])?c.normalize("NFKD")[0]:"?";okC.set(c,v)}return v}).join("");
+ const T=(s,x,yy,z=Z,f=F,c=NO)=>{if(!dry&&s)pg.drawText(s,{x,y:H-yy,size:z,font:f,color:c})},L=(a,b,c,d,col=GR,t=.6)=>{if(!dry)pg.drawLine({start:{x:a,y:H-b},end:{x:c,y:H-d},thickness:t,color:col})},R=(x,yy,w,h,c)=>{if(!dry)pg.drawRectangle({x,y:H-yy-h,width:w,height:h,color:c})};
+ const im=(i,src,x,yy,h,mw)=>{const k=Math.min(h/i.height,mw/i.width);if(!dry)pg.drawImage(i,{x,y:H-yy-i.height*k,width:i.width*k,height:i.height*k,src});return i.width*k};
+ const page=()=>{if(dry)return;const un=!rec.pages.length;pg=rec.addPage([W,H]);y=24;if(logo){const h=un?38:22;im(logo,LG,M,y,h,200);y+=h+(un?9:6)}if(hd){const f=hd;hd=null;f();hd=f}},reste=()=>BAS-y,need=h=>{if(!dry&&y+h>BAS)page()};
+ const toks=runs=>{const o=[];for(const r of[].concat(runs)){if(r==null||r==="")continue;if(typeof r==="object"&&"k"in r){o.push({box:1,k:r.k,w:8.4});continue}const f=r.b!==undefined?Bo:F;for(const m of safe(r.b??r,f).split(/( +)/))if(m)o.push({s:m,f,w:tw(f,m,Z),sp:/^ +$/.test(m)})}return o};
+ const wrap=(runs,w)=>{const ls=[[]];let x=0;for(const t of toks(runs)){if(t.sp&&!ls.at(-1).length)continue;if(x+t.w>w&&ls.at(-1).length&&!t.sp){ls.push([]);x=0}if(t.w>w&&t.s){let s="";for(const c of t.s){if(tw(t.f,s+c,Z)>w){ls.at(-1).push({s,f:t.f,w:tw(t.f,s,Z)});ls.push([]);s=""}s+=c}ls.at(-1).push({s,f:t.f,w:tw(t.f,s,Z)});x=tw(t.f,s,Z);continue}ls.at(-1).push(t);x+=t.w}return ls};
+ const put=(ls,x,yt)=>ls.forEach((l,i)=>{let cx=x;const by=yt+i*LH+Z*.86;for(const t of l){if(t.box){const q=6.6,a=cx,b=by-q+.6;L(a,b,a+q,b,NO,.7);L(a,b+q,a+q,b+q,NO,.7);L(a,b,a,b+q,NO,.7);L(a+q,b,a+q,b+q,NO,.7);if(t.k){L(a+1.3,b+1.3,a+q-1.3,b+q-1.3,NO,1.1);L(a+q-1.3,b+1.3,a+1.3,b+q-1.3,NO,1.1)}}else T(t.s,cx,by,Z,t.f);cx+=t.w}});
+ const api={W,M,Bo,F,hx,T,R,im,pd,need,page,reste,get y(){return y},set y(v){y=v},safe,
+  titre(t){need(34);R(M,y,W-2*M,25,hx("#2f5597"));const s=safe(t,Bo),z=Math.min(16,(W-2*M-16)/tw(Bo,s,1)),w=tw(Bo,s,z);T(s,(W-w)/2,y+12.5+z*.36,z,Bo,BL);y+=32},
+  /* cases chiffrées côte à côte : titre, nombre, libellé, puis quelques lignes en couleur */
+  tuiles(ts){const g=6,n=ts.length,w=(W-2*M-g*(n-1))/n,z=7.6,lh=9.6,cut=(s,f)=>{const o=[];let l="";for(const m of safe(s,f).split(" ")){const t=l?l+" "+m:m;if(l&&tw(f,t,z)>w-10){o.push(l);l=m}else l=t}if(l)o.push(l);return o};
+   const P=ts.map(o=>({...o,lb:cut(o.l,F),ls:o.x.flatMap(([s,c])=>cut(s,c==="g"?F:Bo).map(l=>[l,c]))})),h=40+Math.max(...P.map(o=>o.lb.length))*lh+Math.max(1,...P.map(o=>o.ls.length))*lh;need(h+4);
+   P.forEach((o,i)=>{const x=M+i*(w+g),yb=y+40+o.lb.length*lh;R(x,y,w,3,hx("#2f5597"));L(x,y,x,y+h);L(x+w,y,x+w,y+h);L(x,y+h,x+w,y+h);
+    T(safe(o.t,Bo),x+5,y+14,8.4,Bo);T(safe(String(o.n),Bo),x+5,y+32,17,Bo);o.lb.forEach((l,k)=>T(l,x+5,y+42+k*lh,z,F,hx("#5b6878")));
+    o.ls.forEach(([l,c],k)=>T(l,x+5,yb+4+k*lh,z,c==="g"?F:Bo,hx(TXC[c]||"#111111")))});y+=h+4},
+  bande(t,c,d,dx){if(!dry)y+=7;else y+=7;R(M,y,W-2*M,15,hx(c));T(safe(t,Bo),M+5,y+10.8,9.2,Bo,BL);if(d)T(safe(d,Bo),M+(W-2*M)*dx/100+5,y+10.8,9.2,Bo,BL);y+=15},
+  ligne(ws,cs,hm=0,pad=2.6){const tot=W-2*M,xs=[M];ws.forEach(w=>xs.push(xs.at(-1)+tot*w/100));cs=cs.map(c=>c&&c.t!==undefined?c:{t:c});const ls=cs.map((c,i)=>wrap(c.t,xs[i+1]-xs[i]-8)),h=Math.max(hm,Math.max(...ls.map(l=>l.length))*LH+pad*2);need(h);cs.forEach((c,i)=>c.bg&&c.bg!=="#ffffff"&&R(xs[i],y,xs[i+1]-xs[i],h,hx(c.bg)));L(M,y,W-M,y);L(M,y+h,W-M,y+h);xs.forEach(x=>L(x,y,x,y+h));ls.forEach((l,i)=>{const c=cs[i].c,yt=y+(h-l.length*LH)/2;if(c)l.forEach((r,k)=>{while(r.at(-1)?.sp)r.pop();put([r],xs[i]+(xs[i+1]-xs[i]-r.reduce((n,t)=>n+t.w,0))/2,yt+k*LH)});else put(l,xs[i]+4,yt)});const y0=y;y+=h;return{xs,y0,h}},
+  /* ligne de titre répétée en haut de chaque page du tableau */
+  entete(f){hd=null;if(f){f();hd=f}},
+  cadre(ps){const bords=h=>{L(M,y,M,y+h);L(W-M,y,W-M,y+h)};L(M,y,W-M,y);bords(4);y+=4;for(const p of ps){const o=p&&p.p!==undefined?p:{p},ls=wrap(o.p,W-2*M-14-(o.i||0)),h=ls.length*LH+(o.a||0);if(!dry&&y+h>BAS-4){L(M,y,W-M,y);page();L(M,y,W-M,y);bords(4);y+=4}bords(h);if(o.n)T(o.n,M+7+(o.i||0)-5-tw(F,o.n,Z),y+Z*.86);put(ls,M+7+(o.i||0),y);y+=h}bords(4);y+=4;L(M,y,W-M,y)},
+  /* un bloc reste entier sur une page quand il y tient */
+  bloc(fn){const y0=y;dry=true;y=0;fn();const h=y;dry=false;y=y0;if(h>reste()&&h<BAS-70)page();fn()},
+  fin(pied){rec.pages.forEach((p,i)=>{pg=p;const s=safe("Page "+(i+1)+" / "+rec.pages.length,F);T(safe(pied,F),M,H-18,7.8,F,hx("#666666"));T(s,W-M-tw(F,s,7.8),H-18,7.8,F,hx("#666666"))});return{pd,pages:rec.pages,B:Bo}}};
+ page();return api}
+let fermeP=()=>{};
+async function planche(c,nom,o={}){fermeP();{const lg=LOGO();if(lg)try{const i=new Image();i.src=lg;await i.decode()}catch{}}
+ let box=$("printSheet");if(!box){box=document.createElement("div");box.id="printSheet";document.body.append(box)}
+ const pa=c.pages[0].w>c.pages[0].h;box.classList.toggle("pa",pa);box.innerHTML=`<div class="pbar"><button type="button" id="pbP">Imprimer</button>${DL?'<button type="button" class="b2" id="pbD">PDF</button>':""}<button type="button" class="b2" id="pbF">Fermer</button></div>`+toSvg(c);
+ const st=document.createElement("style");st.textContent="@page{size:A4 "+(pa?"landscape":"portrait")+";margin:0}";document.head.append(st);box.classList.add("open");document.body.classList.add("printing");box.scrollTop=0;
+ const key=e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))fermeP()};document.addEventListener("keydown",key);fermeP=()=>{document.removeEventListener("keydown",key);document.body.classList.remove("printing");box.classList.remove("open");box.innerHTML="";st.remove();fermeP=()=>{}};
+ /* sur ordinateur, print() attend la fermeture de la boîte de dialogue : on referme l'aperçu ; sur téléphone il rend la main aussitôt : l'aperçu reste */
+ const run=async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const t0=performance.now();window.print();if(performance.now()-t0>1500)fermeP()};
+ $("pbP").onclick=run;$("pbF").onclick=()=>fermeP();if($("pbD"))$("pbD").onclick=e=>sortie(e.currentTarget,"pdf",()=>c,nom);if(o.auto)await run()}
+async function sortie(bt,mode,make,n,o){const t=bt.textContent;bt.disabled=true;bt.textContent=mode==="pdf"?"Création du PDF…":"Préparation…";let m=t;try{const c=await make();if(mode==="pdf"){const d=c.octets||(c.octets=await toPdf(c));await DL.save({filename:n+".pdf",data:d});m="PDF prêt ✓"}else await planche(c,n,{auto:1,...o})}catch(e){m=e&&e.code==="declined"?t:mode==="pdf"?"Export impossible":"Impression indisponible"}if(bt.isConnected){bt.textContent=m;setTimeout(()=>{bt.textContent=t;bt.disabled=false},m===t?0:1800)}}
+/* ---------- lecture des fiches ---------- */
+const FIC=[["materiel","Matériel incendie"],["controles","Contrôles réglementaires"],["evacuation","Exercices d'évacuation"],["formations","Suivi des formations"],["trousses","Inventaire des trousses"]];
+const NOMF=Object.fromEntries(FIC);
+/* fiche protégée par mot de passe et pas encore ouverte dans cet onglet : elle reste en dehors du bilan */
+const ferme=p=>{try{const m=JSON.parse(localStorage.getItem("fs-mdp")||"{}")[p],o=m&&m.p;return!!o&&typeof o.s==="string"&&typeof o.h==="string"&&typeof o.i==="number"&&sessionStorage.getItem("fs-mdp-ok-"+p)!==o.h}catch(e){return false}};
+/* la fiche est ouverte dans un cadre caché, le temps de lui demander son résumé, puis le cadre est retiré */
+const lit=p=>new Promise(fin=>{const f=document.createElement("iframe");f.setAttribute("aria-hidden","true");f.tabIndex=-1;f.title="";f.style.cssText="position:fixed;left:-4000px;top:0;width:900px;height:700px;border:0;opacity:0;pointer-events:none";
+ let vu=false;const stop=v=>{if(vu)return;vu=true;clearTimeout(t);setTimeout(()=>f.remove(),0);fin(v)},t=setTimeout(()=>stop({err:"lecture"}),20000);
+ f.onload=async()=>{try{const w=f.contentWindow;for(let i=0;i<60&&typeof w.fsBilan!=="function";i++)await new Promise(r=>setTimeout(r,100));
+   if(typeof w.fsBilan!=="function")return stop({err:"ancienne"});stop({d:JSON.parse(await w.fsBilan())})}catch(e){stop({err:"lecture"})}};
+ document.body.append(f);f.src=p+".html"});
+const vide={materiel:d=>!d.eq.length,controles:d=>!d.rows.length,evacuation:d=>!d.s.length,formations:d=>!d.cur.length&&!d.ag.length&&!d.ses.length,trousses:d=>!d.rows.some(r=>r.state!=="none")};
+async function rassemble(msg){const R={},N=[];
+ for(const[p,n]of FIC){if(ferme(p)){N.push({p,n,k:"ferme"});continue}msg("Lecture : "+n+"…");const r=await lit(p);
+  if(r.err)N.push({p,n,k:r.err});else if(vide[p](r.d))N.push({p,n,k:"vide"});else R[p]=r.d}
+ return{R,N}}
+const POURQUOI={ferme:"fiche verrouillée : ouvrez-la avec son mot de passe, puis revenez préparer le bilan",ancienne:"fiche à mettre à jour : ouvrez-la une fois, puis revenez préparer le bilan",lecture:"lecture impossible",vide:"aucune donnée"};
+
+/* ---------- structures : même nom dans chaque fiche (majuscules, accents et espaces ne comptent pas) ---------- */
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+function structures(R){const M=new Map(),add=(s,p)=>{s=String(s||"").replace(/\s+/g," ").trim();const k=norm(s);if(!k)return;let o=M.get(k);if(!o)M.set(k,o={k,sp:new Map(),f:new Set()});o.sp.set(s,(o.sp.get(s)||0)+1);o.f.add(p)};
+ if(R.materiel){R.materiel.sites.forEach(s=>add(s,"materiel"));R.materiel.eq.forEach(e=>add(e.site,"materiel"))}
+ if(R.controles){R.controles.sites.forEach(s=>add(s,"controles"));R.controles.rows.forEach(r=>add(r.site,"controles"))}
+ if(R.evacuation)R.evacuation.s.forEach(x=>add(x.site,"evacuation"));
+ if(R.formations){R.formations.sites.forEach(s=>add(s,"formations"));R.formations.ag.forEach(a=>add(a.site,"formations"))}
+ if(R.trousses)R.trousses.rows.forEach(r=>add(r.site,"trousses"));
+ return[...M.values()].map(o=>({k:o.k,n:[...o.sp].sort((a,b)=>b[1]-a[1])[0][0],f:[...o.f]})).sort((a,b)=>a.n.localeCompare(b.n,"fr"))}
+const annees=R=>{const y=new Set([auj().slice(0,4)]),a=d=>{if(/^\d{4}-/.test(d||"")&&d<=auj())y.add(d.slice(0,4))};
+ R.materiel&&R.materiel.eq.forEach(e=>e.ctl.forEach(a));R.controles&&R.controles.rows.forEach(r=>r.h.forEach(h=>a(h.d)));R.evacuation&&R.evacuation.s.forEach(x=>x.ex.forEach(e=>a(e.date)));
+ R.formations&&(R.formations.rec.forEach(r=>a(r.date)),R.formations.ses.forEach(s=>a(s.date)));R.trousses&&R.trousses.rows.forEach(r=>a(r.last));
+ return[...y].sort().reverse()};
+
+/* ---------- composition du bilan ---------- */
+const TX={v:"#1e7b34",o:"#9a6a00",r:"#b11b1b",g:"#5b6878"},FEC=k=>FE[k]||"#ffffff",ETC={ok:"À jour",soon:"Bientôt",late:"En retard",none:"À compléter"},CK={ok:"ok",soon:"soon",late:"late",none:"soon"};
+const mots=s=>Math.floor(s/60)+" min "+String(Math.round(s%60)).padStart(2,"0"),ecart=d=>Math.round((new Date(d+"T12:00")-new Date(auj()+"T12:00"))/864e5);
+const rythme=m=>!m?"sans recyclage":m%12?"tous les "+m+" mois":m===12?"tous les ans":"tous les "+m/12+" ans";
+const pire=ks=>ks.includes("late")?"late":ks.includes("soon")?"soon":ks.includes("ok")?"ok":"";
+const slug=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"structure";
+async function compose(B,an,S){
+ const{R,N,ST}=B,un=S?ST.find(x=>x.k===S):null,dans=s=>!S||norm(s)===S,nm=s=>(ST.find(x=>x.k===norm(s))||{n:s}).n||"–",gen=!S,h0=auj(),lim=addM(h0,12),org=(window.fsOrganisme&&fsOrganisme().nom)||"";
+ const f=await feuille("Bilan annuel sécurité "+an+(un?" · "+un.n:""),0),W100=w=>w;
+ f.titre("BILAN ANNUEL SÉCURITÉ "+an+(un?" · "+un.n.toUpperCase():""));
+ const te=[...(org?[["Organisme : ",gras(org)]]:[]),["Période : ",gras("du 01/01/"+an+" au 31/12/"+an)],["États au : ",gras(fr(h0))]];f.ligne(te.map(()=>100/te.length),te);
+ /* données de la structure choisie (ou de toutes) */
+ const TR=R.trousses?R.trousses.rows.filter(r=>r.state!=="none"||r.last).filter(r=>dans(r.site)):null;
+ const FO=R.formations?{fams:R.formations.fams,cur:R.formations.cur.filter(x=>dans(x.site)),rec:R.formations.rec.filter(x=>dans(x.site)&&x.date.startsWith(an)&&x.date<=h0),ag:R.formations.ag.filter(a=>dans(a.site))}:null;
+ const EV=R.evacuation?R.evacuation.s.filter(x=>dans(x.site)):null,EX=EV?EV.flatMap(x=>x.ex.filter(e=>e.date.startsWith(an)).map(e=>({...e,site:x.site}))).sort((a,b)=>a.date<b.date?-1:1):[];
+ const CT=R.controles?R.controles.rows.filter(r=>dans(r.site)).map(r=>{const fa=r.h.filter(h=>h.d.startsWith(an)),oy=fa.flatMap(h=>h.o),ou=r.h.flatMap(h=>h.o.filter(o=>!o.ok).map(o=>({o,h})));return{...r,fa,oy,ou,ra:r.h.some(h=>h.ra)}}).sort((a,b)=>a.ctl.localeCompare(b.ctl,"fr")||a.site.localeCompare(b.site,"fr")):null;
+ const EQ=R.materiel?R.materiel.eq.filter(e=>dans(e.site)):null,hs=e=>e.statut==="Hors service",an_=e=>e.statut==="Anomalie"||hs(e),rmp=e=>e.rk==="late"||e.rk==="soon";
+ const tNom=r=>r.site&&r.n.startsWith(r.site)?r.n.slice(r.site.length).replace(/^\s*[–-]\s*/,"")||r.n:r.n;
+ const tEt=r=>{const e=r.state==="gone"?[r.app?"Appareil manquant":"Trousse manquante","late"]:r.state==="ok"?["Conforme","ok"]:r.state==="pend"?["À valider","soon"]:r.state==="none"?["Non commencée","soon"]:[r.app?"Non conforme":"À compléter","soon"];return r.late?[e[0]+", contrôle à refaire","late"]:e};
+ const tQuoi=r=>[...r.miss,...r.exp.filter(e=>e.st!=="exp").map(e=>e.name+" (péremption "+e.f+")")].join(", ")||"–";
+ const fNom=id=>(FO.fams.find(x=>x.id===id)||{nom:"Formation"}).nom,pers=l=>new Set(l.map(x=>norm(x.p))).size;
+
+ /* chiffres de l'année, en cinq cases */
+ const T=[];
+ if(TR){const n=k=>TR.filter(r=>r.state===k).length,ac=TR.filter(r=>r.state!=="ok"&&r.state!=="gone").length,lt=TR.filter(r=>r.late).length;
+  T.push({t:"Trousses et DAE",n:TR.length,l:"suivis",x:[[n("ok")+" conforme"+(n("ok")>1?"s":""),"v"],ac&&[ac+" à compléter","o"],n("gone")&&[pl(n("gone"),"manquante"),"r"],lt&&[pl(lt,"contrôle")+" à refaire","r"]]})}
+ if(FO){const hh=FO.rec.reduce((a,r)=>a+(+r.h||0),0),ok=FO.cur.filter(x=>x.st==="ok"||x.st==="soon").length,so=FO.cur.filter(x=>x.st==="soon").length,ex=FO.cur.filter(x=>x.st==="exp").length;
+  T.push({t:"Formations",n:pers(FO.rec),l:"agents formés en "+an,x:[hh&&[String(Math.round(hh*10)/10).replace(".",",")+" h de formation","g"],[ok+" formation"+(ok>1?"s":"")+" à jour","v"],so&&[so+" à renouveler","o"],ex&&[pl(ex,"expirée"),"r"]]})}
+ if(EV){const pv=EV.reduce((a,x)=>a+Math.max(1,Math.round(12/(x.ry||12))),0),dl=EX.filter(e=>e.delai&&e.s!=null),tn=dl.filter(e=>e.s<=e.delai*60).length,ou=EV.flatMap(x=>x.ex.flatMap(e=>e.act)).filter(a=>!a.ok).length;
+  T.push({t:"Évacuation",n:EX.length,l:"exercice"+(EX.length>1?"s":"")+" sur "+pv+" prévu"+(pv>1?"s":""),x:[tn&&["Délai tenu "+tn+" fois","v"],dl.length-tn&&["Délai dépassé "+(dl.length-tn)+" fois","r"],ou&&[pl(ou,"point")+" à améliorer","o"]]})}
+ if(CT){const n=k=>CT.filter(r=>r.k===k).length,fa=CT.reduce((a,r)=>a+r.fa.length,0),ou=CT.reduce((a,r)=>a+r.ou.length,0),ra=CT.filter(r=>r.ra).length;
+  T.push({t:"Contrôles",n:fa,l:"contrôle"+(fa>1?"s":"")+" fait"+(fa>1?"s":"")+" en "+an,x:[[n("ok")+" à jour","v"],n("late")&&[n("late")+" en retard","r"],n("soon")&&[n("soon")+" bientôt","o"],ou&&[pl(ou,"observation")+" non levée"+(ou>1?"s":""),"o"],ra&&[pl(ra,"rapport")+" à recevoir","g"]]})}
+ if(EQ){const n=k=>EQ.filter(e=>!hs(e)&&e.k0===k).length,a=EQ.filter(an_).length,r=EQ.filter(rmp).length;
+  T.push({t:"Matériel incendie",n:EQ.length,l:"équipement"+(EQ.length>1?"s":"")+" suivi"+(EQ.length>1?"s":""),x:[[n("ok")+" à jour","v"],n("late")&&[n("late")+" en retard","r"],a&&[a+" anomalie"+(a>1?"s":"")+" ou hors service","o"],r&&[r+" à remplacer","o"]]})}
+ T.forEach(o=>o.x=o.x.filter(Boolean));
+ if(T.length){f.y+=6;f.tuiles(T)}
+
+ /* résumé par structure (bilan général) */
+ if(gen&&ST.length){const W=[16,17,17,16,17,17];f.need(70);f.bande("RÉSUMÉ PAR STRUCTURE","#1a3366",pl(ST.length,"structure"),84);
+  const tete=()=>f.ligne(W,["Structure","Trousses et DAE","Formations","Évacuation","Contrôles","Matériel incendie"].map(t=>({t:gras(t),bg:TETE})));f.entete(tete);
+  for(const s of ST){const D_=x=>norm(x)===s.k,c=[];
+   if(TR){const l=TR.filter(r=>D_(r.site));if(!l.length)c.push({t:"–"});else{const ok=l.filter(r=>r.state==="ok").length,g=l.filter(r=>r.state==="gone").length,lt=l.filter(r=>r.late).length,ac=l.length-ok-g;
+    c.push({t:[ok+" / "+l.length+" conformes",g?" · "+pl(g,"manquante"):"",ac?" · "+ac+" à compléter":"",lt?" · contrôle à refaire":""].join(""),bg:FEC(g||lt?"late":ac?"soon":"ok")})}}else c.push({t:"–"});
+   if(FO){const l=FO.cur.filter(x=>D_(x.site));if(!l.length)c.push({t:"–"});else{const ok=l.filter(x=>x.st==="ok"||x.st==="soon").length,so=l.filter(x=>x.st==="soon").length,ex=l.filter(x=>x.st==="exp").length;
+    c.push({t:[ok+" / "+l.length+" à jour",so?" · "+so+" à renouveler":"",ex?" · "+pl(ex,"expirée"):""].join(""),bg:FEC(ex?"late":so?"soon":"ok")})}}else c.push({t:"–"});
+   if(EV){const x=EV.find(v=>D_(v.site));if(!x)c.push({t:"–"});else{const fa=x.ex.filter(e=>e.date.startsWith(an)).length,pv=Math.max(1,Math.round(12/(x.ry||12)));
+    c.push({t:pl(fa,"exercice")+" sur "+pv+(x.next?(x.k==="late"?" · en retard depuis le ":" · prochain avant le ")+fr(x.next):""),bg:FEC(x.k==="late"?"late":fa<pv||x.k==="soon"?"soon":"ok")})}}else c.push({t:"–"});
+   if(CT){const l=CT.filter(r=>D_(r.site));if(!l.length)c.push({t:"–"});else{const lt=l.filter(r=>r.k==="late").length,ou=l.reduce((a,r)=>a+r.ou.length,0),ra=l.filter(r=>r.ra).length,so=l.filter(r=>r.k==="soon"||r.k==="none").length;
+    c.push({t:[lt?lt+" en retard":"À jour",ou?" · "+pl(ou,"observation")+" non levée"+(ou>1?"s":""):"",ra?" · "+pl(ra,"rapport")+" à recevoir":""].join(""),bg:FEC(lt?"late":ou||ra||so?"soon":"ok")})}}else c.push({t:"–"});
+   if(EQ){const l=EQ.filter(e=>D_(e.site));if(!l.length)c.push({t:"–"});else{const lt=l.filter(e=>!hs(e)&&e.k0==="late").length,h=l.filter(hs).length,a=l.filter(e=>e.statut==="Anomalie").length,rl=l.filter(e=>e.rk==="late").length,rs=l.filter(e=>e.rk==="soon").length;
+    c.push({t:[pl(l.length,"équipement"),lt?" · "+lt+" en retard":"",h?" · "+h+" hors service":"",a?" · "+pl(a,"anomalie"):"",rl+rs?" · "+(rl+rs)+" à remplacer":""].join(""),bg:FEC(lt||h||rl?"late":a||rs?"soon":"ok")})}}else c.push({t:"–"});
+   f.ligne(W,[{t:gras(s.n)},...c])}
+  f.entete(null);f.bloc(()=>f.ligne([100],[{t:"Vert : rien à faire. Orange : à surveiller. Rouge : à traiter en priorité. Le détail de chaque structure est dans son propre bilan (choisir la structure avant d'exporter)."}]))}
+
+ const col=gen?1:0,av=(a,b)=>gen?[...a,...b]:a;
+ /* trousses */
+ if(TR&&TR.length){const L=gen?TR.filter(r=>r.state!=="ok"||r.late):TR,W=gen?[22,16,13,18,31]:[26,14,20,40];
+  f.need(70);f.y+=6;f.bande("TROUSSES DE 1ER SECOURS ET DÉFIBRILLATEURS","#1a3366",pl(TR.length,"trousse ou appareil","trousses ou appareils"),74);
+  f.entete(()=>f.ligne(W,av(["Trousse ou appareil"],col?["Structure"]:[]).concat(["Dernier contrôle","État","À compléter ou remplacer"]).map(t=>({t:gras(t),bg:TETE}))));
+  for(const r of L.sort((a,b)=>a.n.localeCompare(b.n,"fr"))){const[e,k]=tEt(r);f.ligne(W,[gras(tNom(r)),...(col?[nm(r.site)]:[]),r.last?fr(r.last):"–",{t:e,bg:FEC(k)},tQuoi(r)])}
+  if(gen&&L.length<TR.length)f.ligne([100],[{t:(L.length?"… ":"")+pl(TR.length-L.length,"autre")+" : conforme"+(TR.length-L.length>1?"s":"")+", contrôle à jour",bg:"#f1f4f8"}]);
+  f.entete(null)}
+
+ /* formations */
+ if(FO&&(FO.cur.length||FO.ag.length)){const W=[30,14,12,11,12,10,11];
+  f.need(70);f.y+=6;f.bande("FORMATIONS",gen?"#1a3366":"#1a3366",FO.ag.length?pl(FO.ag.length,"agent")+(gen?"":" sur la structure"):"",74);
+  f.entete(()=>f.ligne(W,["Formation","Recyclage","Formés en "+an,"À jour","À renouveler","Expirées","Jamais formés"].map(t=>({t:gras(t),bg:TETE}))));
+  const JF=[];
+  for(const t of FO.fams){const l=FO.cur.filter(x=>x.f===t.id),ok=pers(l.filter(x=>x.st==="ok"||x.st==="soon")),so=l.filter(x=>x.st==="soon").length,ex=l.filter(x=>x.st==="exp").length,fo=pers(FO.rec.filter(x=>x.f===t.id));
+   const a=new Set(l.map(x=>norm(x.p))),jm=FO.ag.filter(g=>!a.has(norm(g.p)));if(!l.length&&!jm.length)continue;if(jm.length)JF.push([t.nom,jm.map(g=>g.p)]);
+   f.ligne(W,[gras(t.nom),rythme(t.mois),{t:String(fo),c:1},{t:FO.ag.length?ok+" / "+FO.ag.length:String(ok),c:1},{t:String(so),c:1,bg:so?FE.soon:"#ffffff"},{t:String(ex),c:1,bg:ex?FE.late:"#ffffff"},{t:FO.ag.length?String(jm.length):"–",c:1,bg:jm.length?FE.soon:"#ffffff"}])}
+  f.entete(null);
+  if(!gen){const rn=FO.cur.filter(x=>x.st==="soon"||x.st==="exp").sort((a,b)=>a.end<b.end?-1:1);
+   /* deux listes, chacune sous son bandeau : recyclages à prévoir, agents jamais formés */
+    if(rn.length)f.bloc(()=>{f.ligne([100],[{t:gras("Recyclages à prévoir"),bg:"#f1f4f8"}]);f.cadre(rn.map(x=>({p:[gras(x.p),", "+fNom(x.f).toLowerCase()+(x.st==="exp"?", expirée depuis le "+fr(x.end):", avant le "+fr(x.end))],n:"•",i:6})))});
+    if(JF.length)f.bloc(()=>{f.ligne([100],[{t:gras("Agents jamais formés"),bg:"#f1f4f8"}]);f.cadre(JF.map(([t,l])=>({p:[gras(t+" : "),l.join(", ")],n:"•",i:6})))})}}
+
+ /* évacuation */
+ if(EV&&EV.length){const pv=EV.reduce((a,x)=>a+Math.max(1,Math.round(12/(x.ry||12))),0),W=gen?[11,17,13,13,11,12,11,12]:[13,15,15,13,15,14,15];
+  f.need(70);f.y+=6;f.bande("EXERCICES D'ÉVACUATION","#1a3366",EX.length+" sur "+pl(pv,"prévu")+(!gen&&EV[0]?" (un tous les "+(EV[0].ry||12)+" mois)":""),gen?80:66);
+  if(!EX.length)f.ligne([100],[{t:"Aucun exercice en "+an+"."}]);
+  else{f.entete(()=>f.ligne(W,av(["Date"],col?["Structure"]:[]).concat(["Évacuation","Personnes présentes","Délai alloué","Temps réel","Retards","Pompiers"]).map(t=>({t:gras(t),bg:TETE}))));
+   for(const e of EX){const dl=e.delai>0&&e.s!=null,k=dl?e.s<=e.delai*60?"ok":"late":"";
+    f.ligne(W,[fr(e.date),...(col?[nm(e.site)]:[]),e.evac||"–",{t:e.nb||"–",c:1},{t:e.delai?e.delai+" min":"–",c:1},{t:e.s!=null?mots(e.s):"–",c:1,bg:k?FE[k]:"#ffffff"},{t:String(e.ret+(e.oubli?1:0)),c:1,bg:e.ret||e.oubli?FE.soon:"#ffffff"},{t:e.pomp||"–",c:1}])}
+   f.entete(null)}
+  const ou=EV.flatMap(x=>x.ex.flatMap(e=>e.act.filter(a=>!a.ok).map(a=>({a,e,s:x.site})))),fo=gen?[]:[...new Set(EX.flatMap(e=>e.fort))];
+  if(ou.length||fo.length)f.bloc(()=>{if(fo.length){f.ligne([100],[{t:gras("Points forts"),bg:"#f1f4f8"}]);f.cadre(fo.map(x=>({p:x,n:"•",i:6})))}
+   if(ou.length){f.ligne([100],[{t:gras("Points à améliorer"),bg:"#f1f4f8"}]);f.cadre(ou.map(({a,e,s})=>({p:[a.x||"Point sans texte",{b:""}," ("+[gen&&nm(s),"exercice du "+fr(e.date),a.q,a.d&&"pour le "+fr(a.d)].filter(Boolean).join(", ")+")"],n:"•",i:6})))}})}
+
+ /* contrôles */
+ if(CT&&CT.length){const L=gen?CT.filter(r=>r.k!=="ok"||r.ou.length||r.ra):CT,W=gen?[20,13,13,11,15,9,10,9]:[24,15,12,16,10,12,11];
+  f.need(70);f.y+=6;f.bande("CONTRÔLES PÉRIODIQUES","#1a3366",pl(CT.reduce((a,r)=>a+r.fa.length,0),"contrôle")+" fait"+(CT.reduce((a,r)=>a+r.fa.length,0)>1?"s":"")+" en "+an,74);
+  f.entete(()=>f.ligne(W,av(["Contrôle"],col?["Structure"]:[]).concat(["Prestataire","Fait en "+an,"Résultat","Rapport","Prochaine échéance","État"]).map(t=>({t:gras(t),bg:TETE}))));
+  for(const r of L){const lv=r.oy.filter(o=>o.ok).length,res=!r.fa.length?"–":r.oy.length?pl(r.oy.length,"observation")+(lv?", "+lv+" levée"+(lv>1?"s":""):""):"Sans observation";
+   f.ligne(W,[gras(r.ctl+(r.nat?" ("+r.nat+")":"")),...(col?[nm(r.site)]:[]),r.q||"–",r.fa.length?r.fa.map(h=>fr(h.d)).join(", "):"–",{t:res,bg:r.fa.length?FE[r.oy.length>lv?"soon":"ok"]:"#ffffff"},{t:r.ra?"À recevoir":r.fa.length?"Reçu":"–",bg:r.ra?FE.soon:"#ffffff"},r.nx?fr(r.nx):"–",{t:ETC[r.k]||"–",bg:FEC(CK[r.k])}])}
+  if(gen&&L.length<CT.length)f.ligne([100],[{t:(L.length?"… ":"")+pl(CT.length-L.length,"autre")+" : à jour, sans observation à lever",bg:"#f1f4f8"}]);
+  f.entete(null);
+  const ou=CT.flatMap(r=>r.ou.map(x=>({...x,r}))).sort((a,b)=>(a.o.d||"9")<(b.o.d||"9")?-1:1);
+  if(ou.length)f.bloc(()=>{f.ligne([100],[{t:gras("Observations non levées"),bg:"#f1f4f8"}]);f.cadre(ou.map(({o,h,r})=>({p:[gras(r.ctl+(gen&&r.site?", "+nm(r.site):"")+" ("+fr(h.d)+") : "),o.x,o.q||o.d?" ("+[o.q,o.d&&"pour le "+fr(o.d)].filter(Boolean).join(", ")+")":""],n:"•",i:6})))})}
+
+ /* matériel */
+ if(EQ&&EQ.length){const ty=[...new Set(EQ.map(e=>e.type))].map(t=>[t,EQ.filter(e=>e.type===t)]).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0],"fr")),W=[34,11,11,11,11,22];
+  f.need(70);f.y+=6;f.bande("MATÉRIEL INCENDIE","#1a3366",pl(EQ.length,"équipement"),80);
+  f.entete(()=>f.ligne(W,["Type","Nombre","À jour","À suivre","En retard","Anomalie ou hors service"].map(t=>({t:gras(t),bg:TETE,c:t!=="Type"}))));
+  for(const[t,l]of ty){const n=k=>l.filter(e=>!hs(e)&&e.k0===k).length,a=l.filter(an_).length;f.ligne(W,[t,{t:String(l.length),c:1},{t:String(n("ok")),c:1},{t:String(n("soon")),c:1},{t:String(n("late")),c:1,bg:n("late")?FE.late:"#ffffff"},{t:String(a),c:1,bg:a?FE.soon:"#ffffff"}])}
+  f.entete(null);
+  const pb=EQ.map(e=>{const w=[];if(hs(e))w.push("Hors service"+(e.rem?" : "+e.rem:""));else{if(e.k0==="late")w.push("Vérification en retard"+(e.next?" (échéance du "+fr(e.next)+")":""));if(e.statut==="Anomalie")w.push("Anomalie"+(e.rem?" : "+e.rem:""))}
+   if(e.rk==="late")w.push("Durée de vie dépassée (à remplacer depuis le "+fr(e.r)+")");else if(e.rk==="soon")w.push("À remplacer avant le "+fr(e.r));if(e.ko.length)w.push("Contrôle visuel du "+fr(e.kod)+" : "+e.ko.join(", "));
+   return{e,w,k:hs(e)||e.k0==="late"||e.rk==="late"?"late":"soon"}}).filter(x=>x.w.length).sort((a,b)=>(a.k==="late"?0:1)-(b.k==="late"?0:1)||(a.e.site+a.e.num).localeCompare(b.e.site+b.e.num,"fr"));
+  if(pb.length){const W2=gen?[10,15,17,15,43]:[11,20,19,50];f.need(50);f.y+=4;f.entete(()=>f.ligne(W2,av(["N°"],col?["Structure"]:[]).concat(["Emplacement","Type","Ce qui ne va pas"]).map(t=>({t:gras(t),bg:TETE}))));
+   for(const{e,w,k}of pb)f.ligne(W2,[gras(e.num||"–"),...(col?[nm(e.site)]:[]),e.lieu||"–",e.type,{t:w.join(" ; "),bg:FE[k]}]);f.entete(null)}}
+
+ /* à prévoir dans les 12 mois, toutes fiches confondues */
+ const P=[],ajoute=(d,q,fi,s)=>{if(d&&d<=lim)P.push({d,q,fi,s})};
+ if(TR)TR.filter(r=>r.state!=="gone"&&r.due).forEach(r=>ajoute(r.due,tNom(r)+" : contrôle de la trousse","Trousses",r.site));
+ if(FO)FO.cur.filter(x=>x.st==="soon"||x.st==="exp").forEach(x=>ajoute(x.end,"Recyclage "+fNom(x.f).toLowerCase()+" : "+x.p,"Formations",x.site));
+ if(EV)EV.forEach(x=>ajoute(x.next,"Exercice d'évacuation","Évacuation",x.site));
+ if(CT)CT.forEach(r=>{ajoute(r.nx,r.ctl+" : contrôle"+(r.q?" ("+r.q+")":""),"Contrôles",r.site);r.ou.forEach(({o})=>ajoute(o.d,"Lever l'observation : "+o.x,"Contrôles",r.site))});
+ if(EQ){const g=new Map();EQ.filter(e=>!hs(e)&&e.next).forEach(e=>{const k=e.site+"|"+e.type+"|"+e.next;g.set(k,[...(g.get(k)||[]),e])});
+  for(const l of g.values())ajoute(l[0].next,l[0].type+" : vérification"+(l.length>1?" ("+l.length+" équipements)":l[0].num?" ("+l[0].num+")":""),"Matériel",l[0].site);
+  EQ.filter(rmp).forEach(e=>ajoute(e.r,(e.num||e.type)+" : à remplacer ("+e.mod+")","Matériel",e.site))}
+ P.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.q.localeCompare(b.q,"fr"));
+ if(P.length){const MX=gen?45:200,L=P.slice(0,MX),W=gen?[19,47,13,21]:[19,61,20];f.need(70);f.y+=6;f.bande("À PRÉVOIR DANS LES 12 MOIS","#c00000","par date",84);
+  f.entete(()=>f.ligne(W,av(["Avant le","Quoi","Fiche"],col?["Structure"]:[]).map(t=>({t:gras(t),bg:TETE}))));
+  for(const x of L){const lt=x.d<h0;f.ligne(W,[{t:lt?"dépassé ("+fr(x.d)+")":fr(x.d),bg:lt?FE.late:ecart(x.d)<=30?FE.soon:"#ffffff"},x.q,x.fi,...(col?[nm(x.s)]:[])])}
+  if(P.length>MX)f.ligne([100],[{t:"… "+pl(P.length-MX,"autre échéance")+" : voir le bilan de chaque structure.",bg:"#f1f4f8"}]);
+  f.entete(null)}
+
+ /* ce qui n'est pas dans le bilan */
+ const no=N.map(x=>({p:[gras(x.n+" : "),POURQUOI[x.k]||x.k],n:"•",i:6}));
+ f.bloc(()=>{f.y+=8;f.cadre([...(no.length?[{p:gras("Non compris dans ce bilan")},...no]:[]),{p:"Les fiches bilan secouriste et refus de prise en charge ne sont pas comptées : elles ne sont pas gardées sur l'appareil, elles s'enregistrent en PDF."}])});
+ return f.fin("Bilan annuel sécurité "+an+(un?" · "+un.n:"")+", édité le "+fr(h0))}
+
+/* ---------- bloc de l'accueil ---------- */
+let B=null,DL=null;
+const nomF=()=>{const S=$("bilSi").value,s=B&&B.ST.find(x=>x.k===S);return"bilan-annuel-"+$("bilAn").value+(s?"-"+slug(s.n):"")+"-"+auj()};
+const fait=()=>compose(B,$("bilAn").value,$("bilSi").value);
+function montre(){const{R,N,ST}=B;
+ $("bilAn").innerHTML=annees(R).map(y=>`<option>${y}</option>`).join("");
+ $("bilSi").innerHTML=`<option value="">Toutes les structures (bilan général)</option>`+ST.map(s=>`<option value="${esc(s.k)}">${esc(s.n)}</option>`).join("");
+ const lus=FIC.filter(([p])=>R[p]).map(([,n])=>n),av=Object.keys(R).length>1?ST.filter(s=>s.f.length===1):[];
+ $("bilNote").innerHTML=(lus.length?"Fiches lues : "+esc(lus.join(", "))+".":"Aucune fiche à lire pour l'instant.")
+  +N.map(x=>`<br><b>${esc(x.n)}</b> : ${esc(POURQUOI[x.k]||x.k)}.`).join("")
+  +(av.length?`<br><b>Noms à vérifier</b> : ${av.map(s=>"« "+esc(s.n)+" » n'est que dans "+esc(NOMF[s.f[0]])).join(" ; ")}. Si c'est une structure déjà listée sous un autre nom, donnez-lui le même nom dans chaque fiche.`:"");
+ $("bilOpt").hidden=false;$("bilPdf").hidden=!DL;$("bilGo").textContent="Relire les fiches"}
+$("bilGo").onclick=async()=>{const b=$("bilGo"),m=$("bilMsg");b.disabled=true;$("bilOpt").hidden=true;m.className="msg";
+ try{const r=await rassemble(t=>m.textContent=t);B={...r,ST:structures(r.R)};m.textContent="";montre()}catch(e){m.className="msg warn";m.textContent="Lecture des fiches impossible."}
+ b.disabled=false};
+$("bilImp").onclick=e=>{if(B)sortie(e.currentTarget,"print",fait,nomF())};
+$("bilPdf").onclick=e=>{if(B&&DL)sortie(e.currentTarget,"pdf",fait,nomF())};
+/* retour sur l'accueil : les fiches ont pu changer, le bilan est à relire */
+addEventListener("pageshow",ev=>{if(ev.persisted&&B){B=null;$("bilOpt").hidden=true;$("bilGo").textContent="Préparer le bilan"}});
+(async()=>{try{DL=window.claude?await claude.use("downloads"):null}catch(e){}})();
 })();
 </script></body></html>

@@ -700,6 +700,9 @@ $("bSav").onclick=async()=>{const b=$("bSav"),o=b.textContent,d=dump(),txt=JSON.
  try{if(DL)await DL.save({filename:name,data:txt});else{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
   b.textContent="Sauvegarde prête ✓";savDoc&&savDoc.set({date:d.date,contenu:nb(d)}).catch(()=>{})}catch(e){b.textContent=e&&e.code==="declined"?o:"Sauvegarde impossible"}
  setTimeout(()=>{b.textContent=o;b.disabled=false},1800)};
+/* bilan annuel (accueil) : la fiche donne ses données déjà calculées ; rien n'est écrit ni envoyé */
+window.fsBilan=async()=>{for(let i=0;!ready&&i<60;i++)await new Promise(r=>setTimeout(r,100));const sn=id=>(sites.find(s=>s.id===id)||{}).nom||"",mo=b=>{const t=cfg.types.filter(t=>fam(t.id)===b.id);return(t.find(x=>x.id!==b.id)||b).mois||0};
+ return JSON.stringify({v:1,ready,alerte:cfg.alerte,sites:sites.map(s=>s.nom),fams:bases().map(t=>({id:t.id,nom:famNom(t),mois:mo(t)})),cur:current().map(r=>({p:full(r),site:siteN(r),f:fam(r.type),st:stOf(r),date:r.date,end:end(r)})),rec:rows.map(r=>({p:full(r),site:siteN(r),f:fam(r.type),date:r.date,h:r.heures||0})),ag:[...ag.values()].map(a=>({p:(a.nom+" "+a.prenom).trim(),site:sn(a.site)})),ses:sess.map(x=>({date:x.date,f:fam(x.type),h:x.heures||0,n:x.participants.filter(p=>!p.absent).length}))})};
 /* ---------- démarrage ---------- */
 render();
 const use=async n=>{try{return window.claude?await claude.use(n):null}catch(e){return null}};
