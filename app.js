@@ -389,14 +389,29 @@
    puis la nouvelle fiche apparaît rubrique après rubrique. Vers l'accueil, tout s'efface puis l'accueil apparaît de la même façon.
    Rien sur écran étroit, ni si l'appareil demande moins d'animations ; le retour en arrière du navigateur reste instantané. */
 (function(){
- var D=document,H=D.documentElement,P=window.FS_PAGE||(location.pathname.split("/").pop()||"index").replace(/\.html?$/,""),FIN=0,K="fs-pass";
+ var D=document,H=D.documentElement,P=window.FS_PAGE||(location.pathname.split("/").pop()||"index").replace(/\.html?$/,""),FIN=0,K="fs-pass",DIR="",
+  ORD=["index","bilan","refus","trousses","formations","evacuation","controles","materiel"];
+ /* carrousel : quand le navigateur sait faire glisser une page vers la suivante (Chrome, Edge), l'ancienne et la nouvelle fiche glissent ensemble,
+    dans le sens du bandeau ; sinon (Firefox…), le fondu ci-dessous reste tel quel */
+ var VT=false;try{VT=("PageRevealEvent" in window)&&CSS.supports("view-transition-name:a")}catch(e){}
  function large(){try{return matchMedia("(min-width:1024px)").matches&&!matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}}
  (function(){var s=D.createElement("style");s.id="fs-pass-css";
   s.textContent="html.fs-part body>*:not(.fs-nav){opacity:0!important;transition:opacity .16s ease-out}html.fs-part.fs-tout body>.fs-nav{opacity:0!important;transition:opacity .14s ease-out .09s}html.fs-arr body>*:not(.fs-nav){opacity:0}"
-   +"@media print{html.fs-part body>*,html.fs-arr body>*{opacity:1!important}}";(D.head||H).appendChild(s)})();
+   +"@media print{html.fs-part body>*,html.fs-arr body>*{opacity:1!important}}"
+   /* carrousel : seulement sur grand écran et sans « moins d'animations » ; le bandeau reste fixe (il s'efface vers l'accueil, qui n'en a pas) */
+   +(VT?"@media screen and (min-width:1024px) and (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}.fs-nav{view-transition-name:fs-nav}"
+   +"::view-transition-group(fs-nav){animation:none}::view-transition-old(fs-nav){animation:none;opacity:0}::view-transition-new(fs-nav){animation:none}::view-transition-old(fs-nav):only-child{opacity:1;animation:fsvt-f .25s ease-out both}"
+   +":root:active-view-transition-type(fs-d)::view-transition-old(root){animation:fsvt-g .42s cubic-bezier(.45,0,.2,1) both}:root:active-view-transition-type(fs-d)::view-transition-new(root){animation:fsvt-dn .42s cubic-bezier(.45,0,.2,1) both}"
+   +":root:active-view-transition-type(fs-g)::view-transition-old(root){animation:fsvt-d .42s cubic-bezier(.45,0,.2,1) both}:root:active-view-transition-type(fs-g)::view-transition-new(root){animation:fsvt-gn .42s cubic-bezier(.45,0,.2,1) both}"
+   +"@keyframes fsvt-g{to{transform:translateX(-100%)}}@keyframes fsvt-d{to{transform:translateX(100%)}}@keyframes fsvt-dn{from{transform:translateX(100%)}}@keyframes fsvt-gn{from{transform:translateX(-100%)}}@keyframes fsvt-f{to{opacity:0}}":"");(D.head||H).appendChild(s)})();
  /* arrivée : la page précédente a laissé un repère de moins de 4 s pour cette page */
  var f=[];try{f=(sessionStorage.getItem(K)||"").split("|");sessionStorage.removeItem(K)}catch(e){}
- if(f[0]===P&&Date.now()-(+f[1]||0)<4000&&large()){
+ /* arrivée par le bandeau avec le carrousel : la page glisse dans le sens noté au départ ; toute autre navigation (retour, cartes, rechargement) ne glisse pas */
+ if(VT){if(f[0]===P&&Date.now()-(+f[1]||0)<4000&&large()&&(f[2]==="fs-d"||f[2]==="fs-g"))DIR=f[2];
+  addEventListener("pagereveal",function(e){var v=e.viewTransition;if(!v)return;
+   v.ready.catch(function(){});/* un glissement annulé (retour, cartes, rechargement) n'est pas une erreur */
+   if(DIR)v.types.add(DIR);else v.skipTransition()})}
+ if(!DIR&&f[0]===P&&Date.now()-(+f[1]||0)<4000&&large()){
   H.classList.add("fs-arr");FIN=setTimeout(function(){H.classList.remove("fs-arr")},2500);/* jamais plus de 2,5 s cachée */
   var blocs=function(){var r=[],c,i,j,k;
    if(H.hasAttribute("data-hub")){c=D.querySelector("header");if(c)r.push(c);
@@ -421,6 +436,8 @@
   var v=a.parentNode.querySelector("a[aria-current=page]");if(v)v.removeAttribute("aria-current");a.setAttribute("aria-current","page");
   if(window.fsTrait)fsTrait(a,true);
   var ic=a.querySelector(".fs-nav-ic");if(ic&&ic.animate)ic.animate([{transform:"none"},{transform:"scale(1.18)"},{transform:"none"}],{duration:260,easing:"ease-out"});
+  /* carrousel : départ immédiat, le navigateur garde l'ancienne fiche affichée jusqu'à ce que la nouvelle soit prête (pas de blanc) */
+  if(VT){try{sessionStorage.setItem(K,c+"|"+Date.now()+"|"+(ORD.indexOf(c)>ORD.indexOf(P)?"fs-d":"fs-g"))}catch(x){}location.href=a.href;return}
   H.classList.add("fs-part");if(c==="index")H.classList.add("fs-tout");
   setTimeout(function(){location.href=a.href},230)});
  /* page retrouvée par le bouton retour : elle réapparaît telle quelle */
